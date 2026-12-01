@@ -10,10 +10,15 @@ User decisions (2026-12-01): holy orders -> real holy orders; mercenaries: "unsu
 - There is no `common/mercenary_companies` folder in the install (the migration doc's name for one was a guess). No static `mc_` title exists in `common/landed_titles` or `history/titles` (0 hits); `title_type_mercenary_company` (prefix `mc`, landless) is only for dynamically created titles.
 - Companies are spawned by the engine per culture: `NMercenary.LEVELS = { 0 7 14 }` (`common/defines/00_defines.txt:1310`) = one company per culture with its county count past each threshold. A company's name and coat of arms come from the **culture's name list**: `mercenary_names = { { name = "<loc key>" coat_of_arms = "<opt>" } }` (`common/culture/name_lists/_name_lists.info:34`; 19 vanilla name-list files use it).
 
-**Choice** (the faithful mapping that invents nothing): the CK2 band survives as a *name* in its culture's `mercenary_names` pool. 135 of Faerun's 136 `mercenary = yes` titles have a CK2 `culture` that is a known culture, so 135 entries `mercenary_company_fae_<band>` go into `name_list_fae_<culture>` (step `cultures`, `ids.mercenary_company_key`), with the CK2 title text copied under that key (`addons/faerun/mappings/loc_key_renames_mercenaries.csv` -> `overrides/loc_keys.csv`, `scripts/build_loc_key_renames_mercenaries.py`). The band's land stays what it was: a landless, feudal title (DECISIONS 2026-09-07); the band's CK2 strength/income have no CK3 field. The one band without a culture keeps only its title.
+**Choice** (the faithful mapping that invents nothing): the CK2 band survives as a *name* in its culture's `mercenary_names` pool. 135 of Faerun's 136 `mercenary = yes` titles have a CK2 `culture` that is a known culture, so 135 entries `mercenary_company_fae_<band>` go into `name_list_fae_<culture>` (step `cultures`, `ids.mercenary_company_key`), with the CK2 title text copied under that key (`addons/faerun/mappings/loc_key_renames_mercenaries.csv` -> `overrides/loc_keys.csv`, `scripts/build_loc_key_renames_mercenaries.py`). The band's CK2 strength/income have no CK3 field.
+
+**Update (user decision, same day: "yes to both")**: the 136 title definitions are gone from the output. A band with a **living holder at 1357** (59) becomes a vanilla-style landless adventurer camp `d_laamp_<band>` (`landless.CAMP`): `type = title_type_landless_adventurer`; history (on the block of the holder it starts with, as `history/titles/01_laamp_titles.txt` does) `government = landless_adventurer_government`, `succession_laws = { landless_adventurer_succession_law }`, `effect = { create_landless_adventurer_title_history_effect = yes set_variable = { name = adventurer_creation_reason value = flag:historical } holder ?= { add_realm_law = camp_purpose_mercenaries } }`; the CK2 band name is the title's loc (renamed row). The other 77 (no holder at the bookmark) are dropped (`Landless.dropped`). Rules read from the 1.21 install: a laamp title is defined in `landed_titles` (`color`, `capital`, `dlc_feature`, `ai_primary_priority`; type from the `laamp` prefix); all 72 vanilla laamp titles are `liege = 0`, so **the 8 CK2 vassal bands** (`d_laamp_flaming_fist` under `k_baldurs_gate`, `purple_dragons` under `k_cormyr`, `servants_of_the_royal_egg`, `vigilant/wondrous/honored_mamluk_society`, `sacred_shrike`, `griffon_legion`) are written `liege = 0` with the CK2 liege kept in a comment; vanilla sets no holder province (the camp sits at the title's capital county, here the placeholder when CK2 gave none). Game: 0 `error.log` lines name a camp; one `camp_purpose_mercenaries:on_pass` domicile context error (`laamp_clear_inappropriate_buildings_effect`) fires for the law add, `assumed` one holder whose domicile does not exist yet.
 Not done: spawning a *specific* company at game start (no effect for it exists); the engine picks names from the pool.
 
 ## 2. Holy orders (`steps.holy_orders`)
+
+**Update (user decision "yes to both")**: every order title without a bookmark order also gets a `common/holy_orders` type `<prefix>_ho_<x>_vacant` (`type = military`, `title = d_x`, `weight = 10`) whose trigger is `scope:founder ?= { NOT = { has_variable = fae_ho_setup } faith = faith:<CK2 religion> }`, so a dynamic founding in that faith can spawn it; the setup effect tags its founders with `fae_ho_setup`, so these never compete at game start. 9 vacant types for Faerun (20 titles = 11 attempted at the bookmark + 9 vacant).
+
 
 A CK3 holy order is an engine object (faith, leader, leased barony), not a title with a government. Vanilla seeds historical ones with `create_holy_order` and a `common/holy_orders` type whose `title` is the order's title (`_holy_orders.info`: "ignored if the title is already held"); vanilla leaves such titles unheld at start (`holder = 0`).
 
@@ -42,10 +47,11 @@ CK2 `republics.txt` (161 root-level `b_x`, 96 held at the bookmark, each with a 
 
 | | |
 |---|---|
-| live titles | e 64 (was 65), d 980 (979), c 2281 (2120) |
+| live titles | e 64 (was 65), d 903 (979), c 2281 (2120) |
 | merchant families | 161 live (150 merchant / 11 republic gov) |
 | holy orders | 20 titles, 10 attempted, 9 created in game |
-| mercenary names | 135 in `mercenary_names` |
+| mercenary names | 135 in `mercenary_names`; 59 camps (`d_laamp_*`), 77 definitions dropped |
+| vacant order types | 9 |
 | game | In Game ~36 s, 108 tests, 0 failed, 0 `error.log` lines naming the mod |
 
 Scripts: `scripts/survey_landless_titles.py` (`docs/evidence/landless_titles_survey.csv`), `scripts/check_governments.py` (adds the title-type/law/government ids of this lane; `MISSES: 0`).

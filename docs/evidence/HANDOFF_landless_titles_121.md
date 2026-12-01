@@ -16,5 +16,10 @@ Branch `lane/landless-titles-121` (from `lane/governments-121` a625440). Install
 ## For the coordinator
 1. Merge order: this lane is stacked on `lane/governments-121`; `landed.py`/`history.py`/`model.py`/`tables.py` overlap that worker's tribal/ecclesiastical work (expect a small conflict in `tables.derive_government`).
 2. `addons/faerun/mappings/loc_key_renames_titles.csv` regenerated: +2090 rows (the committed table was stale vs the 3704-barony plan, not only this lane).
-3. Decide: should the 136 mercenary titles be dropped altogether (the engine now has their names)? Kept: DECISIONS 2026-09-07.
-4. Open: holy-order leaders who are rulers (`d_victorious_blade`) and the 2 Waterdeep orders are not created; a bigger search (other duchies) or a CK2 `capital` override would fix it.
+3. (Resolved by user: dropped, 59 become camps, see update below.)
+4. (Resolved by user: vacant orders get faith-gated types, see update below.)
+
+## Update: mercenary camps and vacant orders (user "yes to both", `docs/DECISIONS.md`)
+- 59 held bands -> `d_laamp_*` camps (8 vassal bands independent), 77 + the 136 definitions dropped; `camp_purpose_mercenaries` added in the history effect. Game: In Game ~39 s, 108 tests 0 failed, 0 `error.log` lines name the mod; camps: 59 emitted, 0 history errors name one; 1 `camp_purpose_mercenaries:on_pass` domicile context error (cosmetic, one holder, `assumed`).
+- Holy orders: 9 created in game (unchanged), 9 vacant faith-gated types added (all 20 titles typed). Counts: duchies 903, camps 59, `landless_adventurer_government` 60 (59 camps + `d_laamp_pirates`).
+- Evidence: `landless_titles_121_regen_camps.log`, `_governments_check_camps.txt`, `_gametest_camps.log`.
