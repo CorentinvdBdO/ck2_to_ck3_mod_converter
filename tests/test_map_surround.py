@@ -96,7 +96,7 @@ def test_shipped_profile_fits_inside_the_sea_margin():
     """The frame must not reach land: our canvas has a 128 px sea margin.
 
     The profile is in texels of a half-canvas raster, so 128 canvas px is 64
-    texels (`docs/map_scale.md` §7, `configs/faerun.toml` sea_margin_px).
+    texels (`docs/map_scale.md` §7, `addons/faerun/config.toml` sea_margin_px).
     """
     profile = surround.read_profile(PROFILE_CSV)
     assert 1 < len(profile) <= 64

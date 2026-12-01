@@ -3,7 +3,7 @@
 
 "Emit-eligible" = ``kind`` in {decisions, society_decisions, plot_decisions}
 (character-scope decision groups, see ``docs/step_decisions.md`` §1) and
-``status`` in {new, modified}, per ``docs/evidence/decisions_provenance.csv``.
+``status`` in {new, modified}, per ``addons/faerun/mappings/decisions_provenance.csv``.
 
 Walks each decision's ``potential``/``from_potential``/``allow``/``ai_will_do``
 sections (trigger-shaped) and its ``effect`` section (effect-shaped)
@@ -30,7 +30,7 @@ sys.path.insert(0, str(REPO / "src"))
 from ck2ck3.pdx import Block, Node, parse_file  # noqa: E402
 
 DEFAULT_CK2_MOD = REPO / "Faerun" / "Faerun"
-PROVENANCE = REPO / "docs" / "evidence" / "decisions_provenance.csv"
+PROVENANCE = REPO / "addons" / "faerun" / "mappings" / "decisions_provenance.csv"
 OUT = REPO / "docs" / "evidence" / "decisions_vocab_survey.csv"
 
 #: Character-scope decision groups; the only ones the `decisions` step emits.

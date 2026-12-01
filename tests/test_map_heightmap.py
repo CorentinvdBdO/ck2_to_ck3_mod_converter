@@ -235,7 +235,7 @@ def test_map_config_threads_every_heightmap_key_from_the_cli_config():
     ``HeightmapConfig`` from -- is a SECOND construction site independent of
     ``ck2ck3.map.config.map_config``'s own (`docs/step_map_heightmap.md`
     §2i, the coordinator's catch): `ship_heightmap_png = false` in
-    `configs/faerun.toml` silently had no effect because this function's own
+    `addons/faerun/config.toml` silently had no effect because this function's own
     copy of the field list had never been extended to read it, so a real 2x
     run still shipped a 131 MB `heightmap.png`. Pin every
     `[map.heightmap]` key this function reads, including the resolution ones

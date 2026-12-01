@@ -1,0 +1,13 @@
+ck2_modifier_key,ck3_modifier_key,scope,status,note
+christian_opinion,,,none,"CK2 dangling reference: Faerun defines no religion or culture of this name (CK2-base leftover or typo), so there is nothing to map"
+dwarven_pantheon_group_opinion,fae_dwarven_pantheon_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_dwarven_pantheon_opinion
+elven_pantheon_group_opinion,fae_elven_pantheon_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_elven_pantheon_opinion
+evil_human_pantheon_group_opinion,fae_evil_human_pantheon_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_evil_human_pantheon_opinion
+good_human_pantheon_group_opinion,fae_good_human_pantheon_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_good_human_pantheon_opinion
+humanoid_group_opinion,fae_humanoid_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_humanoid_opinion
+karaturan_group_opinion,fae_karaturan_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_karaturan_opinion
+muslim_opinion,,,none,"CK2 dangling reference: Faerun defines no religion or culture of this name (CK2-base leftover or typo), so there is nothing to map"
+pagan_group_opinion,fae_pagan_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_pagan_opinion
+qismaite_group_opinion,fae_qismaite_religion_opinion,religion,approx,CK2 religion group -> CK3 religion; the sibling family key is rf_fae_qismaite_opinion
+thasmudyan_opinion,,,none,"CK2 dangling reference: Faerun defines no religion or culture of this name (CK2-base leftover or typo), so there is nothing to map"
+zoroastrian_opinion,,,none,"CK2 dangling reference: Faerun defines no religion or culture of this name (CK2-base leftover or typo), so there is nothing to map"

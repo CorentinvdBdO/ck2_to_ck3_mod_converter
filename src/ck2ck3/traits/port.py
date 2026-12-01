@@ -239,10 +239,17 @@ def build_plan(mod_dir: Path, tables: Tables) -> Plan:
     return plan
 
 
-def convert_plan(plan: Plan, tables: Tables) -> tuple[list[Converted], TraitConverter]:
+def convert_plan(
+    plan: Plan, tables: Tables, group_prefix: str | None = None
+) -> tuple[list[Converted], TraitConverter]:
     """Convert every live trait of ``plan``, in CK2 order."""
     live = set(plan.live())
-    groups = trait_groups({n: plan.traits[n] for n in plan.traits if n in live})
+    traits_live = {n: plan.traits[n] for n in plan.traits if n in live}
+    groups = (
+        trait_groups(traits_live)
+        if group_prefix is None
+        else trait_groups(traits_live, group_prefix)
+    )
     converter = TraitConverter(
         tables,
         icons=plan.icon_value,
@@ -270,7 +277,7 @@ def unported(plan: Plan) -> list[Unported]:
         Unported(
             ck2_trait=name,
             source_file=plan.source_file[name],
-            reason="classified `comment` in docs/evidence/faerun_custom_traits.csv "
+            reason="classified `comment` in addons/faerun/mappings/mod_trait_treatment.csv "
             "(Faerûn biography/roleplaying marker read only by CK2 events)",
         )
         for name in plan.commented()

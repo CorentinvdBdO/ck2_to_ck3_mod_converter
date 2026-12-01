@@ -26,6 +26,10 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from ck2ck3 import layers  # noqa: E402
+
+layers.configure([REPO / "addons" / "faerun"])  # the mod these tables belong to
 DEFAULT_GAME = REPO.parent / "claudespace" / "game_files"
 
 # Tables and the column that holds the CK3 tokens.
@@ -137,12 +141,12 @@ def main() -> int:
     stats = Counter()
 
     for table, cols in TABLES.items():
-        path = REPO / table
+        path = layers.path(table)
         if not path.exists():
             print(f"warn: {table} missing, skipped", file=sys.stderr)
             continue
         with open(path, encoding="utf-8", newline="") as fh:
-            for rec in csv.DictReader(fh):
+            for rec in csv.DictReader(l for l in fh if not l.lstrip().startswith("#")):
                 status = (rec.get("status") or "").strip().lower()
                 stats[f"{Path(table).name}:{status or 'blank'}"] += 1
                 toks = []

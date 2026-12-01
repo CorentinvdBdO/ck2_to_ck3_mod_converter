@@ -7,13 +7,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUTBASE="${OUTBASE:-$ROOT/../_out/relief-sharp-ablate}"
 cd "$ROOT"
 trap 'rm -f "$ROOT"/configs/_ablate_*.toml' EXIT
-run() {  # run <name> <sed expression on configs/faerun.toml>
+run() {  # run <name> <sed expression on addons/faerun/config.toml>
   local name="$1"; shift
-  # the config has to live beside configs/faerun.toml: every [paths] entry in
+  # the config has to live beside addons/faerun/config.toml: every [paths] entry in
   # it is relative to the config file's own directory
   local cfg="configs/_ablate_$name.toml"
   mkdir -p "$OUTBASE"
-  sed "$@" configs/faerun.toml > "$cfg"
+  sed "$@" addons/faerun/config.toml > "$cfg"
   echo "== $name"
   uv run ck2ck3 --config "$cfg" --steps map --out "$OUTBASE/$name" --no-evidence \
     > "$ROOT/docs/evidence/relief_sharp/ablate_$name.log" 2>&1

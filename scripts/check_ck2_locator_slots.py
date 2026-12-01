@@ -20,8 +20,8 @@ CK2's slot 1 is three times that away (``docs/step_map_assets.md`` §4).
 
 Run::
 
-    uv run scripts/check_ck2_locator_slots.py            # uses configs/faerun.toml
-    uv run scripts/check_ck2_locator_slots.py --mod DIR --config configs/faerun.toml
+    uv run scripts/check_ck2_locator_slots.py            # uses addons/faerun/config.toml
+    uv run scripts/check_ck2_locator_slots.py --mod DIR --config addons/faerun/config.toml
 
 Writes ``docs/evidence/map_fidelity/locator_slots.csv``.
 """
@@ -58,7 +58,7 @@ def load_canvas(cfg_path: Path):
     so re-deriving the canvas by hand would measure a different map.
     """
     cfg = tomllib.loads(cfg_path.read_text())
-    repo = cfg_path.resolve().parent.parent
+    repo = Path(__file__).resolve().parents[1]
     m = cfg["map"]
     ck2_map = (repo / cfg["paths"]["ck2_mod"] / "map").resolve()
     scale = ScaleConfig(
@@ -142,7 +142,7 @@ def capital_ids(barony_set: Path, idmap_csv: Path) -> dict[int, int]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     ap.add_argument("--mod", default=None, help="generated mod root")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args(argv)

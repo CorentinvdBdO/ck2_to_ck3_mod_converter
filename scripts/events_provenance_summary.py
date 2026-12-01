@@ -40,7 +40,7 @@ def namespace_of(event_id: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--evidence-dir", type=Path, default=REPO / "docs" / "evidence")
+    ap.add_argument("--evidence-dir", type=Path, default=REPO / "addons" / "faerun" / "mappings")
     args = ap.parse_args(argv)
 
     events = load(args.evidence_dir / "events_provenance.csv")

@@ -335,6 +335,7 @@ def render(
     government_map: Mapping[str, str] | None = None,
     prefix: str = "fae",
     group: str | None = None,
+    label: str = "Faerun",
     title_positions: Mapping[str, tuple[float, float]] | None = None,
 ) -> BookmarkResult:
     """Render the bookmark, group and shadow files.
@@ -362,7 +363,7 @@ def render(
     groups.line(1, f"default_start_date = {default_date}")
     groups.line(0, "}")
     result.files[f"common/bookmarks/groups/{prefix}_bookmark_groups.txt"] = groups.text()
-    result.loc[group] = "Faerun"
+    result.loc[group] = label
 
     out = Lines()
     for line in BOOKMARK_HEADER:

@@ -47,6 +47,7 @@ import csv
 import fnmatch
 from pathlib import Path
 
+from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..tcshadow import (
@@ -62,6 +63,7 @@ DESCRIPTION = "shadow the vanilla content that names vanilla titles/provinces/ch
 
 #: The decision table. One row per vanilla folder (or folder + glob).
 TABLE = REPO_ROOT / "mappings" / "tc_template.csv"
+_DEFAULT_TABLE = TABLE
 
 #: Modes that make the step write files.
 WRITING_MODES = frozenset({"shadow", "shadow_dirty", "neutralise"})
@@ -91,7 +93,11 @@ def load_table(path: Path | None = None) -> list[dict[str, str]]:
     ``path`` defaults to the module-level :data:`TABLE` at *call* time, not at
     import time, so a test can point the step at a fixture table.
     """
-    path = Path(path) if path is not None else TABLE
+    if path is None:
+        # A test points the step at a fixture by patching TABLE; otherwise the
+        # table is layered (core + add-on rows, `ck2ck3.layers`).
+        path = TABLE if TABLE != _DEFAULT_TABLE else layers.path("mappings/tc_template.csv")
+    path = Path(path)
     with path.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
     if not rows:

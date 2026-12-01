@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import pdx
+from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..decisions_vocab import SCOPE_WORDS, VocabRow, read_vocab_csv
@@ -39,7 +40,7 @@ from ..pdx import Block, Item, Node, VarRef
 from .decisions import ConvertStats, TraitInfo, convert_block
 from .decisions import _render_comment as render_ck2_comment
 
-DESCRIPTION = "port Faerûn's new CK2 events to CK3 1.19 syntax"
+DESCRIPTION = "port the mod's own new CK2 events to CK3 syntax (needs the add-on's events provenance table)"
 #: `tc_template` owns two *sub*folders of `events/` (`events/decisions_events`,
 #: `events/story_cycles`, both vanilla shadows); this step owns the folder
 #: itself and only writes new `<prefix>_*.txt` files there, so the two are
@@ -281,22 +282,24 @@ GATE_REASONS: dict[str, str] = {
 
 @dataclass
 class EventsConfig:
-    provenance: Path = REPO_ROOT / "docs" / "evidence" / "events_provenance.csv"
+    #: Add-on table (the core ships none): which CK2 events are `new` /
+    #: `modified` against CK2 vanilla, from `scripts/events_provenance.py`.
+    provenance: Path = Path("mappings/events_provenance.csv")
     #: 1.0 = only a fully mapped event goes live, the `decisions` lane's
     #: stabilisation policy (docs/step_decisions.md §3b).
     min_score: float = 1.0
     enabled: bool = True
     evidence: Path = REPO_ROOT / "docs" / "evidence" / "events_convertibility.csv"
-    triggers: Path = REPO_ROOT / "mappings" / "triggers.csv"
-    effects: Path = REPO_ROOT / "mappings" / "effects.csv"
-    themes_csv: Path = REPO_ROOT / "mappings" / "event_themes.csv"
+    triggers: Path = Path("mappings/triggers.csv")
+    effects: Path = Path("mappings/effects.csv")
+    themes_csv: Path = Path("mappings/event_themes.csv")
     default_theme: str = "default"
 
     @classmethod
     def from_raw(cls, raw: dict) -> "EventsConfig":
         def _resolve(value: str | None, default: Path) -> Path:
             path = Path(value).expanduser() if value else default
-            return path if path.is_absolute() else REPO_ROOT / path
+            return layers.resolve_repo_path(path)
 
         return cls(
             provenance=_resolve(raw.get("provenance"), cls.provenance),
@@ -907,7 +910,11 @@ def convert_event(
     )
 
 
-def render_event(converted: ConvertedEvent, reachable_ids: frozenset[str] = frozenset()) -> Node:
+def render_event(
+    converted: ConvertedEvent,
+    reachable_ids: frozenset[str] = frozenset(),
+    prefix: str = "fae",
+) -> Node:
     """The Node actually written: the live body, or an inert stub + draft.
 
     ``reachable_ids`` is every event id something live actually calls - either
@@ -948,7 +955,7 @@ def render_event(converted: ConvertedEvent, reachable_ids: frozenset[str] = froz
         return Node(key=converted.ck3_id, op="=", value=body, blank_before=True)
 
     header.append(
-        f"# fae_unported = yes: {'; '.join(GATE_REASONS[g] for g in converted.gates)}"
+        f"# {prefix}_unported = yes: {'; '.join(GATE_REASONS[g] for g in converted.gates)}"
     )
     header.append("# The converted draft follows; nothing below `# draft:` is live.")
     draft = pdx.write(Block(entries=[Node(key=converted.ck3_id, value=converted.body)]))
@@ -1019,7 +1026,7 @@ def write_events(
         for ns in file_namespaces:
             top.append(Node(key="namespace", op="=", value=ns))
         for conv in sorted(group, key=lambda c: (c.namespace, _num(c.ck3_id))):
-            top.append(render_event(conv, reachable_ids))
+            top.append(render_event(conv, reachable_ids, prefix))
             counts["live" if conv.live else "stub"] += 1
         stem = _file_stem(source_rel)
         written.append(ctx.write_script(
@@ -1045,6 +1052,14 @@ def run(ctx: Context) -> StepResult:
         return StepResult(
             summary="skipped: [events] enabled = false (docs/step_events.md §4)",
             counts={"live": 0, "stub": 0, "files": 0},
+        )
+    if not config.provenance.is_file():
+        return StepResult(
+            summary="skipped: no events provenance table "
+            f"({config.provenance}); an add-on supplies mappings/events_provenance.csv "
+            "(scripts/events_provenance.py)",
+            counts={"live": 0, "stub": 0, "files": 0},
+            skipped=True,
         )
 
     prefix = ctx.config.prefix

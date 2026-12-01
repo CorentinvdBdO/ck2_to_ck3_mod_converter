@@ -721,7 +721,7 @@ def build_name_list(
     )
 
 
-def build_placeholder_ethnicities(races: list[str]) -> Block:
+def build_placeholder_ethnicities(races: list[str], prefix: str = "fae") -> Block:
     """One 3-line placeholder ethnicity per non-human race.
 
     `docs/design_races.md` item 5 tier 3: without an asset pack the ethnicity is
@@ -733,7 +733,7 @@ def build_placeholder_ethnicities(races: list[str]) -> Block:
     for index, race in enumerate(races):
         out.append(
             Node(
-                key=f"fae_placeholder_{race}",
+                key=f"{prefix}_placeholder_{race}",
                 value=Block(
                     entries=[
                         Node(key="visible", value=False),
@@ -958,7 +958,7 @@ def run(ctx: Context) -> StepResult:
     written.append(
         ctx.write_script(
             f"common/ethnicities/{prefix}_placeholder_ethnicities.txt",
-            build_placeholder_ethnicities(races),
+            build_placeholder_ethnicities(races, prefix),
             source="overrides/race_of_culture_group.csv",
         )
     )

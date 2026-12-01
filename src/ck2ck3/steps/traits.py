@@ -25,8 +25,15 @@ from ..traits import CK3_ICON_DIR, build_plan, convert_plan, load_tables, unport
 DESCRIPTION = "port CK2 traits to CK3 1.19 (dedupe vanilla, comment the rest)"
 OUTPUTS = ("common/traits", "gfx/interface/icons/traits")
 
-LIVE_FILE = "common/traits/fae_traits.txt"
-UNPORTED_FILE = "common/traits/fae_traits_unported.txt"
+
+
+def live_file(prefix: str) -> str:
+    return f"common/traits/{prefix}_traits.txt"
+
+
+def unported_file(prefix: str) -> str:
+    return f"common/traits/{prefix}_traits_unported.txt"
+
 
 
 def run(ctx: Context) -> StepResult:
@@ -35,7 +42,9 @@ def run(ctx: Context) -> StepResult:
     for message in plan.warnings:
         ctx.warn(f"traits: {message}")
 
-    converted, converter = convert_plan(plan, tables)
+    converted, converter = convert_plan(
+        plan, tables, group_prefix=f"{ctx.config.prefix}_"
+    )
     for item in converted:
         for message in item.warnings:
             ctx.warn(f"traits: {message}")
@@ -62,7 +71,7 @@ def run(ctx: Context) -> StepResult:
         )
         block.entries[0].blank_before = False
     ctx.write_script(
-        LIVE_FILE, block, source=f"{ctx.ck2_mod.name}/common/traits"
+        live_file(ctx.config.prefix), block, source=f"{ctx.ck2_mod.name}/common/traits"
     )
 
     # -- the commented file ----------------------------------------------
@@ -77,7 +86,7 @@ def run(ctx: Context) -> StepResult:
             )
         )
     ctx.write_commented_script(
-        UNPORTED_FILE,
+        unported_file(ctx.config.prefix),
         dead,
         source=f"{ctx.ck2_mod.name}/common/traits",
         preamble=[

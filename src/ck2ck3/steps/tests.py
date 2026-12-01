@@ -29,7 +29,7 @@ target-less test using the absolute ``province:<id>`` scope link.
 
 ``replace_path = "tests"`` is mandatory for a total conversion: vanilla's 18
 test files hard-code 1066 ids such as character ``122`` and ``k_croatia`` and
-would fail en masse on this map. ``configs/faerun.toml`` carries it; this step
+would fail en masse on this map. ``addons/faerun/config.toml`` carries it; this step
 refuses to run without it rather than emit a file that only adds noise.
 
 Config (``[tests]``, all optional)::

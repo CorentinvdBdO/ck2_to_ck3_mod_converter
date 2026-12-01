@@ -48,6 +48,7 @@ def run(ctx: Context) -> StepResult:
             own_county=data.own_county,
             placeholder_capital=data.placeholder_capital,
             prefix=prefix,
+            label=ctx.config.short_name,
         ),
     )
     ctx.write_text(
@@ -65,6 +66,7 @@ def run(ctx: Context) -> StepResult:
         live=data.live_titles,
         flags_dir=ctx.ck2("gfx", "flags"),
         prefix=prefix,
+        label=ctx.config.short_name,
     )
     ctx.write_text(
         f"common/coat_of_arms/coat_of_arms/{prefix}_titles.txt",

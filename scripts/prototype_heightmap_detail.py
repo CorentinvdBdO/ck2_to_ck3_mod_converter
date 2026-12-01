@@ -209,7 +209,7 @@ def vanilla_zoom() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun_map.toml")
+    ap.add_argument("--config", default="addons/faerun/config_map.toml")
     ap.add_argument("--mod-dir", default=None)
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)

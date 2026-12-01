@@ -1,6 +1,6 @@
 """Regenerate ``mappings/on_actions_ck2_ck3.csv``.
 
-Lane `on-actions`. For every id in ``docs/evidence/on_actions_provenance.csv``
+Lane `on-actions`. For every id in ``addons/faerun/mappings/on_actions_provenance.csv``
 (197 CK2 `common/on_actions` ids, 107 `kept` / 90 `modified`, 0 `new`), decide
 a CK3 `common/on_action` counterpart - or ``none`` with a reason.
 
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PROVENANCE = REPO_ROOT / "docs" / "evidence" / "on_actions_provenance.csv"
+PROVENANCE = REPO_ROOT / "addons" / "faerun" / "mappings" / "on_actions_provenance.csv"
 OUT = REPO_ROOT / "mappings" / "on_actions_ck2_ck3.csv"
 
 #: ck2_on_action -> (ck3_on_action, ck3_root_scope, note-with-evidence).

@@ -47,7 +47,6 @@ location,,none,assumed,CK2 character-current-province scope link has no direct C
 society_member_of,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),39
 is_landed,is_landed,exact,verified,unchanged,38
 defender,defender,exact,assumed,unchanged (war scope link),36
-z_sorcerer,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",35
 faction,,none,verified,CK3 factions exist but with a different scripting surface; no per-key match attempted,34
 faction_power,,none,verified,CK3 factions exist but with a different scripting surface; no per-key match attempted,34
 power,,none,assumed,"context-dependent field name, not a single vocabulary key",34
@@ -66,7 +65,6 @@ month,,none,assumed,not found as a bare current-month trigger in the CK3 1.19 sa
 any_realm_character,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),24
 capital_scope,capital_county,approx,assumed,CK3 splits capital_county/capital_barony scope links,24
 has_minor_title,,none,verified,"CK2 minor titles map to CK3 court positions, a different construct (docs/mechanics_inventory.md)",24
-z_warlock,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",24
 same_society_as,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),23
 which,,none,assumed,"context-dependent field name (check_variable), not a vocabulary key",23
 any_demesne_title,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),22
@@ -77,18 +75,15 @@ primary_title,primary_title,exact,verified,unchanged (scope-link comparison),22
 has_society_currency_major_trigger,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),20
 top_liege,top_liege,exact,verified,unchanged (scope-link comparison),20
 year,,none,assumed,not found as a bare current-year trigger in the CK3 1.19 sample,20
-z_cleric,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",20
 region,geographical_region,approx,assumed,CK3 renamed region -> geographical_region for the check,19
 has_liege_enforced_peace,,none,assumed,CK3 has no liege-enforced-peace mechanic,18
 health,health,exact,verified,unchanged,18
 is_primary_war_defender,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),18
 trigger_else,trigger_else,exact,verified,unchanged,18
 will_liege_enforce_peace,,none,assumed,CK3 has no liege-enforced-peace mechanic,18
-z_paladin,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",18
 check_variable,has_variable,approx,verified,"CK3 has no check_variable key; existence is has_variable, value comparison is a direct `var:<name> ></=/< value` expression - needs per-decision restructuring, not a pure rename",17
 holder_scope,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),17
 is_nomadic,,none,verified,see is_theocracy: needs key+value rewritten together,17
-z_wizard,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",17
 any_realm_province,any_in_de_facto_hierarchy,approx,assumed,"CK3 has no bare province scope; nearest iterator is over the realm's counties/holders, needs a human check",16
 capital_holding,capital_barony,approx,assumed,CK3 splits capital_county/capital_barony scope links,16
 free_court_slots,,none,assumed,CK3 court has no fixed slot count,16
@@ -106,8 +101,6 @@ has_building,has_building,exact,verified,unchanged,14
 has_society_currency_medium_trigger,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),14
 has_status,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),14
 in_revolt,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),14
-z_bard,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",14
-z_druid,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",14
 NAND,NAND,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),13
 any_vassal,any_vassal,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),13
 has_earmarked_regiments,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),13
@@ -129,8 +122,6 @@ is_not_unreformed_pagan_trigger,,none,verified,not found in the CK3 1.19 vocabul
 is_primary_war_attacker,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),11
 realm_levies,,none,assumed,CK3 replaced levies with men-at-arms/levy size scripted values,11
 realm_size,realm_size,exact,assumed,unchanged,11
-z_fighter,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",11
-z_psion,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",11
 any_attacker,,none,assumed,not found in the CK3 1.19 vocabulary sample as a bare iterator,10
 any_courtier,any_courtier,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),10
 any_owned_bloodline,,none,verified,bloodlines do not exist in CK3 (docs/mechanics_inventory.md),10
@@ -188,7 +179,6 @@ race_has_draconic_magic,,none,verified,not found in the CK3 1.19 vocabulary samp
 race_has_shadow_magic,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),6
 race_has_storm_magic,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),6
 race_has_wild_magic,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),6
-z_ranger,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",6
 any_realm_lord,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),5
 any_realm_wonder_upgrade,,none,verified,"CK2 wonders map to CK3 special buildings, not this trigger/effect surface (docs/mechanics_inventory.md)",5
 any_society_member,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),5
@@ -210,8 +200,6 @@ real_tier,,none,verified,not found in the CK3 1.19 vocabulary sample; nearest is
 shou_lung,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),5
 supported_claimant,,none,assumed,not found in the CK3 1.19 vocabulary sample,5
 suzerain,suzerain,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),5
-z_barbarian,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",5
-z_monk,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",5
 any_dynasty_member,any_dynasty_member,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),4
 band_creator,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),4
 bloodline_is_active_for,,none,verified,bloodlines do not exist in CK3 (docs/mechanics_inventory.md),4
@@ -262,7 +250,6 @@ society_has_linked_title_trigger,,none,verified,societies do not exist in CK3 (d
 thirdparty_title_scope,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),3
 trigger_else_if,trigger_else_if,exact,verified,unchanged,3
 undead_incompatible_race,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),3
-z_artificer,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",3
 ai_ambition,,none,verified,CK2 ambitions have no CK3 counterpart (docs/mechanics_inventory.md),2
 any_bloodline,,none,verified,bloodlines do not exist in CK3 (docs/mechanics_inventory.md),2
 any_consort,any_consort,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),2
@@ -320,11 +307,6 @@ show_scope_change,,none,verified,not found in the CK3 1.19 vocabulary sample (au
 society_has_active_progress,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),2
 spouse,spouse,exact,assumed,unchanged (scope-link comparison),2
 stewardship,stewardship,exact,verified,unchanged,2
-z_legendary_arcane,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",2
-z_master_arcane,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",2
-z_renowned_arcane,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",2
-z_rogue,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",2
-z_shadow,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",2
 adventurer,adventurer,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),1
 ai_rationality,ai_rationality,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),1
 amount,,none,assumed,"context-dependent field name, not a single vocabulary key",1
@@ -370,7 +352,6 @@ has_secret_religion_trait_trigger,,none,verified,not found in the CK3 1.19 vocab
 has_society_currency_massive_trigger,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),1
 has_society_landed_title,,none,verified,societies do not exist in CK3 (docs/mechanics_inventory.md),1
 has_top_tier_education_trait_trigger,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
-has_wiz_spec,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
 have_all_armorsmith_artifacts_all_flags_trigger,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
 have_all_weaponsmith_artifacts_all_flags_trigger,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
 have_duplicate_goldsmith_artifacts_flag_amazing_trigger,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
@@ -441,10 +422,3 @@ supported_claimant_title,,none,verified,not found in the CK3 1.19 vocabulary sam
 total_years_played,,none,assumed,not found in the CK3 1.19 vocabulary sample,1
 wonder,,none,verified,"CK2 wonders map to CK3 special buildings, not this trigger/effect surface (docs/mechanics_inventory.md)",1
 wonder_owner,,none,verified,"CK2 wonders map to CK3 special buildings, not this trigger/effect surface (docs/mechanics_inventory.md)",1
-z_expert_arcane,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_expert_martial,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_journeyman_arcane,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_legendary_martial,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_master_martial,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_multiclass,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_renowned_martial,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1

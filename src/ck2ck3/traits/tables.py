@@ -1,7 +1,7 @@
 """The input tables of the trait port, loaded once and validated on load.
 
 Nothing here decides anything: every row comes from `mappings/` (produced by
-the `mappings` lane), from `docs/evidence/faerun_custom_traits.csv` (produced by
+the `mappings` lane), from the add-on table `mappings/mod_trait_treatment.csv` (produced by
 `scripts/classify_faerun_traits.py`) or from `overrides/` (human input). The
 converter refuses to run when a CK2 key is missing from the tables, so coverage
 can never silently regress — see `docs/step_traits.md`.
@@ -13,8 +13,15 @@ import csv
 from dataclasses import dataclass, field
 from pathlib import Path
 
-#: Repository root, i.e. the folder holding `mappings/` and `overrides/`.
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from .. import layers
+
+#: Repository root, i.e. the folder holding the core `mappings/` and `overrides/`.
+REPO_ROOT = layers.REPO_ROOT
+
+
+def _table(root: Path | None, rel: str) -> Path:
+    """``root`` given: that tree; None: the layered core + add-on table."""
+    return root / rel if root is not None else layers.path(rel)
 
 #: CK2 keys whose *value is a block of modifiers* that CK3 flattens onto the
 #: trait. `mappings/trait_fields.csv` marks them `none` with the note "its keys
@@ -110,7 +117,6 @@ def load_tables(
     root: Path | None = None, ck3_traits_file: Path | None = None
 ) -> Tables:
     """Load every input table. ``ck3_traits_file`` is CK3 `00_traits.txt`."""
-    root = root or REPO_ROOT
     fields = {
         row["ck2_key"]: Mapping(
             ck2_key=row["ck2_key"],
@@ -118,7 +124,7 @@ def load_tables(
             status=row["status"],
             note=row["note"],
         )
-        for row in _read(root / "mappings" / "trait_fields.csv")
+        for row in _read(_table(root, "mappings/trait_fields.csv"))
         if row["ck2_key"] != "(none)"
     }
     modifiers = {
@@ -129,7 +135,7 @@ def load_tables(
             note=row["note"],
             scale=float(row["scale"]) if row["scale"] else 1.0,
         )
-        for row in _read(root / "mappings" / "modifiers.csv")
+        for row in _read(_table(root, "mappings/modifiers.csv"))
     }
     vanilla = {
         row["ck2_trait"]: Mapping(
@@ -138,14 +144,19 @@ def load_tables(
             status=row["status"],
             note=row["note"],
         )
-        for row in _read(root / "mappings" / "vanilla_traits.csv")
+        for row in _read(_table(root, "mappings/vanilla_traits.csv"))
     }
-    treatment = {
-        row["ck2_trait"]: row["ck3_treatment"]
-        for row in _read(root / "docs" / "evidence" / "faerun_custom_traits.csv")
-    }
+    treatment_path = _table(root, "mappings/mod_trait_treatment.csv")
+    treatment = (
+        {
+            row["ck2_trait"]: row["ck3_treatment"]
+            for row in _read(treatment_path)
+        }
+        if treatment_path.exists()
+        else {}
+    )
     lifespan = {}
-    lifespan_path = root / "overrides" / "race_lifespan.csv"
+    lifespan_path = _table(root, "overrides/race_lifespan.csv")
     if lifespan_path.exists():
         for row in _read(lifespan_path):
             lifespan[row["ck2_trait"]] = RaceLifespan(

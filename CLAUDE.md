@@ -3,7 +3,8 @@
 Read `STATUS.md` first (state). This file: invariants, commands, pointers. Charter: `docs/PROJECT.md`. House rules: `~/.claude/CLAUDE.md`.
 
 ## What this repo is
-- Python 3.12 + uv. Converts a CK2 total-conversion mod (test subject: Faerûn, cloned in `Faerun/`, gitignored) into a loadable CK3 1.19 mod.
+- Python 3.12 + uv. Converts a CK2 mod (test subject: Faerûn, cloned in `Faerun/`, gitignored) into a loadable CK3 mod.
+- **Core + add-on** (`docs/architecture_core_addon.md`): `src/ck2ck3` + the generic `mappings/` and `overrides/` (CK2 vanilla -> CK3 vanilla) convert *any* CK2 mod; `addons/<mod>/` (`config.toml`, `mappings/`, `overrides/`) carries every mod-specific choice and is layered over the core by `ck2ck3.layers` (`[addons] paths` in the config; an add-on row wins by key). The Faerûn mod = core run with `addons/faerun`. Table names in this file are repo-relative `mappings/x.csv`: look in the core, then in `addons/faerun/`.
 - Output mod lives in `../claudespace/mods/faerun_ck2_to_ck3_converted` (own git repo, generated, never hand-edited). Submod: `../claudespace/mods/forgotten_kings`. Assets: `../ck3_fantasy_assets`.
 - CK3 game files: `../claudespace/game_files` (symlink, read-only). CK3 workspace tooling (push to launcher, error.log, checks): `../claudespace`.
 
@@ -17,12 +18,12 @@ Read `STATUS.md` first (state). This file: invariants, commands, pointers. Chart
 - `uv run scripts/tiger_titles_check.py` — ck3-tiger over the titles/history output, per diagnostic class and owning lane (writes `docs/evidence/tiger_titles.txt`).
 - `uv run scripts/build_loc_key_renames_titles.py` — regenerate `mappings/loc_key_renames_titles.csv` (the hand-off to lane `loc`).
 - `uv run scripts/events_vocab_survey.py` — what Faerûn's 1762 `new` events actually use (top-level keys, trigger/effect vocabulary, pictures, namespaces) into four `docs/evidence/events_*.csv`. `uv run scripts/build_event_themes_csv.py [--check]` — regenerate `mappings/event_themes.csv` and verify every theme id against the 1.19 install (must print `MISSES: 0`).
-- `uv run scripts/build_loc_key_map.py [--check]` — merge every `mappings/loc_key_renames_*.csv` into `overrides/loc_keys.csv`, which the `loc` step reads as `[loc] key_map`. `--check` is in `ci/checks.sh`.
+- `uv run scripts/build_loc_key_map.py [--check]` — merge every `mappings/loc_key_renames_*.csv` into `overrides/loc_keys.csv`, which the `loc` step reads as `[loc] key_map` (both live in `addons/faerun/`; `--root` picks another add-on). `--check` is in `ci/checks.sh`.
 - Regenerate + validate the whole mod in five commands: `docs/integration_run.md`.
 - `uv run scripts/collect_ck2_modifier_keys.py` → `uv run scripts/build_modifiers_csv.py` → `uv run scripts/classify_faerun_traits.py` → `uv run scripts/verify_ck3_keys.py` — regenerate the mapping tables in `mappings/` and verify every CK3 key against the 1.19 install (must report `MISSES: 0`).
 - `ci/checks.sh` — pytest + syntax + docs present. `/ship` runs it. `ck3-tiger <mod>.mod --game ../claudespace/game_files/..` validates generated mods.
-- Convert: `uv run ck2ck3 --config configs/faerun.toml [--steps a,b] [--dry-run]` (`uv run -m ck2ck3` works too). `--list-steps` lists the registry. See `docs/cli.md`.
-- `uv run scripts/seed_culture_traditions.py` → `uv run scripts/verify_culture_traditions.py` — regenerate `overrides/traditions_of_culture_group.csv` (placeholder traditions per culture group) and check every id against the 1.19 install (must report `MISSES: 0, DLC-ONLY: 0`).
+- Convert: `uv run ck2ck3 --config addons/faerun/config.toml [--steps a,b] [--dry-run]` (`uv run -m ck2ck3` works too). `--list-steps` lists the registry. See `docs/cli.md`.
+- `uv run scripts/seed_culture_traditions.py` → `uv run scripts/verify_culture_traditions.py` — regenerate `addons/faerun/overrides/traditions_of_culture_group.csv` (placeholder traditions per culture group) and check every id against the 1.19 install (must report `MISSES: 0, DLC-ONLY: 0`).
 - `uv run scripts/survey_vanilla_bookmark_positions.py` / `uv run scripts/check_bookmark_positions.py <mod dir>` — the measured vanilla bookmark canvas, and a validation of a generated `fae_bookmarks.txt` (inside the canvas, no `{ 0 0 }`, no pair under the repulsion floor).
 - `uv run scripts/check_trait_key_coverage.py` — every CK2 trait key in neither `mappings/` trait table, all at once (the converter raises on the first).
 - `uv run scripts/check_locator_frame.py` — derive the `gfx/map/map_object_data` coordinate frame from vanilla (writes `docs/evidence/locator_frame.md`). `--mod <out dir> [--against <CK3 generated/ dir>]` validates a generated mod's locators: every instance **inside its own province** (concave-centroid ids excepted), and the per-type distance to `buildings` next to vanilla's own. `uv run scripts/measure_vanilla_locator_offsets.py` regenerates `mappings/locator_offsets.csv`; `uv run scripts/check_ck2_locator_slots.py` measures all seven CK2 slots against the generated map; `uv run scripts/locator_move_report.py --old DIR --new DIR` diffs two builds' locator sets (exit 1 if an id was lost).
@@ -40,7 +41,7 @@ Read `STATUS.md` first (state). This file: invariants, commands, pointers. Chart
 
 ## Rules
 - Base branch is `main`. Lanes `lane/<name>`. Never commit on main.
-- Converter never invents content. No CK3 equivalent → emit a comment next to the nearest construct. Human input → `overrides/*.csv`, read by the converter.
+- Converter never invents content. No CK3 equivalent → emit a comment next to the nearest construct. Human input → `overrides/*.csv` (generic ones in the core, mod-specific ones in `addons/<mod>/overrides/`), read by the converter through `ck2ck3.layers`. A mod-specific fact is never a core table row or a literal in `src/`.
 - Every reader/writer gets a pytest with a fixture snippet. Parser changes need a round-trip test (parse → write → parse equal, comments kept).
 - CK2 input encoding is Windows-1252; CK3 output is UTF-8 **with a BOM, decided by path not by content**: `pdx.encoding.encoding_for(rel)` gives one to everything under `common/`, `events/`, `history/`, `localization/`, `gfx/`, `tests/` and `map_data/geographical_regions/`, and none to the flat `map_data` files or `descriptor.mod`. `ctx.write_script`/`write_text` apply it; a literal leading `U+FEFF` in the text is consumed rather than written twice.
 - Facts about CK2/CK3 formats go to `docs/` in the same commit (`docs/formats_*.md`), with file:line evidence from `Faerun/` or `game_files/`.

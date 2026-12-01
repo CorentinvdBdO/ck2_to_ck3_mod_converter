@@ -10,7 +10,7 @@ game.
 uv run scripts/build_trait_tables.py && uv run scripts/build_loc_key_map.py
 
 # 2. the whole conversion, 62 s, into ../claudespace/mods/faerun_ck2_to_ck3_converted
-nohup uv run ck2ck3 --config configs/faerun.toml \
+nohup uv run ck2ck3 --config addons/faerun/config.toml \
   > docs/evidence/full_run_$(date +%F).log 2>&1 &
 
 # 3. ck3-tiger over the result, then the committable extract of it
@@ -76,7 +76,7 @@ run was wrong.
 The fix, in a worktree, for **any** command that imports `ck2ck3`:
 
 ```sh
-PYTHONPATH=$PWD/src .venv/bin/python -m ck2ck3 --config configs/faerun.toml
+PYTHONPATH=$PWD/src .venv/bin/python -m ck2ck3 --config addons/faerun/config.toml
 ```
 
 The `.pth` is a plain path line, not an import hook, so `PYTHONPATH` takes
@@ -116,9 +116,9 @@ file (e.g. `scripts/check_ck2_locator_slots.py`) is already safe.
 ## Running one step
 
 ```sh
-uv run ck2ck3 --config configs/faerun.toml --steps titles,history_titles
-uv run ck2ck3 --config configs/faerun.toml --steps tests        # cheap, 1.6 s
-uv run ck2ck3 --config configs/faerun.toml --dry-run            # writes nothing
+uv run ck2ck3 --config addons/faerun/config.toml --steps titles,history_titles
+uv run ck2ck3 --config addons/faerun/config.toml --steps tests        # cheap, 1.6 s
+uv run ck2ck3 --config addons/faerun/config.toml --dry-run            # writes nothing
 uv run ck2ck3 --list-steps
 ```
 

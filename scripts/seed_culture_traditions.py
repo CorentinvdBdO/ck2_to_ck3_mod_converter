@@ -12,7 +12,7 @@ Every value it writes is `assumed`, keyed on the race from
 `overrides/race_of_culture_group.csv` (`docs/design_races.md` item 1) with a
 handful of per-group refinements. A submod replaces the file wholesale.
 
-    uv run scripts/seed_culture_traditions.py [--config configs/faerun.toml]
+    uv run scripts/seed_culture_traditions.py [--config addons/faerun/config.toml]
 
 Re-running **overwrites** the file, so edit the CSV after seeding, not before.
 Every id must survive `uv run scripts/verify_culture_traditions.py`.
@@ -172,10 +172,10 @@ def traditions_for(group_id: str, race: str) -> tuple[tuple[str, ...], str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     args = ap.parse_args()
     cfg = Config.load(Path(args.config))
-    out = overrides.overrides_dir(cfg)
+    out = cfg.addons[0] / "overrides"  # the add-on owns the human input
     groups = read_ck2_cultures(cfg.ck2_mod)
     race_of_group = overrides.read_map(
         cfg, "race_of_culture_group.csv", "ck2_culture_group", "race"

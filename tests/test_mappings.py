@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from ck2ck3 import layers
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
@@ -142,7 +144,7 @@ def rows(name: str) -> list[dict[str, str]]:
     `vanilla_traits.csv` opens with a comment block stating the exact/approx/
     none policy, so the header is not necessarily line 1.
     """
-    with (REPO / "mappings" / name).open(encoding="utf-8") as fh:
+    with layers.path(f"mappings/{name}").open(encoding="utf-8") as fh:
         lines = [line for line in fh if not line.lstrip().startswith("#")]
     return list(csv.DictReader(lines))
 

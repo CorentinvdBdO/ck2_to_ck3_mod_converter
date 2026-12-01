@@ -14,7 +14,7 @@ off (the pre-lane behaviour, bitmap majority alone) and once on.  Reports:
   detail pass and the tree scatter read (`ck2ck3.map.build._terrain_code_grid`).
 
     PYTHONPATH=$PWD/src uv run python scripts/measure_terrain_history_effect.py \
-        --config configs/faerun.toml \
+        --config addons/faerun/config.toml \
         --out docs/evidence/terrain_history_effect.md
 """
 
@@ -41,7 +41,7 @@ def _run(cfg, tmp: Path, *, skip_images: bool = True):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     ap.add_argument("--out", default="docs/evidence/terrain_history_effect.md")
     ap.add_argument(
         "--images",

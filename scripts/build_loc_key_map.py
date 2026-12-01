@@ -142,7 +142,12 @@ def render(rows: list[tuple[str, str, str, str]], counts: dict[str, int]) -> str
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument(
+        "--root",
+        default=str(ROOT / "addons" / "faerun"),
+        help="the add-on directory holding mappings/loc_key_renames_*.csv "
+        "(default: %(default)s)",
+    )
     ap.add_argument(
         "--check", action="store_true", help="exit 1 if the file is out of date"
     )

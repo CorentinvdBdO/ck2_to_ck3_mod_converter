@@ -3,11 +3,17 @@
 # Faerûn (Project Faerûn, CK2) → CK3 1.19. Reference config for `ck2ck3`.
 # Key reference: docs/cli.md. Relative paths resolve against the repository root.
 
+# The add-on this config belongs to: its mappings/ and overrides/ are layered
+# over the core ones (docs/architecture_core_addon.md). "." = this directory.
+[addons]
+paths = ["."]
+
 [mod]
 name = "Faerun decisions test build"
 # Prefix for every generated identifier and filename (fae_*). `fk_` is the
 # hand-written submod, see docs/PROJECT.md.
 prefix = "fae"
+short_name = "Faerun"
 version = "0.1.0"
 supported_version = "1.19.*"
 tags = ["Total Conversion", "Map", "Historical"]
@@ -350,7 +356,7 @@ named_scope = "marker"
 # CK2 event triggers), the rest is open. Flip to true to work on it:
 # docs/step_decisions.md §3b.
 enabled = true
-provenance = "docs/evidence/decisions_provenance.csv"
+provenance = "mappings/decisions_provenance.csv"
 # A decision whose converted trigger/effect keys score below this (mapped ÷
 # total) keeps its converted content but gets `is_shown = { always = no }`
 # plus a `fae_unported = yes` comment, so it exists and is inspectable.

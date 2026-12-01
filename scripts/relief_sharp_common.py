@@ -7,7 +7,7 @@ moat figure in `docs/step_map_heightmap.md` §2d, the per-candidate isolation
 table and the finished-map check are one measurement.
 
 The canvas geometry, levels and km/px are the same constants
-`scripts/heightmap_erosion_evidence.py` uses (configs/faerun.toml
+`scripts/heightmap_erosion_evidence.py` uses (addons/faerun/config.toml
 `[map]` / `[map.heightmap]`).
 """
 

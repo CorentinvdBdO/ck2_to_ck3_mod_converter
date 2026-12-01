@@ -98,7 +98,7 @@ def test_the_committed_override_file_is_up_to_date():
 def test_the_committed_file_parses_as_a_key_map():
     from ck2ck3.steps.loc import read_key_map
 
-    key_map = read_key_map(ROOT / "overrides" / "loc_keys.csv")
+    key_map = read_key_map(ROOT / "addons" / "faerun" / "overrides" / "loc_keys.csv")
     # A trait loses its bare key; a title keeps its name and gains `_adj`.
     assert key_map.keys_for("brave") == ("trait_brave",)
     assert key_map.keys_for("c_waterdeep") == ("c_waterdeep", "c_waterdeep_adj")

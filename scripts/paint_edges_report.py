@@ -111,7 +111,7 @@ def _canvas_and_ids():
     """The converter's own canvas transform plus the CK2 id raster.
 
     `ck2ck3.map.config.load` reads a *different* TOML shape (`[scale]`,
-    `[input]` tables); `configs/faerun.toml` puts the same measured inputs
+    `[input]` tables); `addons/faerun/config.toml` puts the same measured inputs
     as flat keys under `[map]`, which only `ck2ck3.steps.map._map_config`
     reads. Rather than build a Context for one centroid, the four scale keys
     are read here directly — and they are the keys, not derived numbers.
@@ -122,7 +122,7 @@ def _canvas_and_ids():
     from ck2ck3.map.build import _source_id_raster
     from ck2ck3.map.config import ScaleConfig, plan_canvas
 
-    with (REPO / "configs/faerun.toml").open("rb") as fh:
+    with (REPO / "addons/faerun/config.toml").open("rb") as fh:
         raw = tomllib.load(fh)
     m = raw["map"]
     scale = ScaleConfig(

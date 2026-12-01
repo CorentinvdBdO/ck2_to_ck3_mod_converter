@@ -36,6 +36,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..pdx import Block, Item, Node
@@ -57,14 +58,14 @@ CONTROL_KEYS = frozenset({"delay", "chance_to_happen", "chance_of_no_event"})
 @dataclass
 class OnActionsConfig:
     enabled: bool = True
-    mapping: Path = REPO_ROOT / "mappings" / "on_actions_ck2_ck3.csv"
+    mapping: Path = Path("mappings/on_actions_ck2_ck3.csv")
     evidence: Path = REPO_ROOT / "docs" / "evidence" / "on_actions_convertibility.csv"
 
     @classmethod
     def from_raw(cls, raw: dict) -> "OnActionsConfig":
         def _resolve(value: str | None, default: Path) -> Path:
             path = Path(value).expanduser() if value else default
-            return path if path.is_absolute() else REPO_ROOT / path
+            return layers.resolve_repo_path(path)
 
         return cls(
             enabled=bool(raw.get("enabled", cls.enabled)),
@@ -234,7 +235,7 @@ def run(ctx: Context) -> StepResult:
                 ck3_event_id = ""
                 first_line = ""
             elif ref.ck2_event_id not in live_ids:
-                reason = "emitted as an inert stub (fae_unported), not live"
+                reason = f"emitted as an inert stub ({ctx.config.prefix}_unported), not live"
                 wired_flag = "no"
                 ck3_event_id = ck3_id_of[ref.ck2_event_id]
                 first_line = ""
@@ -299,7 +300,7 @@ def run(ctx: Context) -> StepResult:
     written = []
     if top.entries:
         written.append(ctx.write_script(
-            "common/on_action/fae_on_actions.txt", top,
+            f"common/on_action/{ctx.config.prefix}_on_actions.txt", top,
             source="mappings/on_actions_ck2_ck3.csv + common/on_actions (Faerûn)",
         ))
 

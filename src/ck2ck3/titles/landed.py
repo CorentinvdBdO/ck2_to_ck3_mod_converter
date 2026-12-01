@@ -132,6 +132,8 @@ class LandedConfig:
     #: the county used as a placeholder capital for a landless title.
     placeholder_capital: str
     prefix: str = "fae"
+    #: Mod name used in the file header comment (`[mod] short_name`).
+    label: str = "Faerun"
 
 
 def _flag(value: object) -> bool | None:
@@ -421,7 +423,7 @@ def render(
     renderer = _Renderer(config)
     out = renderer.out
     out.raw(
-        "# Faerun de jure title tree, converted from CK2 common/landed_titles."
+        f"# {config.label} de jure title tree, converted from CK2 common/landed_titles."
     )
     out.raw("# Rules: mappings/title_fields.csv, docs/step_titles.md.")
     out.raw("# A commented `b_x = { }` is a barony CK2 never built or that lane")

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .. import layers
 from ..context import Context, StepResult
 from ..port.dynasties import (
     LOC_PREFIX,
@@ -36,7 +37,9 @@ OUTPUTS: tuple[str, ...] = (
     "localization/english/fae_dynasties_l_english.yml",
 )
 
-LOC_FILE = "localization/english/fae_dynasties_l_english.yml"
+def loc_file(prefix: str) -> str:
+    return f"localization/english/{prefix}_dynasties_l_english.yml"
+
 COA_EVIDENCE = "docs/evidence/dynasty_coa_dropped.csv"
 RENAME_TABLE = "mappings/loc_key_renames_characters.csv"
 
@@ -68,7 +71,7 @@ def run(ctx: Context) -> StepResult:
     # The one localisation file this step owns: CK3 dynasty names are loc keys.
     written.append(
         ctx.write_loc(
-            LOC_FILE,
+            loc_file(ctx.config.prefix),
             sorted(port.loc.items()),
             header_comments=[
                 "CK2 common/dynasties stores the dynasty name as a literal string;",
@@ -104,7 +107,8 @@ def run(ctx: Context) -> StepResult:
     # exception (CK2 has no loc key for them at all), so it needs the new keys.
     write_csv(
         ctx,
-        RENAME_TABLE,
+        # A survey output of this mod: the add-on owns it (core-only run: the repo).
+        str((layers.addons()[0] if layers.addons() else layers.REPO_ROOT) / RENAME_TABLE),
         ("ck3_loc_key", "ck2_source", "ck2_value", "note"),
         [
             (key, "common/dynasties name (literal, no CK2 loc key)", value, "new key")

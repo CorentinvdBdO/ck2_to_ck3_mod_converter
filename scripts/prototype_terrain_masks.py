@@ -92,7 +92,7 @@ def terrain_crop(cfg, canvas, crop) -> np.ndarray:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    cfg = tomllib.loads(Path("configs/faerun_map.toml").read_text())
+    cfg = tomllib.loads(Path("addons/faerun/config_map.toml").read_text())
     ck2_map = Path(cfg["input"]["ck2_map_dir"])
     with Image.open(ck2_map / "provinces.bmp") as im:
         sw, sh = im.size

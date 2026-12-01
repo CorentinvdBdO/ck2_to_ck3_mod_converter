@@ -208,7 +208,6 @@ is_alive,is_alive,exact,assumed,auto: identical spelling found in CK3 1.19 scrip
 is_landed,is_landed,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),5
 is_patrician,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),5
 region,region,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),5
-z_fighter,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",5
 any_child,any_child,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),4
 any_owned_bloodline,,none,verified,bloodlines do not exist in CK3 (docs/mechanics_inventory.md),4
 attacker,attacker,exact,assumed,auto: identical spelling found in CK3 1.19 script usage (semantics not individually checked),4
@@ -387,7 +386,6 @@ trained_barbarian,,none,verified,not found in the CK3 1.19 vocabulary sample (au
 trained_druid,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),2
 trained_rogue,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),2
 unsafe_destroy_artifact,destroy_artifact,approx,assumed,CK3 has one destroy_artifact effect,2
-z_monk,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",2
 abdicate_to,,none,assumed,not found in the CK3 1.19 vocabulary sample as a bare effect,1
 abishai,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
 aboleth,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
@@ -663,14 +661,3 @@ uthgar_sky_pony,,none,verified,not found in the CK3 1.19 vocabulary sample (auto
 uthgar_thunderbeast,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
 uthgar_tree_ghost,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
 warpriests,,none,verified,not found in the CK3 1.19 vocabulary sample (auto-classified),1
-z_artificer,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_barbarian,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_bard,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_cleric,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_druid,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_paladin,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_psion,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_ranger,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_sorcerer,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_warlock,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1
-z_wizard,,none,assumed,"Faerûn custom scripted_trigger (common/scripted_triggers/faerun_class_triggers.txt), not core CK2/CK3 vocabulary - porting Faerûn's own scripted_effects/scripted_triggers is out of this lane's scope",1

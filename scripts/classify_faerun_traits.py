@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Classify the Faerun-specific CK2 traits by the file they are defined in.
 
-Writes `docs/evidence/faerun_custom_traits.csv` with columns
+Writes `addons/faerun/mappings/mod_trait_treatment.csv` with columns
 `ck2_trait,source_file,ck3_treatment,note`.
 
 `ck3_treatment` is a *classification*, not a design decision:
@@ -74,7 +74,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--faerun", type=Path, default=None)
     ap.add_argument("--ck2", type=Path, default=CK2_DEFAULT)
-    ap.add_argument("--out", type=Path, default=REPO / "docs" / "evidence" / "faerun_custom_traits.csv")
+    ap.add_argument("--out", type=Path, default=REPO / "addons" / "faerun" / "mappings" / "mod_trait_treatment.csv")
     args = ap.parse_args()
     if args.faerun is None:
         args.faerun = default_faerun()

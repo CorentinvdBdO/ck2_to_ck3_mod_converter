@@ -1,10 +1,13 @@
 # Physical-map conversion: CK2 Faerûn -> CK3 1.19.
 #
-#   uv run python -m ck2ck3.map.build --config configs/faerun_map.toml
+#   uv run python -m ck2ck3.map.build --config addons/faerun/config_map.toml
 #
 # Every number here is either measured (see docs/map_scale.md and
 # docs/formats_map.md, both with method and evidence) or a documented choice.
 # Nothing map-specific belongs in the code.
+
+[addons]
+paths = ["."]
 
 [input]
 ck2_map_dir = "Faerun/Faerun/map"
@@ -81,7 +84,7 @@ tile_size = 33  # both reference total conversions use 33; vanilla uses 65
 # CK3 terrain class), river valleys, coast smoothing. docs/map_fidelity.md
 # §4.2; prototyped in scripts/prototype_heightmap_detail.py. Off here since
 # this standalone entry point is for iterating on the plain heightmap format;
-# configs/faerun.toml (the CLI path) turns it on.
+# addons/faerun/config.toml (the CLI path) turns it on.
 enabled = false
 seed = 1357
 # Nested table here, flat `heightmap_detail_*` keys under [map] in the CLI
@@ -112,7 +115,7 @@ crop_to_painted = true
 ocean_rgb = [0, 0, 96]
 ocean_name = "Trackless Deep"
 
-# Barony subdivision; see configs/faerun.toml [map.baronies] for the
+# Barony subdivision; see addons/faerun/config.toml [map.baronies] for the
 # per-key rationale and docs/step_map_baronies.md for the algorithm.
 [baronies]
 bookmark = "1357.1.1"

@@ -36,6 +36,7 @@ def run(ctx: Context) -> StepResult:
         default_date=ctx.config.bookmark_date,
         government_map=data.government_map,
         prefix=prefix,
+        label=ctx.config.short_name,
         title_positions=_title_positions(ctx, data),
     )
     for rel, text in sorted(result.files.items()):

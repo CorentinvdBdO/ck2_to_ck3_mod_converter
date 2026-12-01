@@ -525,7 +525,7 @@ def test_every_new_flat_map_key_reaches_the_config():
 
 
 def test_the_new_keys_also_work_in_the_standalone_nested_table():
-    """`configs/faerun_map.toml` nests a real `[heightmap_detail]` table; the
+    """`addons/faerun/config_map.toml` nests a real `[heightmap_detail]` table; the
     two readers must not drift apart."""
     from ck2ck3.map.config import _heightmap_detail_from_table
 

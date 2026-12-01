@@ -36,7 +36,7 @@ pre-lane value in parentheses for comparison.
 | run time, whole `map` step | **167–200 s** over four runs (128.4 s with `smooth_edges = false`, §10; the rest is the heightmap detail pass and the terrain paint) | `verified` 2026-09-12 |
 | two runs → identical `provinces.png` sha256 | yes | `verified` |
 
-Reproduce: `uv run ck2ck3 --config configs/faerun.toml --steps map`.
+Reproduce: `uv run ck2ck3 --config addons/faerun/config.toml --steps map`.
 Evidence: `docs/evidence/barony_set.csv`, `docs/evidence/province_id_map.csv`,
 `docs/evidence/nonbarony_holdings.csv`, `docs/evidence/baronies/index.md`.
 
@@ -96,7 +96,7 @@ tiny county.
 `min_barony_pixels = 400` is the vanilla figure — a 20×20 blob at 9216×4608 —
 and it needs **no rescaling here**, because this canvas is at vanilla's own
 km per pixel by construction (`docs/map_scale.md`). Left unset the code derives
-326 from the width ratio; `configs/faerun.toml` pins 400 and says why.
+326 from the width ratio; `addons/faerun/config.toml` pins 400 and says why.
 
 ## 3. Seeds — four sources, first match wins
 
@@ -256,8 +256,8 @@ columns beside every CK3 id.
 
 ## 7. Config keys
 
-All under `[map.baronies]` in `configs/faerun.toml` (and `[baronies]` in
-`configs/faerun_map.toml` for the standalone entry point), except
+All under `[map.baronies]` in `addons/faerun/config.toml` (and `[baronies]` in
+`addons/faerun/config_map.toml` for the standalone entry point), except
 `ck2_position_seeds` itself, which is the documented top-level `[map]` flag
 (`[map.baronies] ck2_position_seeds` still works too — a value there wins,
 since `steps/map.py` merges it under the `[map]` default).
@@ -281,7 +281,7 @@ since `steps/map.py` merges it under the `[map]` default).
 
 ## 8. Override workflow (for a human, 10 steps)
 
-1. `uv run ck2ck3 --config configs/faerun.toml --steps map` — regenerate the
+1. `uv run ck2ck3 --config addons/faerun/config.toml --steps map` — regenerate the
    map. Read the counts in `docs/evidence/last_run.md`.
 2. `nohup uv run scripts/barony_review_sheets.py > docs/evidence/barony_sheets.log 2>&1 &`
    — one PNG per duchy that owns land in `docs/evidence/baronies/`, plus
@@ -426,7 +426,7 @@ needs, and the displacement statistics the run prints.
 
 **And `smooth_edges = false` is exactly the old code**: the control run
 (`scripts/make_province_edges_before_config.sh` →
-`configs/faerun_province_edges_before.toml`) produced a `provinces.png` whose
+`addons/faerun/config_province_edges_before.toml`) produced a `provinces.png` whose
 sha256 is **identical to build 15's shipped file**
 (`7d9a7f78e6f85fa74eda9a52aceaa0e97e62ab8c872e76b54997d5c668b0ef60`,
 `verified` 2026-09-12). The lane is one switch, and the switch is reversible.
@@ -542,7 +542,7 @@ true.
 ### 10.7 Reproduce
 
 ```
-uv run ck2ck3 --config configs/faerun.toml --steps map --out <scratch>
+uv run ck2ck3 --config addons/faerun/config.toml --steps map --out <scratch>
 uv run scripts/province_edges_metrics.py \
     --map before=<build 15>/map_data --map after=<scratch>/map_data \
     --map vanilla=../claudespace/game_files/map_data \

@@ -6,7 +6,7 @@ mechanical first draft so nobody has to type 67 rows, and marks every row a
 human should look at with `review = yes`. Re-running it **overwrites** the
 files, so edit the CSVs after seeding, not before.
 
-    uv run scripts/seed_culture_overrides.py [--config configs/faerun.toml]
+    uv run scripts/seed_culture_overrides.py [--config addons/faerun/config.toml]
 """
 
 from __future__ import annotations
@@ -124,10 +124,10 @@ def write_csv(path: Path, header: list[str], rows: list[list[str]], preamble: li
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     args = ap.parse_args()
     cfg = Config.load(Path(args.config))
-    out = overrides.overrides_dir(cfg)
+    out = cfg.addons[0] / "overrides"  # the add-on owns the human input
     groups = read_ck2_cultures(cfg.ck2_mod)
 
     race_rows: list[list[str]] = []

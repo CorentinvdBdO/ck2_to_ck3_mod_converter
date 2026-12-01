@@ -28,13 +28,14 @@ from pathlib import Path
 from .ck2read import Ck2Title
 from .text import Lines
 
-HEADER = (
-    "# Placeholder coats of arms for the converted Faerun titles.",
-    "# pattern_solid.dds tinted with the CK2 landed_titles `color` - the same",
-    "# recipe as vanilla's own `default` entry (default.txt:1).",
-    "# The 3455 CK2 gfx/flags/*.tga are NOT converted here (docs/DECISIONS.md);",
-    "# docs/evidence/ck2_flags.csv lists them for a later lane.",
-)
+def header(label: str) -> tuple[str, ...]:
+    return (
+        f"# Placeholder coats of arms for the converted {label} titles.",
+        "# pattern_solid.dds tinted with the CK2 landed_titles `color` - the same",
+        "# recipe as vanilla's own `default` entry (default.txt:1).",
+        "# The 3455 CK2 gfx/flags/*.tga are NOT converted here (docs/DECISIONS.md);",
+        "# docs/evidence/ck2_flags.csv lists them for a later lane.",
+    )
 
 
 @dataclass
@@ -51,10 +52,11 @@ def render(
     live: frozenset[str],
     flags_dir: Path | None = None,
     prefix: str = "fae",
+    label: str = "Faerun",
 ) -> CoaResult:
     """One entry per live title that CK2 gave a colour."""
     out = Lines()
-    for line in HEADER:
+    for line in header(label):
         out.raw(line)
     out.raw("")
     result = CoaResult()

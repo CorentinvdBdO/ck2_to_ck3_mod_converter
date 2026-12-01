@@ -300,7 +300,7 @@ def test_flat_map_aliases_of_the_province_edge_keys_are_read_too():
 
 
 def test_standalone_map_toml_reads_the_province_edge_keys(tmp_path):
-    """`configs/faerun_map.toml`'s own reader is a second, separate builder.
+    """`addons/faerun/config_map.toml`'s own reader is a second, separate builder.
 
     `map_config.load` and `steps.map._map_config` both build a
     `ProvincesConfig` and neither delegates to the other, so a key added to

@@ -178,7 +178,7 @@ all-baronies.
 
 ## 4. Config keys
 
-`[map]`, `configs/faerun.toml`:
+`[map]`, `addons/faerun/config.toml`:
 
 | key | default | meaning |
 |---|---|---|

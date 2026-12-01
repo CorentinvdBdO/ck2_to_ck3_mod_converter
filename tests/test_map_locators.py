@@ -517,7 +517,7 @@ def test_cli_config_builder_reads_the_keys():
 
 
 def test_shipped_faerun_config_turns_the_import_on():
-    cfg = tomllib.loads((REPO / "configs" / "faerun.toml").read_text())
+    cfg = tomllib.loads((REPO / "addons" / "faerun" / "config.toml").read_text())
     assert cfg["map"]["ck2_locator_positions"] is True
 
 

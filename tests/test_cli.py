@@ -17,7 +17,7 @@ from ck2ck3.steps import clean as clean_step
 from ck2ck3.steps import descriptor as descriptor_step
 
 REPO = Path(__file__).resolve().parents[1]
-REFERENCE_CONFIG = REPO / "configs" / "faerun.toml"
+REFERENCE_CONFIG = REPO / "addons" / "faerun" / "config.toml"
 
 CONFIG_TEMPLATE = """
 [mod]

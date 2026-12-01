@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from ck2ck3 import layers
+
 from ck2ck3.port.characters import WRAPPED_FORMS, VALUE_REASONS
 from ck2ck3.port.tables import (
     CHARACTER_EFFECTS,
@@ -149,9 +151,10 @@ def test_approx_and_nearest_rows_of_trait_id_map_are_applied_as_renames() -> Non
     """
     import csv
 
-    from ck2ck3.port.tables import REPO_ROOT, TRAIT_ID_MAP
+    from ck2ck3 import layers
+    from ck2ck3.port.tables import TRAIT_ID_MAP
 
-    with (REPO_ROOT / TRAIT_ID_MAP).open(encoding="utf-8") as fh:
+    with layers.path(TRAIT_ID_MAP).open(encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     approx = {r["ck2_trait"] for r in rows if r["status"] == "approx"}
     excluded = {r["ck2_trait"] for r in rows if r["status"] in ("drop", "sexuality")}
@@ -174,11 +177,11 @@ def test_fallback_set_is_read_when_the_traits_output_is_absent(tmp_path) -> None
         tables_mod.DEATH_REASONS,
         tables_mod.NICKNAMES,
         tables_mod.VANILLA_TRAITS,
-        tables_mod.FAERUN_TRAITS,
+        tables_mod.MOD_TRAITS,
     ):
         dest = tmp_path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(tables_mod.REPO_ROOT / rel, dest)
+        shutil.copy(layers.path(rel), dest)
     tables = load_tables(tmp_path)
     assert not tables.traits_authoritative
     assert set(tables.trait_origin.values()) == {

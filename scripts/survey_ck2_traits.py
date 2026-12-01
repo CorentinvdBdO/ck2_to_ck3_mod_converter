@@ -27,7 +27,7 @@ def load_csv(rel: str, key: str) -> dict[str, dict[str, str]]:
 
 def main() -> int:
     vanilla = load_csv("mappings/vanilla_traits.csv", "ck2_trait")
-    custom = load_csv("docs/evidence/faerun_custom_traits.csv", "ck2_trait")
+    custom = load_csv("addons/faerun/mappings/mod_trait_treatment.csv", "ck2_trait")
     fields = load_csv("mappings/trait_fields.csv", "ck2_key")
     modifiers = load_csv("mappings/modifiers.csv", "ck2_key")
 

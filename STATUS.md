@@ -6,7 +6,7 @@ Updated: 2026-12-01 by Claude session (coordinator)
 ## Lanes in flight
 | lane | branch | owner | done when | state | checks |
 |---|---|---|---|---|---|
-| core-addon-split | lane/core-addon-split | worker | general `ck2ck3` core + `addons/faerun`; Faerûn mod output unchanged; no Faerûn literal in core code paths | planned | — |
+| core-addon-split | lane/core-addon-split | worker | general `ck2ck3` core + `addons/faerun`; Faerûn mod output unchanged; no Faerûn literal in core code paths | done, awaiting ship; hand-off `docs/evidence/HANDOFF_core_addon_split.md` | pytest 7 red = base (1.21) |
 | research-races-2026-12 | (docs only) | research agent | `docs/research_race_assets_2026-12.md` | in flight | — |
 | research-dna-2026-12 | (docs only) | research agent | `docs/research_pic_to_dna_2026-12.md` | in flight | — |
 

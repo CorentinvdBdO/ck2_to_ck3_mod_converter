@@ -26,7 +26,7 @@ from ..port.evidence import write_csv
 from ..port.tables import load_tables
 from ..traits import read_trait_conflicts
 
-DESCRIPTION = "convert history/characters (18k Faerun characters, field by field)"
+DESCRIPTION = "convert history/characters (field by field)"
 OUTPUTS: tuple[str, ...] = ("history/characters",)
 
 DROPPED_EVIDENCE = "docs/evidence/characters_dropped_keys.csv"

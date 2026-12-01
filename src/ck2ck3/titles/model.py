@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .. import layers
 from ..ids import name_list_id
 from ..pdx import Date
 from . import ck2read, place, tables
@@ -300,12 +301,12 @@ def build(
 
 
 def repo_root(ctx: Any) -> Path:
-    """The converter repository root, derived from the config file's path.
+    """The converter repository root.
 
     ``docs/evidence`` is evidence about *this* repository, not a file of the
     generated mod, so it never goes through ``ctx.write_*``.
     """
-    return ctx.config.path.parent.parent
+    return layers.REPO_ROOT
 
 
 def load(ctx: Any) -> TitleModel:
@@ -318,7 +319,7 @@ def load(ctx: Any) -> TitleModel:
         ck2_mod=ctx.ck2_mod,
         definition_csv=ctx.out_path("map_data", "definition.csv"),
         province_id_map=root / "docs" / "evidence" / "province_id_map.csv",
-        government_map_csv=root / "mappings" / "government_map.csv",
+        government_map_csv=layers.path("mappings/government_map.csv"),
         bookmark_date=ctx.config.bookmark_date,
         barony_set_csv=root / "docs" / "evidence" / "barony_set.csv",
         prefix=ctx.config.prefix,

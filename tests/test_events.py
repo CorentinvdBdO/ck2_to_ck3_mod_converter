@@ -292,7 +292,7 @@ def test_header_trigger_keys_are_real_ck3_keys() -> None:
 def test_theme_table_only_names_installed_ck3_themes() -> None:
     table = step.read_themes(REPO / "mappings" / "event_themes.csv")
     assert table, "mappings/event_themes.csv is empty"
-    game = Config.load(REPO / "configs" / "faerun.toml").ck3_game
+    game = Config.load(REPO / "addons" / "faerun" / "config.toml").ck3_game
     folder = game / "common" / "event_themes"
     if not folder.is_dir():
         pytest.skip("CK3 1.19 install not present in this checkout")

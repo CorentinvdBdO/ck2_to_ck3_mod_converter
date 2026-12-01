@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import ck2mod, loc_codes
+from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..csvloc import CK2_COLUMNS, LocFile, read_ck2_csv
@@ -104,7 +105,7 @@ def _repo_path(value) -> Path | None:
     if not value:
         return None
     path = Path(str(value)).expanduser()
-    return path if path.is_absolute() else REPO_ROOT / path
+    return layers.resolve_repo_path(path)
 
 
 def out_name(prefix: str, stem: str, language: str) -> str:
@@ -374,7 +375,7 @@ def run(ctx: Context) -> StepResult:
     # a CK2 loc key this step ports verbatim, and the events step reports how
     # many of the keys it emits have no text behind them
     # (docs/step_events.md §6). English only - it is the one language Faerûn
-    # fills on 100 % of rows (configs/faerun.toml).
+    # fills on 100 % of rows (addons/faerun/config.toml).
     ctx.data["loc"] = {
         "keys": frozenset(
             key

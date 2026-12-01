@@ -195,7 +195,7 @@ def rows() -> list[tuple[str, str, str, str, str]]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="verify only, write nothing")
-    parser.add_argument("--config", default=str(REPO / "configs" / "faerun.toml"))
+    parser.add_argument("--config", default=str(REPO / "addons" / "faerun" / "config.toml"))
     args = parser.parse_args()
 
     ck3_game = Config.load(args.config).ck3_game

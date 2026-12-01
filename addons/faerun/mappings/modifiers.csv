@@ -1,0 +1,8 @@
+ck2_key,ck3_key,scale,note,status
+actual_light_infantry,skirmishers_damage_mult,1,Faerun alias of light_infantry,approx
+giant_troops,,,Faerun special unit; needs a new CK3 men_at_arms_type - emit as comment,none
+giant_troops_defensive,,,Faerun special unit; needs a new CK3 men_at_arms_type - emit as comment,none
+giant_troops_offensive,,,Faerun special unit; needs a new CK3 men_at_arms_type - emit as comment,none
+mob_troops,,,Faerun special unit; needs a new CK3 men_at_arms_type - emit as comment,none
+scouting,,,Faerun custom flag modifier read by events; emit as comment,none
+undead_troops,,,Faerun special unit; needs a new CK3 men_at_arms_type - emit as comment,none

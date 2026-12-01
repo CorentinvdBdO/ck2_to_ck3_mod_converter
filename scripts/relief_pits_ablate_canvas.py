@@ -39,7 +39,7 @@ from relief_pits_diagnose import WINDOWS, write_csv  # noqa: E402
 OUT = C.ROOT / "docs/evidence/relief_pits"
 
 #: build 15's shipped configuration: the dataclass defaults except the slope
-#: ceiling, which configs/faerun.toml sets to 0.5.
+#: ceiling, which addons/faerun/config.toml sets to 0.5.
 B15 = dict(erosion_slope_ceiling_steps=0.5)
 
 #: one toggle per candidate reading of "the pits", plus the two passes that

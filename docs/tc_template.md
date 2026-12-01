@@ -214,7 +214,7 @@ generation` (`dynasties`).
 ## Commands
 
 ```
-uv run ck2ck3 --config configs/faerun.toml --steps tc_template
+uv run ck2ck3 --config addons/faerun/config.toml --steps tc_template
 uv run scripts/tc_scan_vanilla_refs.py [--atlantis DIR]   # docs/evidence/tc_template_folders.csv
 uv run scripts/tc_error_log_classes.py <error.log> --mod <mod dir>
 uv run scripts/tc_check_shadow_callers.py <mod dir>       # must report 0

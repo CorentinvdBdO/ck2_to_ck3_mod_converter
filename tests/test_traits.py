@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from ck2ck3 import pdx
+from ck2ck3 import layers, pdx
 from ck2ck3.traits import (
     CK3_BASE_LIFE_EXPECTANCY,
     TraitConverter,
@@ -319,7 +319,7 @@ def test_race_trait_without_a_lifespan_row_warns(tables):
 
 def test_race_lifespan_csv_is_consistent():
     """Every filled row must be dnd_max_age - the CK3 base, or immortal."""
-    path = REPO / "overrides" / "race_lifespan.csv"
+    path = layers.path("overrides/race_lifespan.csv")
     with path.open(encoding="utf-8", newline="") as handle:
         rows = list(
             csv.DictReader(l for l in handle if not l.lstrip().startswith("#"))
@@ -531,7 +531,7 @@ def test_step_writes_both_files_and_the_icons(tmp_path):
     from ck2ck3.context import Context
     from ck2ck3.steps import traits as step
 
-    config = Config.load(REPO / "configs" / "faerun.toml", out=tmp_path)
+    config = Config.load(REPO / "addons" / "faerun" / "config.toml", out=tmp_path)
     ctx = Context(config)
     result = step.run(ctx)
 
@@ -579,7 +579,7 @@ def test_step_dry_run_writes_nothing(tmp_path):
     from ck2ck3.context import Context
     from ck2ck3.steps import traits as step
 
-    config = Config.load(REPO / "configs" / "faerun.toml", out=tmp_path)
+    config = Config.load(REPO / "addons" / "faerun" / "config.toml", out=tmp_path)
     ctx = Context(config, dry_run=True)
     result = step.run(ctx)
     assert result.counts["ported"] == 400

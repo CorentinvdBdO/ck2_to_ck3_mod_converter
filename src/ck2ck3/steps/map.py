@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .. import layers
 from ..context import Context, StepResult
 from ..map import build as map_build
 from ..map import config as map_config
@@ -78,7 +79,7 @@ def run(ctx: Context) -> StepResult:
     evidence = report.pop("_evidence", {})
     if not ctx.dry_run:
         for name, text in evidence.items():
-            path = ctx.config.path.parent.parent / "docs" / "evidence" / name
+            path = layers.REPO_ROOT / "docs" / "evidence" / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="")
 
@@ -86,7 +87,7 @@ def run(ctx: Context) -> StepResult:
         from ..map import review
 
         n = review.write_all(
-            out_dir=ctx.config.path.parent.parent / "docs" / "evidence" / "baronies",
+            out_dir=layers.REPO_ROOT / "docs" / "evidence" / "baronies",
             plan=private["_plan"],
             ids=private["_ids"],
             raster=private["_raster"],
@@ -288,7 +289,7 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
         ck2_map_dir=ctx.ck2("map"),
         ck2_mod_dir=ctx.ck2(),
         ck3_game_dir=ctx.ck3(),
-        repo_dir=ctx.config.path.parent.parent,
+        repo_dir=layers.REPO_ROOT,
         out_mod_dir=ctx.config.out,
         scale=map_config.ScaleConfig(
             vanilla_km_per_px=float(raw["vanilla_km_per_px"]),
@@ -467,7 +468,7 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
             )
         ),
         # BUG FIXED (lane `colormap-fix`): this builder never read any of the
-        # five `[map] colormap*` keys, so `configs/faerun.toml`'s own
+        # five `[map] colormap*` keys, so `addons/faerun/config.toml`'s own
         # `colormap = false` (set by the coordinator after the CK2-colormap
         # resample was found wrong, docs/step_map_paint.md §9.6) was silently
         # ignored by the real CLI pipeline - every run kept using the
@@ -484,7 +485,7 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
         colormap_mips=bool(raw.get("colormap_mips", True)),
         # SAME SHAPE AGAIN (lane `water-border`): every `[map] water*` /
         # `snow_mask*` / `surround*` key has to be read HERE too, or turning
-        # one off in configs/faerun.toml is a silent no-op.
+        # one off in addons/faerun/config.toml is a silent no-op.
         # tests/test_map_water.py::test_cli_config_builder_reads_the_keys.
         water=bool(raw.get("water", True)),
         water_profile_csv=Path(
@@ -501,7 +502,7 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
         surround_scale=float(raw.get("surround_scale", 0.5)),
         # SAME BUG, SAME LANE (`trees-regional`, 2026-09-10): none of the
         # `[map] trees*` keys were read here either, so `[map] trees = false`
-        # in configs/faerun.toml would have been a silent no-op exactly like
+        # in addons/faerun/config.toml would have been a silent no-op exactly like
         # `colormap = false` was. Every key below is pinned by
         # tests/test_map_tree_mix.py::test_cli_config_builder_reads_the_tree_keys.
         trees=bool(raw.get("trees", True)),

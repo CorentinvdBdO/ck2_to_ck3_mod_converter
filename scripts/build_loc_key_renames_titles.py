@@ -62,9 +62,10 @@ def rows(data: model.TitleModel, prefix: str) -> list[tuple[str, str]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(ROOT / "configs" / "faerun.toml"))
+    ap.add_argument("--config", default=str(ROOT / "addons" / "faerun" / "config.toml"))
     ap.add_argument(
-        "--out", default=str(ROOT / "mappings" / "loc_key_renames_titles.csv")
+        "--out",
+        default=str(ROOT / "addons" / "faerun" / "mappings" / "loc_key_renames_titles.csv"),
     )
     args = ap.parse_args()
     config = Config.load(args.config)

@@ -395,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ck2-game", type=Path, default=DEFAULT_CK2_GAME)
     ap.add_argument("--ck2-mod", type=Path, default=None)
-    ap.add_argument("--out-dir", type=Path, default=REPO / "docs" / "evidence")
+    ap.add_argument("--out-dir", type=Path, default=REPO / "addons" / "faerun" / "mappings")
     args = ap.parse_args(argv)
 
     ck2_mod = args.ck2_mod or default_ck2_mod()

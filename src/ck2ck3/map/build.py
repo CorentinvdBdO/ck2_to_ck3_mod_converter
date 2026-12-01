@@ -8,7 +8,7 @@ Two front doors, one implementation:
 * the standalone entry point below, which passes a
   :class:`~ck2ck3.map.sink.DirectorySink`::
 
-      uv run python -m ck2ck3.map.build --config configs/faerun_map.toml
+      uv run python -m ck2ck3.map.build --config addons/faerun/config_map.toml
 
 :func:`run` never touches the filesystem for output — everything goes through
 the sink, as ``docs/cli.md`` requires.  Inputs are read directly, because the
@@ -1710,6 +1710,10 @@ def _write_surround_mask(sink: Sink, cfg: MapConfig, canvas, log) -> dict:
 def _repo_path(cfg: MapConfig, rel: Path) -> Path:
     if rel.is_absolute():
         return rel
+    from .. import layers
+
+    if rel.parts and rel.parts[0] in layers.LAYERED_DIRS:
+        return layers.path(rel)
     base = cfg.repo_dir or Path.cwd()
     return base / rel
 

@@ -244,7 +244,7 @@ Verification of the shipped policy, 10 launches each with an in-mod canary
 (`claudespace/scripts/ck3_soak.sh`): stub build 8/10 canary fired, 2/10 post-test crash at
 0x141972299; baseline build without any decision 9/10 fired, 3/10 the same post-test crash. The two
 are indistinguishable; that post-test crash is pre-existing and tracked in STATUS.md. Test config for
-this kind of check: `configs/faerun_dec2.toml` (distinct mod `name`, step enabled) — build it to
+this kind of check: `addons/faerun/config_dec2.toml` (distinct mod `name`, step enabled) — build it to
 `wt/_out/dec2`, symlink under `claudespace/mods/`, drop a canary into its `tests/`.
 
 The step is therefore enabled by default again; the scores rise as the vocabulary tables grow

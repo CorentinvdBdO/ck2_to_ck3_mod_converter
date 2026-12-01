@@ -14,7 +14,7 @@ already gets) is still research only, as this paragraph originally said.
 **Status, §4.2 (heightmap detail).** **Implemented**, lane
 `map-heightmap-detail`, 2026-09-08: `ck2ck3.map.heightmap_detail`, wired into
 the `map` step behind `[map] heightmap_detail = true` (on in
-`configs/faerun.toml`). Faerûn's land went from 212 distinct 16-bit values to
+`addons/faerun/config.toml`). Faerûn's land went from 212 distinct 16-bit values to
 44,390 (vanilla 31,516), sea pin and every coastline verified unchanged
 (`scripts/verify_heightmap_detail_invariants.py`), pass runtime 10.9 s.
 `docs/step_map_heightmap.md`, `docs/evidence/HANDOFF_map_heightmap_detail.md`.

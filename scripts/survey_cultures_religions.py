@@ -6,7 +6,7 @@ plus the CK3 1.19 install, and prints the facts the `cultures` / `religions`
 steps need: key inventories, value domains, counts. Everything the generator
 hardcodes as a default must appear here first.
 
-    uv run scripts/survey_cultures_religions.py [--config configs/faerun.toml]
+    uv run scripts/survey_cultures_religions.py [--config addons/faerun/config.toml]
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def ck3_ids(game: Path, rel: str, depth: int = 0) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     args = ap.parse_args()
     cfg = Config.load(Path(args.config))
     ck2, game = cfg.ck2_mod, cfg.ck3_game

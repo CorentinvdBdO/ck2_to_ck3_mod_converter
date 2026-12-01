@@ -24,7 +24,7 @@ Method:
 
 Why this radius transfers to our own canvas unchanged (`assumed`, not
 re-derived here): `docs/map_scale.md` builds our canvas so its km/px matches
-vanilla's own (`vanilla_km_per_px` in `configs/faerun.toml`) - that is the
+vanilla's own (`vanilla_km_per_px` in `addons/faerun/config.toml`) - that is the
 entire point of the scale-factor fit - so a correlation length measured in
 vanilla pixels is already in the right units for a canvas-resolution blur on
 our own raster, with no unit conversion. What is `assumed`, not measured: that

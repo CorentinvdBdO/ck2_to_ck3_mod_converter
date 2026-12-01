@@ -206,7 +206,7 @@ edges. Result, `mappings/surround_profile.csv`:
 
 54 texels total. At half canvas that is **108 canvas pixels** — inside the
 128 px sea margin our canvas is built with (`docs/map_scale.md` §7,
-`configs/faerun.toml` `sea_margin_px = 128`), so the frame never touches land,
+`addons/faerun/config.toml` `sea_margin_px = 128`), so the frame never touches land,
 and the terrain is fully visible from 22 canvas pixels in.
 
 `ck2ck3.map.surround` paints that one profile against

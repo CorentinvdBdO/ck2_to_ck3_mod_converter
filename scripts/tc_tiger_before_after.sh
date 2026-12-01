@@ -13,7 +13,7 @@ for phase in before after; do
   OUT="$SC/mod_$phase"
   mkdir -p "$OUT"; printf 'name="scratch"\n' > "$OUT/descriptor.mod"
   if [ "$phase" = before ]; then STEPS="$BEFORE_STEPS"; else STEPS=all; fi
-  ( cd "$HERE" && uv run ck2ck3 --config configs/faerun.toml --out "$OUT" \
+  ( cd "$HERE" && uv run ck2ck3 --config addons/faerun/config.toml --out "$OUT" \
       --steps "$STEPS" --no-evidence )
   "$HERE/scripts/validate_output_mod.sh" "$OUT" "$SC/tiger_$phase.txt"
 done

@@ -9,7 +9,7 @@ exists on both sides, or a `none` row saying what comment to emit.
 | `mappings/modifiers.csv` | 296 | every modifier key the Faerûn CK2 mod uses in `common/traits/` or `common/buildings/` → CK3 modifier key |
 | `mappings/trait_fields.csv` | 88 | CK2 trait-block property → CK3 trait property |
 | `mappings/vanilla_traits.csv` | 112 | CK2 `common/traits/00_traits.txt` trait → CK3 `common/traits/00_traits.txt` trait |
-| `docs/evidence/faerun_custom_traits.csv` | 1092 | Faerûn-specific traits classified by file of origin |
+| `addons/faerun/mappings/mod_trait_treatment.csv` | 1092 | Faerûn-specific traits classified by file of origin |
 
 Status counts (`verified`, from the generators):
 
@@ -32,7 +32,7 @@ Run order (all stdlib-only, no network):
 ```
 uv run scripts/collect_ck2_modifier_keys.py   # -> docs/evidence/ck2_modifier_keys.csv
 uv run scripts/build_modifiers_csv.py         # -> mappings/modifiers.csv
-uv run scripts/classify_faerun_traits.py      # -> docs/evidence/faerun_custom_traits.csv
+uv run scripts/classify_faerun_traits.py      # -> addons/faerun/mappings/mod_trait_treatment.csv
 uv run scripts/verify_ck3_keys.py             # -> docs/evidence/verify_ck3_keys.txt
 ```
 
@@ -192,7 +192,7 @@ The 140 `none` rows fall into six groups (`verified` from the CSV notes):
 ## Evidence files
 
 - `docs/evidence/ck2_modifier_keys.csv` — the 295 collected keys with counts, source files and sample values
-- `docs/evidence/faerun_custom_traits.csv` — 1092 Faerûn-specific traits by source file
+- `addons/faerun/mappings/mod_trait_treatment.csv` — 1092 Faerûn-specific traits by source file
 - `docs/evidence/verify_ck3_keys.txt` — verifier output, 0 misses
 - `docs/evidence/wiki_ck3_modifier_list.txt` — https://ck3.paradoxwikis.com/Modifier_list (archive.org snapshot; the live site bot-blocks curl)
 - `docs/evidence/wiki_ck3_trait_modding.txt` — https://ck3.paradoxwikis.com/Trait_modding (archive.org snapshot)

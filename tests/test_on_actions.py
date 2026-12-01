@@ -211,7 +211,7 @@ def test_run_wires_a_live_event_and_comments_out_the_rest(run_ctx) -> None:
     assert events_result.counts["live"] == 1     # TST.1; TST.2 is societies-unmapped
     result = step.run(ctx)
 
-    text = (out / "common" / "on_action" / "fae_on_actions.txt").read_text(encoding="utf-8")
+    text = (out / "common" / "on_action" / "tst_on_actions.txt").read_text(encoding="utf-8")
     assert "on_death = {" in text
     assert "tst_tst.1" in text                    # TST.1 wired live
     assert "# CK2 on_death -> TST.2: not wired" in text   # stub, stays a comment
@@ -272,4 +272,4 @@ def test_run_can_be_disabled(run_ctx) -> None:
     ctx.config.raw["on_actions"]["enabled"] = False
     result = step.run(ctx)
     assert result.counts["on_action_files"] == 0
-    assert not (out / "common" / "on_action" / "fae_on_actions.txt").exists()
+    assert not (out / "common" / "on_action" / "tst_on_actions.txt").exists()

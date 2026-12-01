@@ -26,7 +26,7 @@ command -v ck3-tiger >/dev/null || { echo "ck3-tiger not on PATH"; exit 2; }
 
 BUILD="$SCRATCH/build"
 rm -rf "$SCRATCH"; mkdir -p "$BUILD"
-uv run ck2ck3 --config configs/faerun.toml \
+uv run ck2ck3 --config addons/faerun/config.toml \
   --steps dynasties,characters --out "$BUILD" --no-evidence >/dev/null 2>&1
 
 # One pass per subtree, plus the combined mod. `replace_path` is deliberately

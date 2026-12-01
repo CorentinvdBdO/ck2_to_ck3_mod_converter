@@ -242,7 +242,7 @@ def _plain_rescale_coast(
     )
     sh, sw = src_ids.shape
     h, w = land.shape
-    cfg = map_config.load(Path("configs/faerun_map.toml"))
+    cfg = map_config.load(Path("addons/faerun/config_map.toml"))
     canvas = map_config.plan_canvas(sw, sh, cfg.scale, (0, 0, sw, sh))
     if (canvas.height, canvas.width) != (h, w):
         return {"skipped": f"canvas {canvas.height}x{canvas.width} != map {h}x{w}"}

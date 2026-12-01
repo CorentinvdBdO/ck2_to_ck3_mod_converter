@@ -1,0 +1,24 @@
+ck2_death_reason,ck3_death_reason,status,note
+death_accident_space,death_accident,fallback,Faerun spelljammer death; no CK3 equivalent
+death_apotheosis,death_vanished,approx,Faerun ascension to godhood; CK3 has no equivalent
+death_auril_embrace,death_froze,approx,Faerun goddess of cold
+death_binding,death_vanished,approx,Faerun magical binding
+death_dissolution,death_vanished,approx,Faerun outsider dissolution
+death_execution_cyric_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_execution_dead_three_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_execution_dof_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_execution_faceless_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_execution_ilsensine_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_execution_lolth_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_execution_loviatar_sacrifice,death_sacrificed_to_foreign_gods,approx,Faerun deity sacrifice
+death_high_magic,death_vanished,approx,Faerun elven high magic
+death_murder_poison_fr,death_poison,exact,Faerun variant of the poison murder
+death_planes,death_vanished,approx,Faerun planar travel
+death_ravenloft,death_disappearance,approx,Faerun demiplane abduction
+death_spellplague,death_horrible_disease,approx,Faerun magical plague
+death_suicide_silver_fire,death_suicide,fallback,Faerun Mystra silver fire
+death_transformation_horror,death_vanished,approx,Faerun transformation into a monster
+death_transformation_item,death_vanished,approx,Faerun transformation into an item
+death_transformation_place,death_vanished,approx,Faerun transformation into a place
+death_transformation_spirit,death_vanished,approx,Faerun transformation into a spirit
+death_wild_magic_surge,death_vanished,approx,Faerun wild magic; no CK3 equivalent

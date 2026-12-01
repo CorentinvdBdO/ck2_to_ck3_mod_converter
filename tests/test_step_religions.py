@@ -18,7 +18,7 @@ from ck2ck3.pdx.encoding import CK3_ENCODING
 from ck2ck3.steps import religions as step
 
 REPO = Path(__file__).resolve().parents[1]
-REFERENCE_CONFIG = REPO / "configs" / "faerun.toml"
+REFERENCE_CONFIG = REPO / "addons" / "faerun" / "config.toml"
 FAERUN = REPO / "Faerun" / "Faerun"
 
 FIXTURE = """

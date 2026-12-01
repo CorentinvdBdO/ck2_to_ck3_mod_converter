@@ -1,7 +1,7 @@
 """Config for the physical-map step, loaded from a TOML file.
 
 Everything mod-specific lives in the TOML; nothing is hardcoded in the code
-path.  See ``configs/faerun_map.toml`` for the documented reference file.
+path.  See ``addons/faerun/config_map.toml`` for the documented reference file.
 """
 
 from __future__ import annotations
@@ -11,6 +11,9 @@ import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from .. import layers
+from ..config import _addons as _addon_dirs
 
 
 @dataclass(frozen=True)
@@ -180,7 +183,7 @@ class HeightmapConfig:
     #: 39 MB and safe to commit; at `resolution_factor = 2` it is ~126 MB,
     #: over GitHub's 100 MB hard limit (vanilla's own is 122 MB -- Paradox
     #: ships it from a non-git pipeline). Default `True` so 1x behaviour is
-    #: unchanged; `configs/faerun.toml` sets it `False` at
+    #: unchanged; `addons/faerun/config.toml` sets it `False` at
     #: `resolution_factor = 2` (docs/step_map_heightmap.md §2i).
     ship_heightmap_png: bool = True
 
@@ -576,7 +579,7 @@ def heightmap_detail_config(raw: dict) -> HeightmapDetailConfig:
 def _heightmap_detail_from_table(hmd: dict) -> HeightmapDetailConfig:
     """Same fields as :func:`heightmap_detail_config`, from a nested table.
 
-    Only the standalone ``configs/faerun_map.toml`` entry point uses this: it
+    Only the standalone ``addons/faerun/config_map.toml`` entry point uses this: it
     has no ``[map]`` wrapper to collide with, so ``[heightmap_detail]`` is a
     normal sub-table there instead of the CLI's flat ``heightmap_detail*``
     keys.
@@ -730,7 +733,7 @@ class BaronyConfig:
         width ratio, because it is an area.  It is only a fallback: on a map
         built at vanilla's km per pixel (which ours is, by construction —
         ``docs/map_scale.md``) the honest value is the reference itself, and
-        ``configs/faerun.toml`` pins it to 400 for exactly that reason.
+        ``addons/faerun/config.toml`` pins it to 400 for exactly that reason.
         """
         if self.min_barony_pixels > 0:
             return self.min_barony_pixels
@@ -1109,7 +1112,9 @@ def load(path: str | Path) -> MapConfig:
     p = Path(path).resolve()
     with p.open("rb") as fh:
         raw = tomllib.load(fh)
-    base = p.parent.parent  # configs/<x>.toml -> repo root
+    base = layers.REPO_ROOT
+    if "addons" in raw:
+        layers.configure(_addon_dirs(raw, p))
 
     def _path(value: str) -> Path:
         q = Path(value)

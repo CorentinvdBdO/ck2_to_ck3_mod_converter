@@ -129,7 +129,7 @@ def stub_characters(mod_dir: Path, ck2_mod: Path, prefix: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(ROOT / "configs" / "faerun.toml"))
+    ap.add_argument("--config", default=str(ROOT / "addons" / "faerun" / "config.toml"))
     ap.add_argument(
         "--scratch",
         default="/tmp/ck2ck3_tiger_titles",

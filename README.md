@@ -12,10 +12,13 @@ CK3 rules on a Faerûn map. How to play it: [`docs/playtest.md`](docs/playtest.m
 
 ```
 uv sync --group dev
-uv run ck2ck3 --config configs/faerun.toml        # 13 steps, ~65 s, 1000+ files into the mod folder
+uv run ck2ck3 --config addons/faerun/config.toml        # 13 steps, ~65 s, 1000+ files into the mod folder
 uv run pytest -q                                  # 919 tests
 scripts/validate_output_mod.sh "" docs/evidence/tiger_<tag>.txt   # ck3-tiger: fatal 0 is the bar
 ```
+**Core + add-on.** `src/ck2ck3` and the generic `mappings/`/`overrides/` convert any CK2 mod; a mod brings an
+add-on (`addons/<name>/config.toml` + its own `mappings/` and `overrides/`, layered over the core). Faerûn is
+`addons/faerun`; to convert another mod see [`docs/architecture_core_addon.md`](docs/architecture_core_addon.md).
 Full regenerate-and-validate loop: [`docs/integration_run.md`](docs/integration_run.md). CLI, config keys and
 the step contract: [`docs/cli.md`](docs/cli.md). Charter and non-goals: [`docs/PROJECT.md`](docs/PROJECT.md).
 Every decision, with its reason: [`docs/DECISIONS.md`](docs/DECISIONS.md).
@@ -121,7 +124,7 @@ Faerûn replaces CK2's whole `events/` folder, so every event is one of: **new**
 or **vanilla CK2 kept**; and every vanilla CK2 event absent from Faerûn is **deleted**. That provenance is
 computable, since the CK2 base game is installed:
 
-1. **Provenance pass** (`docs/evidence/events_provenance.csv`): parse both event trees, key by event id. Same id
+1. **Provenance pass** (`addons/faerun/mappings/events_provenance.csv`): parse both event trees, key by event id. Same id
    in both → diff at key level (trigger, MTTH, options, effects) → `modified` with the changed keys listed;
    only in Faerûn → `new`; only in vanilla → `deleted`. The same pass for decisions and on_actions.
 2. **Vanilla bridge table** `mappings/events_ck2_ck3_vanilla.csv`: CK2 vanilla event → the CK3 vanilla event or
@@ -161,7 +164,7 @@ into an on_action pulse.
 
 | what | where |
 |---|---|
-| this converter | `paradox/ck3/ck2_to_ck3_mod_converter` — `src/ck2ck3/` (pdx parser, steps, map, titles, port), `mappings/` (CK2→CK3 tables), `overrides/` (human input), `configs/faerun.toml`, `tests/`, `docs/`, `scripts/` |
+| this converter | `paradox/ck3/ck2_to_ck3_mod_converter` — `src/ck2ck3/` (pdx parser, steps, map, titles, port), `mappings/` (CK2→CK3 tables), `overrides/` (human input), `addons/faerun/` (config + the Faerûn rows of both), `tests/`, `docs/`, `scripts/` |
 | CK2 input | `Faerun/` (gitignored clone of ProjectFaerun/Faerun), CK2 base game at `~/.local/share/Steam/steamapps/common/Crusader Kings II` |
 | generated mod | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` (own repo; one commit per regeneration recording converter + upstream shas) |
 | submod | `paradox/ck3/claudespace/mods/forgotten_kings` (prefix `fk_`) |

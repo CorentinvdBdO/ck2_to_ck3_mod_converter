@@ -277,7 +277,7 @@ needs a DLC.
 ```toml
 [events]
 enabled = true            # false writes no events/fae_*.txt at all
-provenance = "docs/evidence/events_provenance.csv"
+provenance = "addons/faerun/mappings/events_provenance.csv"
 min_score = 1.0           # mapped ÷ total trigger/effect keys
 themes_csv = "mappings/event_themes.csv"
 default_theme = "default"
@@ -291,7 +291,7 @@ the silent-no-op class that has bitten this repo three times: it asserts that
 
 ## 10. Counts and verification (`verified`, this run)
 
-- 1762 `new` events in `docs/evidence/events_provenance.csv`; **1704
+- 1762 `new` events in `addons/faerun/mappings/events_provenance.csv`; **1704
   emitted** (110 files, 97 namespaces), 58 skipped by scope (32
   `province_event`, 26 `society_quest_event`), 0 not found.
 - **159 live, 1545 inert stubs** (before lane `on-actions`: 160/1544 — §1a/§1b

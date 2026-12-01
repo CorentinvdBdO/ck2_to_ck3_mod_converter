@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-duchy barony review sheets for a converted map.
 
-    uv run scripts/barony_review_sheets.py [--config configs/faerun.toml]
+    uv run scripts/barony_review_sheets.py [--config addons/faerun/config.toml]
                                            [--out docs/evidence/baronies]
                                            [--max-px 1024] [--samples d_a,d_b]
 
@@ -39,7 +39,7 @@ def _stamp(msg: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--config", default=str(REPO / "configs" / "faerun.toml"))
+    ap.add_argument("--config", default=str(REPO / "addons" / "faerun" / "config.toml"))
     ap.add_argument("--out", default=str(REPO / "docs" / "evidence" / "baronies"))
     ap.add_argument("--max-px", type=int, default=review.MAX_PX)
     ap.add_argument(

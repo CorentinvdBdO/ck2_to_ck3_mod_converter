@@ -6,7 +6,7 @@ invent. Field tables: `mappings/culture_fields.csv` (53 rows) and
 `docs/mapping_world.md`. Race model: `docs/design_races.md`.
 
 ```sh
-uv run ck2ck3 --config configs/faerun.toml --steps cultures,religions
+uv run ck2ck3 --config addons/faerun/config.toml --steps cultures,religions
 uv run scripts/survey_cultures_religions.py        # the CK2/CK3 facts below
 uv run scripts/seed_culture_overrides.py           # first draft of overrides/*.csv
 uv run scripts/export_opinion_modifier_map.py      # tables for the traits + loc lanes

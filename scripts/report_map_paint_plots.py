@@ -67,14 +67,14 @@ DEFAULT_MOD = ROOT / "../claudespace/mods/faerun_ck2_to_ck3_converted"
 MOD = DEFAULT_MOD
 GAME = ROOT / "../claudespace/game_files"
 CK2_MAP = ROOT / "Faerun/Faerun/map"
-CONFIG = ROOT / "configs/faerun.toml"
+CONFIG = ROOT / "addons/faerun/config.toml"
 
 # --- constants every figure needs, all traceable ----------------------------
 # docs/map_scale.md: 2.90 km/px CK2 source, 1.4839 km/px canvas (= vanilla's own)
 KM_PX_CK2 = 2.90
 KM_PX_OURS = 1.4839
 KM_PX_VANILLA = 0.74195
-# CLAUDE.md invariant / configs/faerun.toml [map.heightmap]
+# CLAUDE.md invariant / addons/faerun/config.toml [map.heightmap]
 WATER_LEVEL = 4883
 MAX_LEVEL = 49205
 CK2_SEA_LEVEL = 95
@@ -168,7 +168,7 @@ def find_land_patches(arrays, size, want, seed=7):
     return out
 
 
-# canvas geometry of the reference run (configs/faerun.toml [map], and the
+# canvas geometry of the reference run (addons/faerun/config.toml [map], and the
 # `scale factor 1.954310 -> canvas 8320x6784 (scaled 8005x6504, offset 157,140)`
 # line every run logs -- docs/evidence/control_run_nodetail.log:5)
 CANVAS_W, CANVAS_H = 8320, 6784
@@ -1018,7 +1018,7 @@ def thay_stages(recompute: bool = False):
                   not on our canvas.
     * `plain`     `ck2ck3.map.heightmap`'s own output (plain_rescale_canvas).
     * `deterraced` pass 1 of `ck2ck3.map.heightmap_detail` alone, in whatever
-                  mode `configs/faerun.toml` selects (build 12: cliff-aware
+                  mode `addons/faerun/config.toml` selects (build 12: cliff-aware
                   Perona-Malik, sigma 2.2 px), computed on a padded crop so
                   the filter sees the same neighbourhood it would on the full
                   canvas.
