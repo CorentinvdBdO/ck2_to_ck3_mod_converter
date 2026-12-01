@@ -49,6 +49,7 @@ def run(ctx: Context) -> StepResult:
             placeholder_capital=data.placeholder_capital,
             prefix=prefix,
             label=ctx.config.short_name,
+            kind_of=data.landless.kind_of,
         ),
     )
     ctx.write_text(

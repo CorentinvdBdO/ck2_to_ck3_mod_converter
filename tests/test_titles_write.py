@@ -660,10 +660,10 @@ def test_faerun_counts(faerun_model):
     # every empire, kingdom and duchy survives; 12 of 2132 counties do not
     # (7 have no CK2 province, 5 no built holding), and one barony per county
     # is placed until lane `baronies` publishes barony_set.csv.
-    assert live_by_tier == {"e": 65, "k": 267, "d": 979, "c": 2120, "b": 2120}
+    assert live_by_tier == {"e": 64, "k": 267, "d": 980, "c": 2281, "b": 2120}  # +161 merchant families, e_pirates -> d_laamp_pirates
     assert data.plan.mode == "county_capital"
     assert data.plan.counts()["placed"] == 2120
-    assert len(data.dead_titles) == 13248
+    assert len(data.dead_titles) == 13087
     assert len(data.live_titles) + len(data.dead_titles) == 18799
 
 
@@ -679,14 +679,15 @@ def test_faerun_every_liege_and_holder_resolves(faerun_model):
             live_titles=data.live_titles,
             dead_titles=data.dead_titles,
             spans=history.holder_spans(data.title_history),
+            kind_of=data.landless.kind_of,
         ),
     )
     missing = [w for w in result.warnings if "not in CK2 history/characters" in w]
     unmapped = [w for w in result.warnings if "unmapped CK2 key" in w]
     assert missing == []
     assert unmapped == []
-    assert result.counts["titles_with_history"] == 3193
-    assert result.counts["history_commented_out"] == 227
+    assert result.counts["titles_with_history"] == 3354
+    assert result.counts["history_commented_out"] == 66
 
 
 @pytest.mark.slow
@@ -699,6 +700,8 @@ def test_faerun_governments_are_all_real_ck3_ids(faerun_model):
         "theocracy_government",
         "republic_government",
         "tribal_government",
+        "merchant_government",
+        "holy_order_government",  # derived for an order, never written to history
     }
     used = {choice.government for choice in faerun_model.government.values()}
     assert used <= valid

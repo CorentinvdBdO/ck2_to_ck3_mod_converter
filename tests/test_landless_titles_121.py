@@ -1,0 +1,147 @@
+"""Lane landless-titles-121: holy orders, merchant families and adventurers."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from ck2ck3.pdx import Date, parse
+from ck2ck3.titles import ck2read, history, landed, landless, tables
+from ck2ck3.titles.place import PlacementPlan
+
+BOOKMARK = Date(1357, 1, 1)
+
+TITLES = """\
+d_luskan = {
+\\tcolor = { 1 2 3 }
+\\tcapital = 100
+\\tc_luskan = { b_luskan = { } }
+}
+b_baram = { culture = illuskan }
+b_orphan = { culture = illuskan }
+e_pirates = {
+\\tpirate = yes
+\\tlandless = yes
+\\tcolor = { 0 0 0 }
+}
+d_order = {
+\\tcolor = { 5 5 5 }
+\\tholy_order = yes
+\\tlandless = yes
+\\tprimary = yes
+}
+""".replace("\\t", "\t")
+
+BARAM = """\
+1310.1.1 = {
+\tholding_dynasty = 1505
+\tliege = "d_luskan"
+\tholder = 13001
+\tlaw = true_cognatic_succession
+}
+1376.1.1 = { holder = 0 liege = 0 }
+"""
+
+ORDER = """\
+1200.1.1 = { holder = 5 }
+"""
+
+
+def load(tmp_path: Path):
+    path = tmp_path / "t.txt"
+    path.write_text(TITLES, encoding="utf-8")
+    roots = ck2read.read_landed_titles(path)
+    (tmp_path / "b_baram.txt").write_text(BARAM, encoding="utf-8")
+    (tmp_path / "d_order.txt").write_text(ORDER, encoding="utf-8")
+    histories = {
+        "b_baram": ck2read.read_title_history(tmp_path / "b_baram.txt"),
+        "d_order": ck2read.read_title_history(tmp_path / "d_order.txt"),
+    }
+    return landless.convert(
+        roots, histories, patricians=frozenset({"b_baram", "b_orphan"}), bookmark=BOOKMARK
+    ) + (histories,)
+
+
+def test_patrician_becomes_a_landless_merchant_county(tmp_path):
+    roots, result, histories = load(tmp_path)
+    fam = result.families["c_merchant_baram"]
+    assert fam.ck2_id == "b_baram" and fam.liege == "d_luskan"
+    assert fam.capital_province == "100"
+    ids = [r.id for r in roots]
+    assert "b_baram" not in ids and "c_merchant_baram" in ids
+    assert result.kind_of["c_merchant_baram"] == landless.FAMILY
+    assert "c_merchant_baram" in histories and "b_baram" not in histories
+    assert histories["c_merchant_baram"].id == "c_merchant_baram"
+    # a family CK2 never gives a liege has no republic to belong to
+    assert result.families["c_merchant_orphan"].liege is None
+
+
+def test_pirate_empire_becomes_a_duchy_adventurer_and_order_keeps_its_id(tmp_path):
+    roots, result, _ = load(tmp_path)
+    assert result.renamed["d_laamp_pirates"] == "e_pirates"
+    pirate = next(r for r in roots if r.id == "d_laamp_pirates")
+    assert pirate.prefix == "d" and pirate.tier == 3
+    assert result.kind_of["d_laamp_pirates"] == landless.ADVENTURER
+    assert result.holy_orders == frozenset({"d_order"})
+
+
+def test_family_government_follows_the_liege():
+    assert tables.family_government(liege="d_x", liege_government="republic_government").government == "republic_government"
+    assert tables.family_government(liege="d_x", liege_government="feudal_government").government == "merchant_government"
+    assert tables.family_government(liege=None, liege_government=None).government == "merchant_government"
+
+
+def test_liege_at_bookmark_is_the_latest_not_after_it(tmp_path):
+    _, _, histories = load(tmp_path)
+    assert landless.liege_of(histories["c_merchant_baram"], Date(1340, 1, 1)) == "d_luskan"
+    assert landless.liege_of(None, BOOKMARK) is None
+
+
+def _history_cfg(kind_of, government, histories):
+    chars = {"13001": ck2read.Ck2CharacterStub("13001", birth=Date(1280, 1, 1)),
+             "5": ck2read.Ck2CharacterStub("5", birth=Date(1180, 1, 1))}
+    live = frozenset({"c_merchant_baram", "d_order", "d_luskan"})
+    return history.HistoryConfig(
+        government=government, characters=chars, live_titles=live,
+        spans=history.holder_spans(histories), kind_of=kind_of, prefix="fae",
+    )
+
+
+def test_history_writes_family_government_and_holder_zero_but_never_an_orders(tmp_path):
+    _, result, histories = load(tmp_path)
+    government = {
+        "c_merchant_baram": tables.GovernmentChoice("merchant_government", "fam"),
+        "d_order": tables.GovernmentChoice("holy_order_government", "order"),
+    }
+    out = history.render(histories, _history_cfg(result.kind_of, government, histories))
+    text = "\n".join(out.files.values())
+    baram = text.split("c_merchant_baram = {")[1].split("\nd_")[0]
+    assert "government = merchant_government" in baram
+    assert "noble_family_succession_law" in baram
+    assert "holder = 0" in baram  # a landless county may be unheld, like vanilla's
+    assert "liege =" not in baram.replace("# CK2 liege", "").replace("liege = 0", "")
+    order = text.split("d_order = {")[1].split("\n}")[0]
+    assert "government =" not in order.replace("# government derived", "")
+    assert "holder = fae_5" not in order and "# CK2 holder = 5" in order
+    parse(text)  # still valid script
+
+
+def test_landed_titles_use_explicit_types(tmp_path):
+    roots, result, _ = load(tmp_path)
+    cfg = landed.LandedConfig(
+        plan=PlacementPlan(mode="x"), county_of_province={100: "c_luskan"},
+        by_id=ck2read.index(roots),
+        live_titles=frozenset({"d_luskan", "c_luskan", "c_merchant_baram", "d_order", "d_laamp_pirates"}),
+        dead_titles={}, name_list_of_culture={}, culture_groups={},
+        own_county={}, placeholder_capital="c_luskan", prefix="fae", label="T",
+        kind_of=result.kind_of,
+    )
+    for root in roots:
+        if root.id == "c_merchant_baram":
+            root.capital = "c_luskan"
+    text = landed.render(roots, cfg).text
+    assert "type = title_type_merchant_family" in text
+    assert "type = title_type_holy_order" in text
+    assert "type = title_type_landless_adventurer" in text
+    order = text.split("d_order = {")[1].split("\n}")[0]
+    assert "landless = yes" not in order  # the type carries it
+    assert "capital = c_luskan" in text

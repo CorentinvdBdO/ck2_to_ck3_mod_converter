@@ -84,11 +84,10 @@ def test_explicit_ck2_theocracies_and_republics_map_without_a_dlc_fallback():
     assert mapping["yikaria_government"] == "theocracy_government"
 
 
-def test_landed_mercenaries_and_orders_stay_feudal_with_a_reason():
-    for flag in ("mercenary", "holy_order"):
-        choice = derive(keywords={flag: True})
-        assert choice.government == "feudal_government"
-        assert "cannot_be_vassal_or_liege" not in choice.government
+def test_landed_mercenaries_stay_feudal_and_orders_are_engine_objects():
+    assert derive(keywords={"mercenary": True}).government == "feudal_government"
+    # lane landless-titles-121: the order's government is the engine's, never written
+    assert derive(keywords={"holy_order": True}).government == "holy_order_government"
     assert tables.ENGINE_GOVERNMENTS.isdisjoint(tables.HISTORY_GOVERNMENTS)
     assert {"theocracy_government", "republic_government", "merchant_government",
             "ecclesiastical_government"} <= tables.HISTORY_GOVERNMENTS

@@ -20,6 +20,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from ..pdx import Block, write
+from . import landless
 from .ck2read import Ck2Title, flatten
 from .place import PlacementPlan
 from .text import Lines, rgb, slug, tail, valid_id
@@ -80,6 +81,12 @@ LANDLESS_RECIPE: tuple[str, ...] = (
     "destroy_if_invalid_heir = yes",
 )
 
+TYPE_OF_KIND = {
+    landless.FAMILY: landless.MERCHANT_TYPE,
+    landless.ORDER: landless.HOLY_ORDER_TYPE,
+    landless.ADVENTURER: landless.ADVENTURER_TYPE,
+}
+
 #: CK2 files whose titles are titular organisations, not de jure land.
 TITULAR_FILES = frozenset(
     {"titular_titles.txt", "mercenaries.txt", "landed_titles.txt", "offmap_toril_landed_titles.txt"}
@@ -134,6 +141,10 @@ class LandedConfig:
     prefix: str
     #: Mod name used in the file header comment (`[mod] short_name`).
     label: str
+    #: title id -> ``landless.FAMILY`` / ``ORDER`` / ``ADVENTURER`` (lane
+    #: landless-titles-121); these take an explicit CK3 title type instead of
+    #: the generic landless recipe.
+    kind_of: Mapping[str, str] = field(default_factory=dict)
 
 
 def _flag(value: object) -> bool | None:
@@ -291,10 +302,19 @@ class _Renderer:
             out.line(indent, "}")
 
         landless_reason = self._landless_reason(title)
-        if landless_reason:
+        typed = TYPE_OF_KIND.get(self.cfg.kind_of.get(title.id, ""))
+        if typed:
+            out.comment(indent, landless_reason or "CK2 organisation title")
+            once(f"type = {typed}")
+        elif landless_reason:
             out.comment(indent, landless_reason)
             for line in LANDLESS_RECIPE:
                 once(line)
+        if typed and self.cfg.kind_of.get(title.id) != landless.ORDER:
+            # vanilla: c_merchant_* / d_laamp_* are never a primary title
+            out.line(indent, "ai_primary_priority = {")
+            out.line(indent + 1, "add = -1000")
+            out.line(indent, "}")
 
         if _flag(kw.get("short_name")):
             out.comment(
@@ -407,6 +427,9 @@ class _Renderer:
             return ""
 
     def _landless_reason(self, title: Ck2Title) -> str | None:
+        kind = self.cfg.kind_of.get(title.id)
+        if kind:
+            return f"CK2 {kind.replace('_', ' ')} -> landless CK3 title type (docs/step_landless_titles.md)"
         if _flag(title.keywords.get("landless")):
             return "CK2 landless = yes"
         if title.source in TITULAR_FILES and not title.children and title.prefix != "b":

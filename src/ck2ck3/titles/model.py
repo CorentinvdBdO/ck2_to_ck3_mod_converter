@@ -20,7 +20,7 @@ from typing import Any
 from .. import layers
 from ..ids import name_list_id
 from ..pdx import Date
-from . import ck2read, history as title_history_mod, place, tables
+from . import ck2read, history as title_history_mod, landless as landless_mod, place, tables
 from .ck2read import Ck2Bookmark, Ck2CharacterStub, Ck2ProvinceHistory, Ck2Title
 from .place import PlacementPlan
 from .tables import GovernmentChoice
@@ -34,6 +34,7 @@ def liveness(
     flat: list[Ck2Title],
     plan: PlacementPlan,
     patricians: frozenset[str],
+    merchant_families: frozenset[str] = frozenset(),
 ) -> tuple[frozenset[str], dict[str, str]]:
     """``(live title ids, dead title id -> reason)``.
 
@@ -67,6 +68,8 @@ def liveness(
     for title in flat:
         if title.prefix != "c" or title.id in dead:
             continue
+        if title.id in merchant_families:
+            continue  # a landless county has no barony (vanilla c_merchant_*)
         if not any(
             child.prefix == "b" and child.id not in dead for child in title.children
         ):
@@ -145,6 +148,8 @@ class TitleModel:
     by_id: dict[str, Ck2Title]
     counties: dict[str, list[str]]
     patricians: frozenset[str]
+    #: lane landless-titles-121: re-typed organisation titles.
+    landless: landless_mod.Landless
     province_history: dict[int, Ck2ProvinceHistory]
     #: county id -> its CK2 province history
     county_history: dict[str, Ck2ProvinceHistory]
@@ -188,6 +193,40 @@ def _explicit_governments(
     return out
 
 
+def capital_county_of(
+    title: Ck2Title,
+    *,
+    county_of_province: dict[int, str],
+    own_county: dict[str, str],
+    live: frozenset[str],
+) -> str | None:
+    """The live county a title's CK2 capital province names (else its own county)."""
+    if title.prefix == "b":
+        return None
+    county: str | None = title.id if title.prefix == "c" else None
+    if county is None:
+        county = own_county.get(title.id)
+        if title.capital:
+            try:
+                candidate = county_of_province.get(int(title.capital))
+            except ValueError:
+                candidate = None
+            if candidate in live:
+                county = candidate
+    return county
+
+
+def holding_of_barony(plan: PlacementPlan, barony: str) -> str | None:
+    """CK3 holding id of a placed barony, or ``None``."""
+    placement = plan.by_barony.get(barony)
+    if placement is None or not placement.holding:
+        return None
+    raw = placement.holding
+    if raw.endswith("_holding"):
+        return raw
+    return tables.map_holding(raw)[0]
+
+
 def capital_holding_of(
     title: Ck2Title,
     *,
@@ -203,26 +242,11 @@ def capital_holding_of(
     barony is the first *placed* barony of the county, the same one
     ``history_titles`` treats as the county capital.
     """
-    if title.prefix == "b":
-        return None
-    county: str | None = title.id if title.prefix == "c" else None
-    if county is None:
-        county = own_county.get(title.id)
-        if title.capital:
-            try:
-                candidate = county_of_province.get(int(title.capital))
-            except ValueError:
-                candidate = None
-            if candidate in live:
-                county = candidate
+    county = capital_county_of(
+        title, county_of_province=county_of_province, own_county=own_county, live=live
+    )
     baronies = plan.by_county.get(county or "") or []
-    placement = plan.by_barony.get(baronies[0]) if baronies else None
-    if placement is None or not placement.holding:
-        return None
-    raw = placement.holding
-    if raw.endswith("_holding"):
-        return raw
-    return tables.map_holding(raw)[0]
+    return holding_of_barony(plan, baronies[0]) if baronies else None
 
 
 def holder_at_bookmark(
@@ -253,10 +277,19 @@ def build(
     """Parse the CK2 title side and derive everything that has no 1:1 source."""
     lt_dir = ck2_mod / "common" / "landed_titles"
     roots = ck2read.read_landed_titles_dir(lt_dir)
+    patricians = frozenset(ck2read.republic_titles(lt_dir / "republics.txt"))
+    title_history = ck2read.read_title_histories(ck2_mod / "history" / "titles")
+    bookmark = Date.parse(bookmark_date)
+    roots, landless = landless_mod.convert(
+        roots, title_history, patricians=patricians, bookmark=bookmark
+    )
     flat = ck2read.flatten(roots)
     by_id = {t.id: t for t in flat}
-    counties = place.counties_with_baronies(flat)
-    patricians = frozenset(ck2read.republic_titles(lt_dir / "republics.txt"))
+    counties = {
+        county: baronies
+        for county, baronies in place.counties_with_baronies(flat).items()
+        if county not in landless.merchant_families
+    }
 
     province_history = ck2read.read_province_histories(
         ck2_mod / "history" / "provinces"
@@ -279,7 +312,6 @@ def build(
         if barony_set_csv and barony_set_csv.exists()
         else None
     )
-    bookmark = Date.parse(bookmark_date)
     plan = place.build_plan(
         counties=counties,
         province_of_county=ck3_of_county,
@@ -288,9 +320,34 @@ def build(
         definition_names=definition_names,
         barony_set=barony_set,
     )
-    live, dead = liveness(flat=flat, plan=plan, patricians=patricians)
-
-    title_history = ck2read.read_title_histories(ck2_mod / "history" / "titles")
+    live, dead = liveness(
+        flat=flat,
+        plan=plan,
+        patricians=frozenset(),
+        merchant_families=landless.merchant_families,
+    )
+    # A family's capital is its liege's capital county; without a live one the
+    # family stays a commented block, as every patrician was before 1.21.
+    dead = dict(dead)
+    for fam in landless.families.values():
+        title = by_id[fam.id]
+        county = ""
+        if fam.capital_province:
+            if fam.capital_province.startswith("c_"):
+                county = fam.capital_province
+            else:
+                try:
+                    county = county_of_province.get(int(fam.capital_province), "")
+                except ValueError:
+                    county = ""
+        if county in live and county != fam.id:
+            title.capital = county
+        else:
+            dead[fam.id] = (
+                f"CK2 patrician family {fam.ck2_id}: no live capital county "
+                f"(liege {fam.liege or 'none'}), kept commented"
+            )
+    live = frozenset(t for t in live if t not in dead)
     characters = ck2read.read_character_index(ck2_mod / "history" / "characters")
     culture_groups = ck2read.read_culture_groups(ck2_mod / "common" / "cultures")
     # `name_list_{prefix}_{ck2 culture}`, NOT `name_list_{ck2 culture}`: the
@@ -332,7 +389,7 @@ def build(
             title_id=title.id,
             keywords=title.keywords,
             explicit_ck2=explicit.get(title.id),
-            is_republic=title.id in patricians,
+            is_republic=False,
             government_map=government_map,
             mod=label,
             capital_holding=capital_holding_of(
@@ -348,6 +405,15 @@ def build(
         for title in flat
         if title.id in live
     }
+    for fam in landless.families.values():
+        if fam.id not in live:
+            continue
+        government[fam.id] = tables.family_government(
+            liege=fam.liege,
+            liege_government=(
+                government[fam.liege].government if fam.liege in government else None
+            ),
+        )
     bookmarks = ck2read.read_bookmarks_dir(ck2_mod / "common" / "bookmarks")
 
     placeholder = next(
@@ -360,6 +426,7 @@ def build(
         by_id=by_id,
         counties=counties,
         patricians=patricians,
+        landless=landless,
         province_history=province_history,
         county_history=county_history,
         county_of_province=county_of_province,

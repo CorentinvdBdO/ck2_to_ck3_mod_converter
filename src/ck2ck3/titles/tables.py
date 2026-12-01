@@ -151,8 +151,12 @@ FLAG_GOVERNMENTS: tuple[tuple[str, str, str], ...] = (
     # and `monastic_holy_order_government` needs `primary_title.is_holy_order`.
     # Feudal here, the CK2 nature in the comment; lane holy-orders-121 creates
     # the real objects.
-    ("mercenary", "feudal_government", "CK2 landed_titles mercenary = yes; landed in {mod}, so feudal (CK3 mercenary_government is for engine-created companies)"),
-    ("holy_order", "feudal_government", "CK2 landed_titles holy_order = yes; landed in {mod}, so feudal (CK3 holy_order_government is for engine-created orders)"),
+    # No landed mercenary government exists in 1.21: `mercenary_government` is
+    # `cannot_be_vassal_or_liege` and companies are engine-spawned per culture
+    # (docs/step_landless_titles.md), so the title stays feudal and the band's
+    # *name* goes to its culture's `mercenary_names`.
+    ("mercenary", "feudal_government", "CK2 landed_titles mercenary = yes; no landed mercenary government exists in CK3 1.21, so feudal ({mod}); the band name feeds its culture's mercenary_names"),
+    ("holy_order", "holy_order_government", "CK2 landed_titles holy_order = yes; an engine-created CK3 holy order (steps.holy_orders), the government is never written to history"),
     (
         "pirate",
         "landless_adventurer_government",
@@ -175,6 +179,26 @@ RELIGIOUS_HEAD_GOVERNMENT = "theocracy_government"
 
 #: Government of a title declared in CK2 ``common/landed_titles/republics.txt``.
 REPUBLIC_GOVERNMENT = "republic_government"
+
+
+def family_government(
+    *, liege: str | None, liege_government: str | None
+) -> "GovernmentChoice":
+    """Government of a ``c_merchant_*`` family: vanilla's two shapes.
+
+    Vanilla 1.21 (`verified`, ``history/titles/02_merchant_and_patrician_family.txt``):
+    240 families sit under a republic with ``republic_government``, 51 stand
+    alone with ``merchant_government``. A CK2 family follows its liege.
+    """
+    if liege and liege_government == REPUBLIC_GOVERNMENT:
+        return GovernmentChoice(
+            REPUBLIC_GOVERNMENT,
+            f"CK2 patrician family under the republic {liege}",
+        )
+    return GovernmentChoice(
+        "merchant_government",
+        f"CK2 patrician family; its liege {liege or '(none)'} is not a republic here",
+    )
 
 
 @dataclass(frozen=True)
