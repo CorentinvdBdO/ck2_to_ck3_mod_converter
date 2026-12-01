@@ -155,6 +155,18 @@ def test_convert_block_limit_inside_effect_uses_trigger_table() -> None:
     assert limit_node.value.entries[0].value == "avaricious"
 
 
+def test_convert_block_modifier_inside_effect_uses_trigger_table() -> None:
+    """A `random_list` weight `modifier = { factor = 0 trait = x }` is a
+    trigger block too: `add_trait` there is ck3-tiger `error(wrong-use)`
+    (7 of them in the Emerald Enclave events once the former `drop` traits
+    became live, lane traits-nearest)."""
+    src = parse("10 = { modifier = { factor = 0 trait = greedy } add_gold = 10 }\n")
+    stats = step.ConvertStats()
+    out = step.convert_block(src, kind="effect", triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), stats=stats)
+    modifier = next(n for n in out.entries[0].value.entries if n.key == "modifier")
+    assert [n.key for n in modifier.value.entries] == ["factor", "has_trait"]
+
+
 def test_convert_block_structural_keys_pass_through() -> None:
     src = parse("AND = { age = 16 gold = 100 }\n")
     stats = step.ConvertStats()

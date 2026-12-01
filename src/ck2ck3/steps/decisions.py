@@ -329,7 +329,7 @@ def convert_block(
             # picks the wrong table (`error(wrong-use)`, `verified` against
             # docs/evidence/tiger_events_decisions_2026-09-09.txt before this
             # fix: add_trait leaking into a trigger via effect->if->limit).
-            child_kind = "trigger" if lower in ("limit", "trigger") else kind
+            child_kind = "trigger" if lower in ("limit", "trigger", "modifier") else kind
             new_value = entry.value
             if isinstance(entry.value, Block):
                 new_value = convert_block(
