@@ -147,7 +147,7 @@ def test_modifier_scaling(tables):
         "t = { combat_rating = 10\n global_revolt_risk = -0.05\n martial = 3 }",
     )
     assert value_of(result, "prowess") == 1
-    assert value_of(result, "county_opinion_add") == 5
+    assert value_of(result, "popular_opinion_add") == 5
     assert value_of(result, "martial") == 3
 
 

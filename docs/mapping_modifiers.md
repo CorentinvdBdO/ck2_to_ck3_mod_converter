@@ -143,11 +143,37 @@ from comparing the *same* vanilla trait on both sides — CK2
 | `combat_rating` → `prowess` | **0.1** | CK2 2.x multiplied combat_rating by 10 — the vanilla file still carries the old value in a comment (`combat_rating = 10 #old value: 1`, CK2:1728). Faerûn's range is [−100, 60] (absmax 100); CK3 trait `prowess` runs [−10, 8] (absmax 10). ÷10 maps one range onto the other exactly. Applies to `hidden_combat_rating` → `prowess_no_portrait` too. |
 | `demesne_size` → `domain_limit` | **1** | whole holdings on both sides; CK2 traits use 1…3, CK3 traits −1…3. |
 | `birth` (trait property) | **0.01** | CK2 `birth` is per 10 000 (`traits.info` header); CK3 `birth` is a percent out of 100 (`_traits.info:107`). |
-| `global_revolt_risk` / `local_revolt_risk` → `county_opinion_add` | **−100** | CK2 revolt risk is a 0…1 fraction and *lower is better*; CK3 expresses the same unrest as county opinion on −100…100 where *higher is better*, so the value is ×100 and the sign flips. Faerûn only ever uses −0.05…−0.15, i.e. +5…+15 county opinion. |
+| `global_revolt_risk` / `local_revolt_risk` → `popular_opinion_add` (1.21; was `county_opinion_add`, which 1.21 no longer declares) | **−100** | CK2 revolt risk is a 0…1 fraction and *lower is better*; CK3 expresses the same unrest as popular opinion on a points scale where *higher is better*, so the value is ×100 and the sign flips. Faerûn only ever uses −0.05…−0.15, i.e. +5…+15. `popular_opinion_add` has no per-county variant, so `local_revolt_risk` widens to the realm. |
 | `siege` / `siege_speed` → `siege_phase_time` | **−1** | CK2 positive = faster siege; CK3 `siege_phase_time` is a *time* modifier, lower = faster. |
 | `plot_power_modifier` family → `*_scheme_success_chance_add` | **100** (defensive: **−100**) | CK2 is a fraction of plot power; CK3 takes percentage points of success chance. The defensive row flips sign because CK3 expresses it as the *enemy's* success chance. |
 | `build_time_modifier` → `holding_build_speed` | **1** | CK3's key carries `MOD_TIME_PREFIX` with `color = bad` (`00_holding_definitions.txt:1-6`), i.e. it is a build-*time* modifier where negative = faster — the same sign convention as CK2. |
 | `days_of_supply` → `supply_duration` | see note | CK2 counts days, CK3 counts months; divide by 30. Left in the note, not the scale column, because it is a unit change rather than a range rescale. |
+
+## CK3 1.21: development is gone (lane `ck3-121-loadfix`, 2026-12-01)
+
+`verified`: no 1.21 file uses `development_growth` or `change_development_level`
+and `modifier_definition_formats` declares neither; `verify_ck3_keys` reported 6
+dead rows. Rule (coordinator decision, same as traits): map to the **nearest 1.21
+modifier**, one rationale per row, drop only when nothing is close. Prosperity is
+the county economic-progress meter that replaced development (`assumed` successor:
+the keys are monthly/percent growth of the same kind, `00_definitions.txt:3082-3092`).
+
+| CK2 key | 1.19 target (dead) | 1.21 target | scale | fit |
+|---|---|---|---|---|
+| `culture_techpoints` | `development_growth` | `prosperity_growth` | 1 | loose: no per-category tech remains |
+| `economy_techpoints` | `development_growth` | `prosperity_growth` | 1 | best of the three |
+| `military_techpoints` | `development_growth` | `prosperity_growth` | 1 | weakest: nothing military is per county |
+| `tech_growth_modifier` | `development_growth` | `prosperity_growth_factor` | 1 | good: percent multiplier on growth |
+| `global_revolt_risk` | `county_opinion_add` | `popular_opinion_add` | -100 | good |
+| `local_revolt_risk` | `county_opinion_add` | `popular_opinion_add` | -100 | widens to the realm |
+
+The nine trait-modifier keys the 1.21 survey listed as "unseen in vanilla traits"
+(`prowess_no_portrait`, `army_damage_mult`, `heavy_infantry_damage_mult`,
+`army_screen_mult`, `spouse_opinion`, `skirmishers_damage_mult`,
+`elephant_cavalry_damage_mult`, `army_pursuit_mult`, `county_opinion_add`) were
+each looked up in `common/modifier_definition_formats`: eight are declared, the
+ninth (`county_opinion_add`) is the dead one above and is no longer emitted.
+Re-run: `uv run scripts/verify_ck3_keys.py` must print `MISSES: 0`.
 
 ## Notable non-mappings
 
