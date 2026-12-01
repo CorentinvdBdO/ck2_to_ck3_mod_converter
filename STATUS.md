@@ -26,7 +26,7 @@ Shipped 2026-09-07/08 (all on `main`, pushed): project-kickoff, mappings, mappin
 | repo | path | base | origin | state |
 |---|---|---|---|---|
 | converter | `paradox/ck3/ck2_to_ck3_mod_converter` | main fac9e31+ | github.com/CorentinvdBdO/ck2_to_ck3_mod_converter (public) | 16 steps (`--list-steps`), full run ~3 min, 1482 files + 2 gitignored TGA; ck3-tiger fatal 0; pytest 1058 |
-| faerun_ck2_to_ck3_converted (generated) | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` | main 8b913d5; lane/build22 4592553 | github.com/CorentinvdBdO/faerun_ck2_to_ck3_converted (private) | build 25 2026-12-01: CK3 1.21, governments (tribal 1030, theocracy 101, ecclesiastical 6, merchant 150), 9 holy orders; In Game, 108/108 tests; tiger not run (no 1.21 tiger) |
+| faerun_ck2_to_ck3_converted (generated) | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` | main 8b913d5; lane/build22 f77a8b4 | github.com/CorentinvdBdO/faerun_ck2_to_ck3_converted (private) | build 26 2026-12-01: CK3 1.21, governments (tribal 1030, theocracy 101, ecclesiastical 6, merchant 150), 9 holy orders + 9 faith-gated types, 59 mercenary camps; In Game, 108/108 tests; tiger not run (no 1.21 tiger) |
 | forgotten_kings (submod) | `paradox/ck3/claudespace/mods/forgotten_kings` | main 3812924 | github.com/CorentinvdBdO/forgotten_kings (private, GPL-3.0) | skeleton + roadmap notes + `docs/design_dlc_gating.md` |
 | ck3_fantasy_assets | `paradox/ck3/ck3_fantasy_assets` | main | none (local by decision) | skeleton |
 | claudespace (workspace) | `paradox/ck3/claudespace` | master 17a247a | none | test harness, headless display, `/fk-push` `/fk-test` `/fk-errors`, `scripts/ck3_bisect.sh` |
