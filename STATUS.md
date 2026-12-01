@@ -1,12 +1,16 @@
 # STATUS — ck2_to_ck3_mod_converter
 
 Rewritten by `/status` and `/ship`. Overwrite, never append.
-Updated: 2026-09-24 03:00 by Claude session (coordinator)
+Updated: 2026-12-01 by Claude session (coordinator)
 
 ## Lanes in flight
 | lane | branch | owner | done when | state | checks |
 |---|---|---|---|---|---|
-| (none in flight) | | | | | |
+| core-addon-split | lane/core-addon-split | worker | general `ck2ck3` core + `addons/faerun`; Faerûn mod output unchanged; no Faerûn literal in core code paths | planned | — |
+| research-races-2026-12 | (docs only) | research agent | `docs/research_race_assets_2026-12.md` | in flight | — |
+| research-dna-2026-12 | (docs only) | research agent | `docs/research_pic_to_dna_2026-12.md` | in flight | — |
+
+Order after the split (user decision 2026-12-01): traits-nearest → ck3-1.21 survey → ck3-1.21 migration (theocracy, merchant republics, religion overhaul, adventurers).
 
 Shipped 2026-09-08 (playtest-2 fixes, build 3): naked-fix (portrait_modifiers keep), traits-remap (removed CK2 vanilla traits mapped to CK3 traits: 400 live, 142 deduped, 7 dropped, 1 sexuality), map-paint-seeds (CK2 port-slot seeds, demoted 163→152; terrain paint TGA pair), map-heightmap-detail (212→44,390 levels, coast invariants clamped), events-provenance (13,457 ids classified, bridge table 56 %), research-dna (`docs/research_dna_races.md`). Mod build 483d1d8: **ck3-tiger fatal 0 / error 58; headless -test In Game in 54 s, 172/173 tests** (`claudespace/docs/evidence/tests_faerun_ck2_to_ck3_converted_2026-09-08_224531.md`).
 
@@ -32,6 +36,7 @@ Shipped 2026-09-07/08 (all on `main`, pushed): project-kickoff, mappings, mappin
 - Git push: token in `../claudespace/tokens` (gitignored), per-repo `credential.helper`; user CorentinvdBdO.
 
 ## Blockers and open flags
+- **CK3 is now 1.21.0.3 (Florin)** (`verified` 2026-12-01); converter, every `MISSES: 0` check and ck3-tiger (1.19.0 installed) target 1.19. Target = latest (user decision).
 - **0x141972299 first-tick crash recurred once** (2026-09-11 00:22, build 15, 1 of 17 soaks today). Same address as the flavorization crash; minidump kept. Next: soak build 15 ten times unattended and correlate the dying runs' `error.log` tails; suspect classes are the 160 live events and the ruler-title pass.
 - ~~Intermittent post-test crash~~ **fixed 2026-09-09 evening**: root cause was the blank `common/flavorization` shadow (no ruler title names → first-tick crash 0x141972299, the user's 18:33 crash). Vanilla flavorization kept: 10/10 launches alive vs 7/10. Landed mercenary/holy-order governments also normalised to feudal (`docs/DECISIONS.md`).
 - 1 scripted test fails: ruler-holds-capital invariant (2205/2208 rulers). Playtest 2 confirmed table and bookmarks; found nakedness (fixed), CK2-named traits (fixed), fresh-game crash on unpause (fixed 2026-09-09). Seen in game headless (camera probe): terrain paint, colormap tint, sea floor, trees, settlement positions (builds 8–9). Not yet seen: heightmap detail at close zoom, CK2 port seeds.
