@@ -126,8 +126,9 @@ by `tables.derive_government()` — first match wins:
 | 6 | declared in `republics.txt` | `republic_government` (all 161 are dead root-level baronies today) |
 | 7 | `controls_religion` / `caliphate = yes` | `theocracy_government` |
 | 8 | holder in `overrides/holder_government.csv` **and** temple capital | that row's government (Faerun: `feudal_government` for the `theocratic_feudal` cultures and `padhran`) |
-| 9 | county-or-higher title whose capital barony holds a temple | `theocracy_government` |
-| 10 | nothing | `feudal_government` |
+| 9 | county-or-higher title whose capital barony holds a temple | `theocracy_government`, or `ecclesiastical_government` when the holder's CK2 religion is in `overrides/ecclesiastical_religions.csv` (also applied to rows 1 and 7 when they yield a theocracy) |
+| 10 | county-or-higher title whose capital barony holds a tribal holding | `tribal_government` |
+| 11 | nothing | `feudal_government` |
 
 Rule 9 is CK2's own historical-start rule (`theocratic_government_potential_trigger`:
 `higher_tier_than = BARON` + `capital_holding = { holding_type = temple }`,
@@ -138,11 +139,34 @@ is the CK2 holder of the title at the bookmark date. A barony never gets a deriv
 government: vanilla writes one on 3 of its 7981 `government =` lines only (the 1.21 install),
 a baron's government follows his holding in game.
 
-**Why `theocracy_government` and not `ecclesiastical_government`.** Both exist in 1.21
-(`02_theocratic_government_types.txt:6`, `:78`) with the same faith gate; ecclesiastical is the
-Christian-centred variant (treasury, cardinal budget, `ecclesiastical_domicile`). Vanilla puts
-`theocracy_government` on non-Christian temple realms (`k_bihar`, `c_gaya`), so it is the
-generic target. Switching a faith to ecclesiastical is a one-row change in `government_map.csv`.
+**Ecclesiastical versus theocracy** (user decision 2026-12-01: Christian-analogue faiths get
+ecclesiastical). Both have the same faith gate (`theocratic_lay_clergy_trigger`); what pairs a faith
+with one is the engine's `faith.faith_theocratic_goverment_type`: `ecclesiastical_government` for a faith
+that carries `special_doctrine_is_christian_faith` (parameter `has_clerical_regions`,
+`40_doctrines_special.txt:1-10`) and not `doctrine_theocracy_lay_clergy`, else `theocracy_government`
+(`pam_saint_triggers.txt:79`, `01_grant_title_rules.txt:45`). Vanilla `history/titles` agrees: Christian
+bishoprics are ecclesiastical (124 counties), the two plain theocracies are Hindu temples (`c_gaya`,
+`c_rajrappa`). The converter emits no Christian doctrine, so the pairing is data: core
+`overrides/ecclesiastical_religions.csv` lists the 14 CK2 vanilla `christian` religions; the Faerun add-on lists
+the religions whose clergy CK2 makes non-hereditary (`priests_can_inherit = no`: `the_path`, `chung_tao`,
+`nine_travelers`, `animist`, `animist_reformed`), which the `religions` step already turns into the Catholic-style
+`doctrine_clerical_succession_spiritual_appointment` (`scripts/derive_ecclesiastical_religions.py`). The holder's
+religion is the CK2 holder's at the bookmark, else the capital province's. Both governments carry
+`government_is_theocracy`, so `bishop_theocratic_succession_law` is valid on either.
+
+**Tribal rule** (user decision 2026-12-01): CK2 gives a tribal-capital title feudal only for want of a
+`tribe = yes` flag; CK3 `tribal_government.primary_holding = tribal_holding`
+(`00_government_types.txt:258`; valid: castle, temple_citadel). Result: **1030 tribal titles** (was 71): 959
+feudal titles with tribal capitals moved over. What a tribal ruler may hold in 1.21 (`verified`,
+`common/laws/00_succession_laws.txt`, `scripted_triggers/00_law_triggers.txt`): `partition_succession_law`
+(`:300` feudal/clan/Japanese only), `single_heir_succession_law_youngest` (`:455` "Non-tribals only"),
+`feudal_elective`/`princely_elective` (feudal/clan only), acclamation/appointment/kurultai (merit/Japan/nomad) are
+**not** available; `confederate_partition_succession_law`, `tribal_elective_succession_law` and
+`gaelic_elective_succession_law` are. So `tables.TRIBAL_LAW_SUBSTITUTES` rewrites a tribal title's order law to
+`confederate_partition_succession_law` and its elective law to `tribal_elective_succession_law`, with a comment
+(1,149 substitutions in build 24: 540 gavelkind, 225 primogeniture, 187 nomadic elective, 82 eldership, ...). This
+also fixes the 71 earlier tribal titles, which carried feudal laws. Nomad (`nomadic_tribal_government`) explicit
+titles outrank the tribal rule; a nomad-region title with no explicit government is now tribal, not feudal.
 
 **Engine-object governments stay out of history** (`tables.ENGINE_GOVERNMENTS`):
 `mercenary_government`, `holy_order_government`, `monastic_holy_order_government`. Revisited
@@ -159,10 +183,9 @@ Rows 2-5 are ordered specific-before-generic on purpose: `e_pirates` sets
 win. The reason is written into the file as a comment above the title's
 history, so the derivation is auditable per title.
 
-Result over Faerûn (build 23, `docs/evidence/governments_check_2026-12-01.txt`): 2969 feudal
-(was 3071 + 113 temple capitals that now are theocracies; 11 temple capitals stay feudal
-through `holder_government.csv`), **107 theocracy** (was 5), 71 tribal, 20 nomad, 2 republic,
-1 landless adventurer. `tables.HISTORY_GOVERNMENTS` is the allowed set (18 ids).
+Result over Faerûn (build 24, `docs/evidence/governments_check_2026-12-01.txt`): 2010 feudal
+(was 3071; 11 temple capitals stay feudal through `holder_government.csv`), **101 theocracy + 6
+ecclesiastical** (was 5), **1030 tribal** (was 71), 20 nomad, 2 republic, 1 landless adventurer. `tables.HISTORY_GOVERNMENTS` is the allowed set (18 ids).
 `scripts/check_governments.py --mod <dir>` checks every theocracy/republic title's capital
 holding against its government's `primary_holding` + `valid_holdings`: 0 mismatches.
 
