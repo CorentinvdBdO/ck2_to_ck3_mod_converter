@@ -224,6 +224,22 @@ class HolderFacts:
 #: ``common/governments/02_theocratic_government_types.txt:11``).
 THEOCRACY_CAPITAL_HOLDING = "church_holding"
 
+#: CK3 government of a faith the vanilla engine pairs with the Christian-style
+#: church. `faith.faith_theocratic_goverment_type` is `ecclesiastical_government`
+#: for a faith carrying `special_doctrine_is_christian_faith` (parameter
+#: `has_clerical_regions`) and not `doctrine_theocracy_lay_clergy`; every other
+#: faith is `theocracy_government` (`verified` 2026-12-01:
+#: `common/scripted_triggers/pam_saint_triggers.txt:79`, `common/religion/doctrine_types/
+#: 40_doctrines_special.txt:1-10`, `common/scripted_rules/01_grant_title_rules.txt:45`).
+#: The converter emits no Christian doctrine, so which CK2 religions play that
+#: part is data: ``overrides/ecclesiastical_religions.csv``.
+ECCLESIASTICAL_GOVERNMENT = "ecclesiastical_government"
+THEOCRACY_GOVERNMENTS = frozenset({"theocracy_government", ECCLESIASTICAL_GOVERNMENT})
+
+#: CK3 holding every tribal title needs as its capital (`tribal_government.
+#: primary_holding`, ``common/governments/00_government_types.txt:258``).
+TRIBAL_CAPITAL_HOLDING = "tribal_holding"
+
 #: Title prefixes the holding rule applies to. CK3 history never sets a
 #: government on a barony (`verified` 2026-12-01: 3 of 7981 `government =` lines in
 #: the 1.21 install sit on a barony); a baron's government follows his holding in game.
@@ -256,6 +272,15 @@ def load_holder_rules(path: Path) -> list[tuple[str, str, str, str]]:
     return out
 
 
+def load_ecclesiastical_religions(path: Path) -> frozenset[str]:
+    """``overrides/ecclesiastical_religions.csv`` -> CK2 religion ids."""
+    if not path.exists():
+        return frozenset()
+    with path.open(newline="", encoding="utf-8") as handle:
+        lines = (ln for ln in handle if ln.strip() and not ln.lstrip().startswith("#"))
+        return frozenset(row["ck2_religion"].strip() for row in csv.DictReader(lines))
+
+
 def _holder_rule(
     holder: HolderFacts | None, rules: list[tuple[str, str, str, str]]
 ) -> tuple[str, str, str, str] | None:
@@ -283,6 +308,7 @@ def derive_government(
     capital_holding: str | None = None,
     holder: HolderFacts | None = None,
     holder_rules: list[tuple[str, str, str, str]] | None = None,
+    ecclesiastical_religions: frozenset[str] = frozenset(),
 ) -> GovernmentChoice:
     """The CK3 government of one title, first match wins.
 
@@ -296,8 +322,10 @@ def derive_government(
     4. ``controls_religion`` / ``caliphate`` — a religious head;
     5. a holder rule (``overrides/holder_government.csv``) — the holders a
        mod's own CK2 government ``potential`` carves out of the next rule;
-    6. **the holding rule**: a county-or-higher title whose capital holding is
-       a CK3 ``church_holding`` is a theocracy. This is CK2's own historical
+    6. **the holding rules**: a county-or-higher title whose capital holding is
+       a CK3 ``tribal_holding`` is tribal; one whose capital holding is a
+       ``church_holding`` is a theocracy (ecclesiastical for the religions of
+       ``ecclesiastical_religions.csv``). This is CK2's own historical
        start rule (``theocratic_government_potential_trigger``: ``higher_tier_than
        = BARON`` + ``capital_holding = { holding_type = temple }``) and CK3's
        (``theocracy_government.primary_holding = church_holding``);
@@ -308,11 +336,26 @@ def derive_government(
     Silver (user decision 2026-12-01, ``docs/DECISIONS.md``).
     """
     government_map = government_map or {}
+
+    def theocracy() -> tuple[str, str]:
+        """(government, reason suffix): ecclesiastical for the listed religions."""
+        if holder is not None and holder.religion in ecclesiastical_religions:
+            return (
+                ECCLESIASTICAL_GOVERNMENT,
+                f"; holder religion {holder.religion} is in ecclesiastical_religions.csv",
+            )
+        return RELIGIOUS_HEAD_GOVERNMENT, ""
+
     if explicit_ck2:
         mapped = government_map.get(explicit_ck2)
         if mapped:
+            suffix = ""
+            if mapped == RELIGIOUS_HEAD_GOVERNMENT:
+                mapped, suffix = theocracy()
             return GovernmentChoice(
-                mapped, f"CK2 history/titles government = {explicit_ck2}", derived=False
+                mapped,
+                f"CK2 history/titles government = {explicit_ck2}{suffix}",
+                derived=False,
             )
         return GovernmentChoice(
             DEFAULT_GOVERNMENT,
@@ -337,9 +380,9 @@ def derive_government(
             REPUBLIC_GOVERNMENT, "declared in CK2 common/landed_titles/republics.txt"
         )
     if flag("controls_religion") or flag("caliphate"):
+        gov, suffix = theocracy()
         return GovernmentChoice(
-            RELIGIOUS_HEAD_GOVERNMENT,
-            "CK2 controls_religion / caliphate = yes (religious head)",
+            gov, "CK2 controls_religion / caliphate = yes (religious head)" + suffix
         )
     if title_id[:1] in HOLDING_RULE_PREFIXES and capital_holding == THEOCRACY_CAPITAL_HOLDING:
         rule = _holder_rule(holder, holder_rules or [])
@@ -349,10 +392,17 @@ def derive_government(
                 f"temple capital, but the holder's CK2 {rule[0]} = {rule[1]} "
                 f"is carved out of theocracy ({rule[3] or 'holder_government.csv'})",
             )
+        gov, suffix = theocracy()
         return GovernmentChoice(
-            RELIGIOUS_HEAD_GOVERNMENT,
+            gov,
             "capital holding is a temple (CK2 theocratic_government_potential_trigger; "
-            "CK3 theocracy primary_holding = church_holding)",
+            "CK3 theocracy primary_holding = church_holding)" + suffix,
+        )
+    if title_id[:1] in HOLDING_RULE_PREFIXES and capital_holding == TRIBAL_CAPITAL_HOLDING:
+        return GovernmentChoice(
+            "tribal_government",
+            "capital holding is tribal (CK3 tribal_government.primary_holding = "
+            "tribal_holding; CK2 gives it feudal only for want of a `tribe` flag)",
         )
     return GovernmentChoice(
         DEFAULT_GOVERNMENT, "no CK2 marker; feudal is the CK2 and CK3 baseline"
@@ -527,6 +577,27 @@ UNMAPPED_SUCCESSION_LAWS: dict[str, str] = {
 }
 
 
+#: CK3 1.21 laws a *tribal* ruler cannot hold, and the law of the same group
+#: it can (`verified` 2026-12-01, `common/laws/00_succession_laws.txt` and
+#: `scripted_triggers/00_law_triggers.txt`): `partition_succession_law` and
+#: `single_heir_succession_law_youngest` need a feudal, clan or Japanese
+#: government (`can_have_partition_succession_law_trigger:300`,
+#: `can_have_single_heir_youngest_succession_law_trigger:455` "Non-tribals only");
+#: the elective title laws other than tribal/gaelic need a feudal or clan one;
+#: acclamation/appointment/kurultai need merit, Japanese or nomad. A tribal
+#: realm's order law is `confederate_partition_succession_law`.
+TRIBAL_LAW_SUBSTITUTES: dict[str, str] = {
+    "partition_succession_law": "confederate_partition_succession_law",
+    "single_heir_succession_law": "confederate_partition_succession_law",
+    "single_heir_succession_law_youngest": "confederate_partition_succession_law",
+    "single_heir_succession_kurultai_law": "confederate_partition_succession_law",
+    "acclamation_succession_law": "confederate_partition_succession_law",
+    "appointment_succession_law": "confederate_partition_succession_law",
+    "feudal_elective_succession_law": "tribal_elective_succession_law",
+    "princely_elective_succession_law": "tribal_elective_succession_law",
+}
+
+
 @dataclass
 class LawMapping:
     """Result of :func:`map_succession_laws`."""
@@ -567,7 +638,13 @@ def map_succession_laws(
             dropped.append((law, "unknown CK2 law"))
             continue
         ck3 = target.ck3
-        if target.requires_government and target.requires_government != government:
+        needed = target.requires_government
+        satisfied = (
+            not needed
+            or needed == government
+            or (needed == "theocracy_government" and government in THEOCRACY_GOVERNMENTS)
+        )
+        if needed and not satisfied:
             if not target.fallback:
                 dropped.append(
                     (law, f"CK3 {ck3} needs {target.requires_government}")
@@ -581,6 +658,13 @@ def map_succession_laws(
                 )
             )
             ck3 = target.fallback
+        if government == "tribal_government":
+            swap = TRIBAL_LAW_SUBSTITUTES.get(ck3)
+            if swap:
+                notes.append(
+                    (law, f"{ck3} is not valid for tribal_government; emitted {swap}")
+                )
+                ck3 = swap
         group = target.group
         if group in chosen and chosen[group] != ck3:
             dropped.append((law, f"CK3 group {group} already set to {chosen[group]}"))

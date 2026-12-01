@@ -39,7 +39,7 @@ def test_a_barony_never_gets_a_derived_government():
     assert derive("b_x", capital_holding="church_holding").government == "feudal_government"
 
 
-@pytest.mark.parametrize("holding", [None, "castle_holding", "city_holding", "tribal_holding"])
+@pytest.mark.parametrize("holding", [None, "castle_holding", "city_holding"])
 def test_other_capitals_stay_feudal(holding):
     assert derive(capital_holding=holding).government == "feudal_government"
 
@@ -91,6 +91,88 @@ def test_landed_mercenaries_stay_feudal_and_orders_are_engine_objects():
     assert tables.ENGINE_GOVERNMENTS.isdisjoint(tables.HISTORY_GOVERNMENTS)
     assert {"theocracy_government", "republic_government", "merchant_government",
             "ecclesiastical_government"} <= tables.HISTORY_GOVERNMENTS
+
+
+# -- the tribal rule ---------------------------------------------------------
+@pytest.mark.parametrize("title_id", ["c_x", "d_x", "k_x", "e_x"])
+def test_tribal_capital_title_is_tribal(title_id):
+    choice = derive(title_id, capital_holding="tribal_holding")
+    assert choice.government == "tribal_government"
+    assert "tribal_holding" in choice.reason
+
+
+def test_a_barony_with_a_tribal_holding_stays_underived():
+    assert derive("b_x", capital_holding="tribal_holding").government == "feudal_government"
+
+
+def test_nomad_explicit_government_outranks_a_tribal_capital():
+    mapping = tables.load_government_map(layers.path("mappings/government_map.csv"))
+    choice = derive(capital_holding="tribal_holding", explicit_ck2="nomadic_tribal_government",
+                    government_map=mapping)
+    assert choice.government == "nomad_government"
+
+
+@pytest.mark.parametrize(
+    "ck2,expected",
+    [
+        ("succ_gavelkind", "confederate_partition_succession_law"),
+        ("succ_primogeniture", "confederate_partition_succession_law"),
+        ("succ_ultimogeniture", "confederate_partition_succession_law"),
+        ("succ_nomad_succession", "confederate_partition_succession_law"),
+        ("succ_open_elective", "confederate_partition_succession_law"),
+        ("succ_feudal_elective", "tribal_elective_succession_law"),
+        ("succ_hre_elective", "tribal_elective_succession_law"),
+        ("succ_tanistry", "gaelic_elective_succession_law"),
+        ("succ_ordning", "tribal_elective_succession_law"),
+        ("succ_elective_gavelkind", "confederate_partition_succession_law"),
+    ],
+)
+def test_tribal_titles_only_get_laws_a_tribal_ruler_can_hold(ck2, expected):
+    result = tables.map_succession_laws([ck2], government="tribal_government")
+    assert result.laws == [expected]
+
+
+def test_a_feudal_title_keeps_its_laws():
+    assert tables.map_succession_laws(["succ_gavelkind"], government="feudal_government").laws == [
+        "partition_succession_law"]
+
+
+# -- ecclesiastical ----------------------------------------------------------
+ECC = frozenset({"orthodox", "the_path"})
+
+
+@pytest.mark.parametrize("religion", ["orthodox", "the_path"])
+def test_listed_religion_temple_title_is_ecclesiastical(religion):
+    choice = derive(capital_holding="church_holding", holder=tables.HolderFacts(religion=religion),
+                    ecclesiastical_religions=ECC)
+    assert choice.government == "ecclesiastical_government"
+
+
+def test_unlisted_religion_stays_theocracy():
+    choice = derive(capital_holding="church_holding", holder=tables.HolderFacts(religion="natural"),
+                    ecclesiastical_religions=ECC)
+    assert choice.government == "theocracy_government"
+
+
+def test_religious_head_and_explicit_theocracy_also_follow_the_religion():
+    mapping = tables.load_government_map(layers.path("mappings/government_map.csv"))
+    holder = tables.HolderFacts(religion="orthodox")
+    assert derive(keywords={"controls_religion": True}, holder=holder,
+                  ecclesiastical_religions=ECC).government == "ecclesiastical_government"
+    assert derive(explicit_ck2="theocracy_government", government_map=mapping, holder=holder,
+                  ecclesiastical_religions=ECC).government == "ecclesiastical_government"
+    assert derive(explicit_ck2="theocracy_government", government_map=mapping,
+                  ecclesiastical_religions=ECC).government == "theocracy_government"
+
+
+def test_bishop_law_is_kept_on_an_ecclesiastical_title():
+    result = tables.map_succession_laws(["succ_divine_cleric"], government="ecclesiastical_government")
+    assert result.laws == ["bishop_theocratic_succession_law"]
+
+
+def test_ecclesiastical_tables_are_layered():
+    rows = tables.load_ecclesiastical_religions(layers.path("overrides/ecclesiastical_religions.csv"))
+    assert {"catholic", "orthodox", "the_path", "animist"} <= rows
 
 
 # -- laws -------------------------------------------------------------------

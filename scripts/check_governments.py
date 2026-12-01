@@ -116,6 +116,15 @@ def part1(game: Path) -> int:
         h = row["ck3_holding"].strip()
         if h not in ("none", "") and h not in holdings:
             misses.append(f"holding_map.csv {row['ck2_holding']}: holding {h}")
+    for src, dst in tables.TRIBAL_LAW_SUBSTITUTES.items():
+        for ident in (src, dst):
+            if ident not in laws:
+                misses.append(f"TRIBAL_LAW_SUBSTITUTES law {ident}")
+    ecc_csv = layers.path("overrides/ecclesiastical_religions.csv")
+    if tables.ECCLESIASTICAL_GOVERNMENT not in gov:
+        misses.append(f"ECCLESIASTICAL_GOVERNMENT {tables.ECCLESIASTICAL_GOVERNMENT}")
+    if ecc_csv.exists() and not tables.load_ecclesiastical_religions(ecc_csv):
+        misses.append("ecclesiastical_religions.csv has no rows")
     for name in (
         tables.DEFAULT_GOVERNMENT, tables.RELIGIOUS_HEAD_GOVERNMENT,
         tables.REPUBLIC_GOVERNMENT,
@@ -147,8 +156,9 @@ def part1(game: Path) -> int:
     ho_types = top_level_ids(game / "common" / "holy_orders")
     if len(ho_types) < 10:
         misses.append("common/holy_orders: fewer than 10 vanilla types, folder moved?")
-    if tables.THEOCRACY_CAPITAL_HOLDING not in holdings:
-        misses.append(f"THEOCRACY_CAPITAL_HOLDING {tables.THEOCRACY_CAPITAL_HOLDING}")
+    for h in (tables.THEOCRACY_CAPITAL_HOLDING, tables.TRIBAL_CAPITAL_HOLDING):
+        if h not in holdings:
+            misses.append(f"capital holding constant {h}")
 
     print(
         f"checked: {len(gov)} governments, {len(holdings)} holdings, {len(laws)} laws "

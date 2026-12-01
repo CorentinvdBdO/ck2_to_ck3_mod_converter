@@ -1,0 +1,10 @@
+# Faerun religions whose clergy CK2 makes non-hereditary (`priests_can_inherit = no`):
+# the converter turns that into doctrine_clerical_succession_spiritual_appointment, the
+# Catholic-style appointed church 1.21 pairs with ecclesiastical_government
+# (scripts/derive_ecclesiastical_religions.py; docs/step_titles.md).
+ck2_religion,note
+the_path,priests_can_inherit = no in religion group karaturan_group
+chung_tao,priests_can_inherit = no in religion group karaturan_group
+nine_travelers,priests_can_inherit = no in religion group karaturan_group
+animist_reformed,priests_can_inherit = no in religion group karaturan_group
+animist,priests_can_inherit = no in religion group karaturan_group
