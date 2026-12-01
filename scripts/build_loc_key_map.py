@@ -42,6 +42,8 @@ SOURCES: tuple[tuple[str, str], ...] = (
     # Deduped (vanilla) traits: vanilla's own text wins, the CK2 string goes nowhere.
     ("traits_vanilla", "drop"),
     ("titles", "copy"),
+    # CK2 mercenary band name -> its culture's mercenary_names key (lane landless-titles-121)
+    ("mercenaries", "copy"),
     ("cultures_religions", "copy"),
 )
 #: Tables that deliberately do not belong in the key map, with the reason.

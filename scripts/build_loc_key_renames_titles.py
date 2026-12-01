@@ -44,6 +44,12 @@ def rows(data: model.TitleModel, prefix: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     for title in sorted(data.live_titles):
         out.append((title, f"{title}_adj"))
+        # lane landless-titles-121: a re-keyed title (b_x -> c_merchant_x,
+        # e_pirates -> d_laamp_pirates) keeps the CK2 text under its new key.
+        old = data.landless.renamed.get(title)
+        if old:
+            out.append((old, title))
+            out.append((old, f"{title}_adj"))
     for bookmark in data.bookmarks:
         if bookmark.name:
             out.append((bookmark.name.strip('"'), bookmark.id))
@@ -77,6 +83,7 @@ def main() -> int:
         bookmark_date=config.bookmark_date,
         barony_set_csv=ROOT / "build" / "fae" / "state" / "barony_set.csv",
         prefix=config.prefix,
+        label=config.short_name,
     )
     table = rows(data, config.prefix)
     path = Path(args.out)

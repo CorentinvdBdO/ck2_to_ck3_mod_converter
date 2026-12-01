@@ -212,3 +212,20 @@ def kind_summary(landless: Landless) -> Mapping[str, int]:
     for kind in landless.kind_of.values():
         out[kind] = out.get(kind, 0) + 1
     return out
+
+
+def mercenary_bands(roots: list[Ck2Title]) -> list[tuple[str, str | None]]:
+    """``[(title id, CK2 culture)]`` of every ``mercenary = yes`` title.
+
+    CK3 1.21 has no landed mercenary government and no mercenary definition
+    database: the engine spawns companies per culture and names them from the
+    culture's ``mercenary_names`` (`verified`, ``common/defines/00_defines.txt``
+    ``NMercenary``, ``common/culture/name_lists/_name_lists.info:34``). The
+    CK2 band therefore survives as a *name* in its culture's pool.
+    """
+    out: list[tuple[str, str | None]] = []
+    for title in flatten(roots):
+        if title.flag("mercenary"):
+            culture = title.keywords.get("culture")
+            out.append((title.id, str(culture) if culture else None))
+    return out

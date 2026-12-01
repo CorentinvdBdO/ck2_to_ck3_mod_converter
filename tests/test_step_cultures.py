@@ -543,3 +543,16 @@ def test_no_dynasty_anywhere_in_the_group_invents_nothing(groups):
     keys, source = step.dynasty_names_for(groups[0].cultures[0], {})
     assert keys == []
     assert "CK2 defines no dynasty" in source
+
+
+def test_mercenary_bands_become_the_cultures_mercenary_names(groups):
+    """CK3 1.21 names engine-spawned companies from `mercenary_names` (lane landless-titles-121)."""
+    from ck2ck3 import ids
+    from ck2ck3.pdx import parse, write
+
+    keys = [ids.mercenary_company_key("fae", "d_black_talons")]
+    node = step.build_name_list("fae", groups[0].cultures[0], mercenary_keys=keys)
+    text = write(node.block)
+    assert 'name = "mercenary_company_fae_black_talons"' in text
+    parse(text)  # the anonymous { name = ... } entries re-parse
+    assert "mercenary_names" not in write(step.build_name_list("fae", groups[0].cultures[0]).block)
