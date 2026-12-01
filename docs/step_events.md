@@ -437,7 +437,7 @@ additive rule) and `extract_event_refs` walks its `events =`/`random_events
    clears.
 
 This run: **1 live event wired** (`fae_frmaint.20`, via
-`on_character_convert_religion` -> `on_character_faith_change`) out of 185
+`on_character_convert_religion` -> `on_rite_change` (was `on_character_faith_change` in 1.19, gone in 1.21)) out of 185
 hookups the 13 mapped on_actions carry — 137 point at a vanilla CK2 event
 (bucket 1), 47 at a stubbed `new` event (bucket 2). The small number is the
 honest consequence of two narrow gates multiplying (13/90 on_actions mapped

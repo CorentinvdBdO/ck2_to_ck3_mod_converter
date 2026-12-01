@@ -1,5 +1,13 @@
 """CK2 religion groups / religions → CK3 families, religions, faiths, holy sites.
 
+Layout is CK3 **1.21.0.3** (`docs/formats_religion_121.md`): faiths are their own
+database `common/religion/faith_types` (not a `faiths = { }` child of the
+religion), the religion head is `religion_details = { }`, core tenets are a
+faith `tenets = { }` list (never `doctrine = tenet_*`), and faith doctrines are a
+`doctrines = { }` list. No `main_rite` is written: a faith with no scripted rite
+gets a dynamic main rite seeded from its tenets and doctrines
+(`faith_types/_faith_types.info:29,39`).
+
 Field-by-field source: `mappings/religion_fields.csv` (78 rows). Method and every
 default this module invents are written up in `docs/step_cultures_religions.md`.
 
@@ -8,8 +16,8 @@ Structure (`docs/mapping_world.md` "Structural mapping"):
 * CK2 religion group (15) → one CK3 **religion family** *and* one CK3
   **religion** (the object owning `faiths = { }`); the pair is 1:1, which is the
   mechanical way to fill a level CK2 does not have.
-* CK2 religion (94) → one CK3 **faith**, with all 23 mandatory doctrine groups
-  plus 3 core tenets.
+* CK2 religion (94) → one CK3 **faith**, with every mandatory doctrine group
+  (27 in 1.21) plus 3 core tenets.
 * CK2 title `holy_site = <religion>` → a `holy_site_type` object plus a
   `holy_site =` line on the faith: the relation is **inverted**.
 
@@ -36,6 +44,8 @@ DESCRIPTION = (
 )
 OUTPUTS: tuple[str, ...] = (
     "common/religion/religion_types",
+    "common/religion/faith_types",
+    "history/faiths",
     "common/religion/religion_family_types",
     "common/religion/holy_site_types",
     "common/modifier_definition_formats/{prefix}_faith_opinions.txt",
@@ -76,6 +86,12 @@ PAGANISM_DEFAULTS: dict[str, str] = {
     "doctrine_pilgrimage": "doctrine_pilgrimage_encouraged",
     "doctrine_funeral": "doctrine_funeral_cremation",
     "doctrine_coronation": "doctrine_no_anointment",
+    # Four groups vanilla's paganism religion fills that 1.19's did not
+    # (`religion_types/00_paganism.txt:37-39,51` of the 1.21 install).
+    "doctrine_usury": "doctrine_usury_accepted",
+    "monasticism_group": "doctrine_monasticism_absent",
+    "sacraments_group": "doctrine_sacraments_absent",
+    "preservation": "doctrine_oral_storytelling",
 }
 
 #: Emitted on the religion, so all its faiths inherit them; a faith only repeats
@@ -94,6 +110,10 @@ RELIGION_LEVEL_GROUPS = (
     "doctrine_pilgrimage",
     "doctrine_funeral",
     "doctrine_coronation",
+    "doctrine_usury",
+    "monasticism_group",
+    "sacraments_group",
+    "preservation",
 )
 
 #: `docs/DECISIONS.md`: default core tenets, overridable per faith in
@@ -111,15 +131,31 @@ TENET_OF_FLAG = (
     ("allow_looting", "tenet_warmonger"),
     ("divine_blood", "tenet_mystical_birthright"),
     ("autocephaly", "tenet_pentarchy"),
-    ("can_retire_to_monastery", "tenet_monasticism"),
 )
+# CK2 `can_retire_to_monastery` used to cost a tenet pick (`tenet_monasticism`).
+# 1.21 has no such tenet (`tenet_types/*.txt`); monasticism is the doctrine group
+# `monasticism_group`, so the flag now sets `doctrine_monasticism_accepted`
+# (`doctrine_types/20_doctrines.txt:2365`) instead and costs no pick.
 
 #: Only 10 `graphical_faith` values exist unless the mod ships temple assets;
 #: `pagan_gfx` is the right one for a polytheistic pantheon
 #: (`mappings/religion_fields.csv`).
 DEFAULT_GRAPHICAL_FAITH = "pagan_gfx"
 DEFAULT_PIETY_ICON_GROUP = "pagan"
-DEFAULT_DOCTRINE_BACKGROUND = "core_tenet_banner_pagan.dds"
+#: The four tenet banners of vanilla `rf_pagan`
+#: (`religion_family_types/00_religion_family_types.txt:34-37`); 1.21 replaced
+#: the single `doctrine_background_icon` with this set.
+TENET_BACKGROUND_ICONS = (
+    ("tenet_background_icon", "tenet_banner_known_core"),
+    ("tenet_heretical_background_icon", "tenet_banner_unknown_heretical"),
+    ("tenet_neutral_background_icon", "tenet_banner_known_neutral"),
+    ("tenet_unknown_background_icon", "tenet_banner_unknown_neutral"),
+)
+#: Date of the generated faith history; before every start date, so the faith
+#: exists in every bookmark.
+FAITH_HISTORY_DATE = "1.1.1"
+#: CK2 allowed 5 holy sites per faith (vanilla CK3: 9 total, `FAITH_HOLY_SITES_MAX_DEFAULT`).
+HOLY_SITE_CAP = 5
 HOSTILITY_DOCTRINE = "pagan_hostility_doctrine"
 
 #: A faith carrying `unreformed_faith_doctrine` **must** also set
@@ -472,6 +508,10 @@ def decide_doctrines(religion: CK2Religion) -> dict[str, str]:
             if inherit
             else "doctrine_clerical_succession_spiritual_appointment"
         )
+
+    # monasticism: CK2 `can_retire_to_monastery` (was tenet_monasticism in 1.19)
+    if religion.flag("can_retire_to_monastery") is True:
+        out["monasticism_group"] = "doctrine_monasticism_accepted"
     return out
 
 
@@ -563,11 +603,7 @@ def build_families(prefix: str, groups: list[CK2ReligionGroup]) -> Block:
                 Node(key="graphical_faith", value=DEFAULT_GRAPHICAL_FAITH, quoted_value=True),
                 Node(key="piety_icon_group", value=DEFAULT_PIETY_ICON_GROUP, quoted_value=True),
                 Node(key="hostility_doctrine", value=HOSTILITY_DOCTRINE),
-                Node(
-                    key="doctrine_background_icon",
-                    value=DEFAULT_DOCTRINE_BACKGROUND,
-                    quoted_value=True,
-                ),
+                *(Node(key=key, value=value) for key, value in TENET_BACKGROUND_ICONS),
             ]
         )
         comments = [
@@ -699,20 +735,31 @@ def faith_localization(religion: CK2Religion) -> tuple[Block, list[tuple[str, st
     return Block(entries=entries), renames
 
 
+def _list_block(values: list[str]) -> Block:
+    return Block(entries=[Item(value=v) for v in values])
+
+
 def build_faith(
     prefix: str,
     religion: CK2Religion,
     *,
+    religion_key: str,
     doctrines: dict[str, str],
     religion_doctrines: dict[str, str],
     tenets: list[str],
     holy_sites: list[str],
     unreformed: bool,
 ) -> tuple[Node, list[tuple[str, str]]]:
-    entries: list[object] = []
+    """One 1.21 `faith_types` entry (`faith_types/_faith_types.info:1-7`).
+
+    `faith_details` names the owning religion; `holy_sites`, `tenets` and
+    `doctrines` are bare-id lists. A doctrine the religion already sets is not
+    repeated. `main_rite` is deliberately absent (dynamic rite).
+    """
+    details: list[object] = [Node(key="religion", value=religion_key)]
     color = religion.block.get("color")
     if color is not None:
-        entries.append(Node(key="color", value=color))
+        details.append(Node(key="color", value=color))
 
     icon = religion.block.get("icon")
     icon_comment = (
@@ -723,27 +770,16 @@ def build_faith(
         else None
     )
 
-    for group, doctrine in doctrines.items():
-        if religion_doctrines.get(group) == doctrine:
-            continue  # inherited from the religion
-        entries.append(Node(key="doctrine", value=doctrine))
-    for tenet in tenets:
-        entries.append(Node(key="doctrine", value=tenet))
+    faith_doctrines = [
+        doctrine
+        for group, doctrine in doctrines.items()
+        if religion_doctrines.get(group) != doctrine
+    ]
     if religion.flag("uses_jizya_tax") is True:
-        entries.append(Node(key="doctrine", value="special_doctrine_jizya"))
+        faith_doctrines.append("special_doctrine_jizya")
     if unreformed:
-        entries.append(
-            Node(
-                key="doctrine",
-                value="unreformed_faith_doctrine",
-                leading_comments=[
-                    f"# CK2: reformed = {religion.reformed_into} (CK3 inverts it: "
-                    "the religion sets pagan_roots and the unreformed faith "
-                    "carries this doctrine)"
-                ],
-            )
-        )
-        entries.append(
+        faith_doctrines.append("unreformed_faith_doctrine")
+        details.append(
             Node(
                 key="reformed_icon",
                 value=DEFAULT_REFORMED_ICON,
@@ -754,15 +790,27 @@ def build_faith(
             )
         )
 
-    kept = holy_sites[:5]
-    for index, site in enumerate(kept):
+    entries: list[object] = [Node(key="faith_details", value=Block(entries=details))]
+    kept = holy_sites[:HOLY_SITE_CAP]
+    if kept:
         entries.append(
             Node(
-                key="holy_site",
-                value=holy_site_id(prefix, site),
-                blank_before=index == 0,
+                key="holy_sites",
+                value=_list_block([holy_site_id(prefix, site) for site in kept]),
+                blank_before=True,
             )
         )
+    entries.append(Node(key="tenets", value=_list_block(tenets), blank_before=True))
+    dnode = Node(
+        key="doctrines", value=_list_block(faith_doctrines), blank_before=True
+    )
+    if unreformed:
+        dnode.leading_comments = [
+            f"# CK2: reformed = {religion.reformed_into} (CK3 inverts it: the "
+            "religion sets pagan_roots and the unreformed faith carries "
+            "unreformed_faith_doctrine)"
+        ]
+    entries.append(dnode)
 
     loc, renames = faith_localization(religion)
     if loc.entries:
@@ -771,6 +819,11 @@ def build_faith(
     comments: list[str] = []
     if icon_comment:
         comments.append(icon_comment)
+    if religion.flag("can_retire_to_monastery") is True:
+        comments.append(
+            "# CK2: can_retire_to_monastery = yes (-> doctrine_monasticism_accepted;"
+            " 1.21 has no tenet_monasticism)"
+        )
     partners = religion.intermarry
     if partners:
         comments.append(
@@ -779,10 +832,10 @@ def build_faith(
             + " (approx: CK3 has no per-pair intermarriage table; kept as the "
             "pluralism doctrine plus this list)"
         )
-    for site in holy_sites[5:]:
+    for site in holy_sites[HOLY_SITE_CAP:]:
         comments.append(
-            f"# CK2: holy_site {site} (dropped: CK3 allows 5 holy_site lines "
-            "per faith)"
+            f"# CK2: holy_site {site} (dropped: CK2 allowed {HOLY_SITE_CAP} "
+            "holy sites per faith)"
         )
     comments += _unmapped_comments(religion.block, _FAITH_HANDLED)
 
@@ -796,19 +849,62 @@ def build_faith(
     return node, renames
 
 
+def build_faith_history(faith_ids: list[str]) -> Block:
+    """`history/faiths`: mark each faith we create as existing from the start
+    (`history/faiths/_faith_history.info:9-12`; a faith used by a character or
+    county is created anyway, this covers the ones nobody follows yet)."""
+    out = Block()
+    for index, key in enumerate(faith_ids):
+        out.append(
+            Node(
+                key=key,
+                value=Block(
+                    entries=[
+                        Node(
+                            key=FAITH_HISTORY_DATE,
+                            value=Block(entries=[Node(key="created", value=True)]),
+                        )
+                    ]
+                ),
+                blank_before=index > 0,
+            )
+        )
+    return out
+
+
 def build_religion(
     prefix: str,
     group: CK2ReligionGroup,
     *,
     baseline: Block,
     doctrines_by_faith: dict[str, dict[str, str]],
-    faiths: Block,
     pagan_roots: bool,
 ) -> Node:
     religion_doctrines = _religion_level_doctrines(group, doctrines_by_faith)
     entries: list[object] = [
-        Node(key="family", value=family_id(prefix, group)),
-        Node(key="graphical_faith", value=DEFAULT_GRAPHICAL_FAITH, quoted_value=True),
+        Node(
+            key="religion_details",
+            value=Block(
+                entries=[
+                    Node(key="family", value=family_id(prefix, group)),
+                    Node(
+                        key="graphical_faith",
+                        value=DEFAULT_GRAPHICAL_FAITH,
+                        quoted_value=True,
+                    ),
+                ]
+            ),
+        ),
+        Node(
+            key="eminent_holy_sites_min",
+            value=0,
+            blank_before=True,
+            leading_comments=[
+                "# CK2 has no eminent holy sites: every site is a plain `holy_sites` "
+                "entry, so no faith may be required to keep an eminent one "
+                "(default FAITH_EMINENT_HOLY_SITES_MIN_DEFAULT = 1)"
+            ],
+        ),
     ]
     if pagan_roots:
         entries.append(
@@ -844,7 +940,6 @@ def build_religion(
             ],
         )
     )
-    entries.append(Node(key="faiths", value=faiths, blank_before=True))
     color = group.block.get("color")
     body = Block(entries=entries)
     body.end_comments = [
@@ -972,6 +1067,7 @@ def run(ctx: Context) -> StepResult:
             node, faith_renames = build_faith(
                 prefix,
                 religion,
+                religion_key=religion_id(prefix, group),
                 doctrines=doctrines_by_faith[religion.id],
                 religion_doctrines=_religion_level_doctrines(group, doctrines_by_faith),
                 tenets=decide_tenets(
@@ -991,7 +1087,6 @@ def run(ctx: Context) -> StepResult:
                     group,
                     baseline=baseline,
                     doctrines_by_faith=doctrines_by_faith,
-                    faiths=faiths,
                     pagan_roots=group.id in reformable or group.id == "pagan_group",
                 )
             ]
@@ -1003,6 +1098,21 @@ def run(ctx: Context) -> StepResult:
                 source=f"common/religions ({group.id})",
             )
         )
+        written.append(
+            ctx.write_script(
+                f"common/religion/faith_types/{prefix}_{group.slug}.txt",
+                faiths,
+                source=f"common/religions ({group.id}, faiths)",
+            )
+        )
+
+    written.append(
+        ctx.write_script(
+            f"history/faiths/{prefix}_faiths.txt",
+            build_faith_history([faith_id(r) for r in religions]),
+            source="common/religions (faith history)",
+        )
+    )
 
     counties = sorted({c for marks in sites.values() for c in marks})
     written.append(

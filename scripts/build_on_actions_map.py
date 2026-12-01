@@ -46,7 +46,7 @@ CURATED: dict[str, tuple[str, str, str]] = {
     "on_released_from_prison": ("on_release_from_prison", "character (the one released)", "game/common/on_action/prison_on_actions.txt:252-253 'character released from prison in root scope'"),
     "on_birth": ("on_birth_mother", "character (mother)", "game/common/on_action/child_birth_on_actions.txt:1-8 'called for the mother'; CK2 on_birth ROOT is also the mother. CK3 additionally splits into on_birth_child/on_birth_father, not wired here (single-target mapping only)"),
     "on_pregnancy": ("on_pregnancy_mother", "character (mother)", "game/common/on_action/child_birth_on_actions.txt:1165-1169 'called for the mother when a pregnancy reaches revealed status'"),
-    "on_character_convert_religion": ("on_character_faith_change", "character", "game/common/on_action/religion_on_actions.txt:388-391 'Root is the character'"),
+    "on_character_convert_religion": ("on_rite_change", "character", "game/common/on_action/religion_on_actions.txt:1034-1038 'character changes faith or rite' 'Root is the character'"),
     "on_character_convert_culture": ("on_character_culture_change", "character", "game/common/on_action/culture_on_actions.txt:29-30 'Root = character'"),
 }
 
