@@ -19,10 +19,4 @@ placeholder keys deferred to the culture/religion lanes: 60
   modifiers.csv: avariel_opinion -> <ck3_culture>_opinion
   ... and 55 more
 
-MISSES: 6
-  modifiers.csv: culture_techpoints -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
-  modifiers.csv: economy_techpoints -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
-  modifiers.csv: global_revolt_risk -> county_opinion_add NOT FOUND in modifier_definition_formats/ or any common/ assignment
-  modifiers.csv: local_revolt_risk -> county_opinion_add NOT FOUND in modifier_definition_formats/ or any common/ assignment
-  modifiers.csv: military_techpoints -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
-  modifiers.csv: tech_growth_modifier -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
+MISSES: 0
