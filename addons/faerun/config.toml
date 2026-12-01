@@ -39,6 +39,8 @@ replace_paths = [
     # replaces the specific directory, not any directories below it"), so every
     # subfolder is listed. docs/output_bootstrap.md §0.
     "history/characters",
+    "common/religion/faith_types",   # 1.21: our religions step fills it (lane religion-121-layout)
+    "history/faiths",                # 1.21: our religions step fills it
     "history/characters/han",   # 1.21 subfolder, not covered by the parent (not recursive)
     "history/cultures",
     "history/province_mapping",
