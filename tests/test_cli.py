@@ -103,7 +103,7 @@ def test_reference_config_loads():
     assert config.bookmark_date == "1357.1.1"
     assert config.ck2_mod.name == "Faerun"
     assert config.out.name == "faerun_ck2_to_ck3_converted"
-    assert config.supported_version == "1.19.*"
+    assert config.supported_version == "1.21.*"
 
 
 # -- registry ---------------------------------------------------------------
