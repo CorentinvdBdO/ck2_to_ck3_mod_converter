@@ -122,6 +122,31 @@ def part1(game: Path) -> int:
     ):
         if name not in gov:
             misses.append(f"tables constant {name}")
+    # lane landless-titles-121: the landless-title model's ids
+    from ck2ck3.titles import landless as landless_mod
+
+    title_types = top_level_ids(game / "common" / "title_types")
+    for ident in (landless_mod.MERCHANT_TYPE, landless_mod.HOLY_ORDER_TYPE, landless_mod.ADVENTURER_TYPE):
+        if ident not in title_types:
+            misses.append(f"landless title type {ident}")
+    for prefix, ident in (
+        (landless_mod.MERCHANT_PREFIX, landless_mod.MERCHANT_TYPE),
+        (landless_mod.ADVENTURER_PREFIX, landless_mod.ADVENTURER_TYPE),
+    ):
+        text = read(game / "common" / "title_types" / "00_title_types.txt")
+        block = text.split(f"{ident} = {{", 1)[-1].split("\n}", 1)[0]
+        want = prefix.split("_")[1]  # c_merchant_ -> merchant, d_laamp_ -> laamp
+        if f"prefix = {want}" not in block:
+            misses.append(f"{ident} no longer has prefix = {want}")
+    for ident in ("noble_family_succession_law", "republican_elective_succession_law"):
+        if ident not in laws:
+            misses.append(f"law {ident}")
+    for ident in ("holy_order_government", "merchant_government", "landless_adventurer_government"):
+        if ident not in gov:
+            misses.append(f"government {ident}")
+    ho_types = top_level_ids(game / "common" / "holy_orders")
+    if len(ho_types) < 10:
+        misses.append("common/holy_orders: fewer than 10 vanilla types, folder moved?")
     if tables.THEOCRACY_CAPITAL_HOLDING not in holdings:
         misses.append(f"THEOCRACY_CAPITAL_HOLDING {tables.THEOCRACY_CAPITAL_HOLDING}")
 
