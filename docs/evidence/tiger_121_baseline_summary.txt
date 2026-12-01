@@ -1,0 +1,38 @@
+--- by kind
+   38890 warning(missing-localization)
+   10324 untidy(missing-localization)
+    6788 warning(localization)
+    1834 warning(duplicate-item)
+    1634 warning(datafunctions)
+     454 warning(missing-file)
+     360 error(missing-item)
+     317 warning(rivers)
+     142 tips(suggest-localization)
+      97 warning(missing-item)
+      45 error(localization-key-collision)
+      21 warning(history)
+      15 warning(bookmarks)
+      14 error(wrong-gender)
+       9 error(validation)
+
+--- id-class diagnostics (digits folded)
+    93 error(missing-item): doctrine tenet_ritual_celebrations not defined in common/religion/doctrine_types/
+    84 error(missing-item): doctrine tenet_sanctity_of_nature not defined in common/religion/doctrine_types/
+    80 warning(missing-item): coa fae_N not defined in common/coat_of_arms/coat_of_arms/
+    77 error(missing-item): trait scholar not defined in common/traits/
+    48 error(missing-item): doctrine tenet_warmonger not defined in common/religion/doctrine_types/
+    20 error(missing-item): doctrine tenet_ancestor_worship not defined in common/religion/doctrine_types/
+    20 warning(history): fae_N is not alive on N.N.N
+    18 error(missing-item): doctrine tenet_monasticism not defined in common/religion/doctrine_types/
+    11 error(missing-item): doctrine tenet_pacifism not defined in common/religion/doctrine_types/
+    10 error(wrong-gender): character is not female
+     9 error(validation): `reformed_icon = ` is only for unreformed faiths
+     5 error(missing-item): doctrine tenet_pentarchy not defined in common/religion/doctrine_types/
+     4 error(wrong-gender): character is not male
+     3 error(missing-item): doctrine tenet_mystical_birthright not defined in common/religion/doctrine_types/
+     2 error(unknown-field): unknown token `scholar`
+     2 error(unknown-field): unknown token `sexuality`
+     1 error(missing-item): NGameIcons|FAITH_DOCTRINE_BACKGROUND_PATH not defined in common/defines/
+     1 error(history): holder of d_highreach is not alive at N.N.N
+     1 warning(missing-item): modifier format county_opinion_add not defined in common/modifier_definition_formats/
+     1 warning(history): fae_N already had fae_N as a spouse on N.N.N
