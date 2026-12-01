@@ -8,7 +8,8 @@ Updated: 2026-12-01 by Claude session (coordinator)
 |---|---|---|---|---|---|
 | ck3-121-integration | lane/ck3-121-integration (stacks decisions-2026-12 → core-addon-split → traits-nearest → ck3-121-survey → religion-121-layout + ck3-121-loadfix) | coordinator | 1.21 mod reaches In Game, tests green | **done, awaiting `/ship`**: In Game ~36 s, 108 tests 0 failed, 240 s soak alive (`docs/evidence/game_load_2026-12-01.md`) | `ci/checks.sh` green |
 | governments-121 | lane/governments-121 | worker | theocracy/republic/merchant/adventurer modelled; no DLC fallback (user 2026-12-01) | **done, awaiting `/ship`**: 5 -> 107 theocracies, `check_governments.py` MISSES 0 (`docs/evidence/HANDOFF_governments_121.md`) | `ci/checks.sh` green |
-| economy-districts / holy-orders-121 / tiger-121 | — | — | `docs/ck3_121_migration.md` | planned | — |
+| landless-titles-121 | lane/landless-titles-121 (on governments-121) | worker | holy orders, mercenary names, merchant families, d_laamp_pirates | **done, awaiting `/ship`**: 9 orders created in game, 161 families, 108/0 tests (`docs/evidence/HANDOFF_landless_titles_121.md`) | `ci/checks.sh` green |
+| economy-districts / tiger-121 | — | — | `docs/ck3_121_migration.md` | planned | — |
 
 1.21 load crash root cause (`verified`): vanilla `common/roads/road_types` names province ids up to 13362; shadowed by tc_template (0118959).
 Open from build 22 error.log: 7,825 `Missing loc for name` (fae_* names), 44.6k in-game script errors, 11,120 title_links.

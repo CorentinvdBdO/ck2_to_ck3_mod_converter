@@ -253,11 +253,11 @@ prefixes so a later grep can find and delete every one of them.
   301 counties / 26 duchies / 3 kingdoms, ecclesiastical 124 / 6 / 1, `theocracy_government` twice (`c_gaya`, `c_rajrappa`),
   `merchant_government` 1519 times on landless `c_merchant_*` county titles, `landless_adventurer_government` on duchy-tier
   `d_laamp_*` landless titles.
-- **Left as it was, with the reason**: landed mercenary and holy-order titles stay `feudal_government` (engine-object
-  governments, `cannot_be_vassal_or_liege`, 0 vanilla history uses); patrician families (`republics.txt`, 161 root-level
-  baronies) stay commented out; Faerun's `e_pirates`-style titles are empire-tier but `landless_adventurer_government` needs a
-  duchy-tier landless title (`can_get_government`, `00_government_types.txt:710`), one title affected. Details and the
-  decisions this needs: `docs/evidence/HANDOFF_governments_121.md`.
+- **Revised by lane `landless-titles-121`** (`docs/step_landless_titles.md`): holy-order titles are `title_type_holy_order` and are
+  created as real holy orders at game start (9 of 20); patrician families are `c_merchant_*` landless counties (161, 150
+  `merchant_government` + 11 `republic_government`); `e_pirates` is `d_laamp_pirates`; landed mercenary titles stay feudal because
+  1.21 has no landed mercenary government (companies are engine-spawned, named from the culture's `mercenary_names`, which now carry
+  the 135 CK2 band names).
 
 ## Re-running verification
 

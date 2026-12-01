@@ -42,7 +42,7 @@ lines from there.
 
 | | |
 |---|---|
-| CK2 titles read | 18799 — 65 e_, 267 k_, 979 d_, 2132 c_, 15356 b_ |
+| CK2 titles read | 18799 — 65 e_, 267 k_, 979 d_, 2132 c_, 15356 b_ (after lane `landless-titles-121`: 64 e_, 980 d_, +161 `c_merchant_*`) |
 | emitted as live CK3 titles | **5551** — 65 e_, 267 k_, 979 d_, 2120 c_, 2120 b_ |
 | emitted commented out | 13248 — 11530 unbuilt baronies, 1461 demoted, 161 patrician families, 12 counties, 84 sub-titles of those counties |
 | baronies placed on the map | 2120 (one per county; see *Barony placement*) |
@@ -73,8 +73,8 @@ The comment lists live in the code next to the writer that emits them:
 defined in `landed_titles` and missing from a history file. Three rules, and a
 dead title kills its subtree:
 
-1. a **patrician family** from `republics.txt` is a root-level `b_` title, and
-   CK3 forbids a barony outside a county — 161 titles;
+1. ~~a patrician family is a root-level `b_` title, dead~~ — since lane `landless-titles-121` the 161 families are `c_merchant_*` landless
+   counties, live (`docs/step_landless_titles.md` §3); rule 1 now kills none;
 2. a **barony with no CK3 province** cannot exist (`province = <id>` is
    mandatory) — 12991 titles;
 3. a **county with no live barony** cannot exist (a CK3 county needs at least
@@ -120,10 +120,10 @@ by `tables.derive_government()` — first match wins:
 |---|---|---|
 | 1 | CK2 `government = x` in `history/titles` | `government_map.csv` (theocracy/republic rows ungated, no DLC fallback) |
 | 2 | `mercenary = yes` | `feudal_government` (see below: engine-object governments stay out of history) |
-| 3 | `holy_order = yes` | `feudal_government` (same) |
+| 3 | `holy_order = yes` | `holy_order_government`, derived but never written (engine-created order, `docs/step_landless_titles.md` §2) |
 | 4 | `pirate = yes` | `landless_adventurer_government` |
 | 5 | `tribe = yes` | `tribal_government` |
-| 6 | declared in `republics.txt` | `republic_government` (all 161 are dead root-level baronies today) |
+| 6 | (patrician family) | `tables.family_government`: `republic_government` under a republic liege, else `merchant_government` (150 / 11) |
 | 7 | `controls_religion` / `caliphate = yes` | `theocracy_government` |
 | 8 | holder in `overrides/holder_government.csv` **and** temple capital | that row's government (Faerun: `feudal_government` for the `theocratic_feudal` cultures and `padhran`) |
 | 9 | county-or-higher title whose capital barony holds a temple | `theocracy_government` |
