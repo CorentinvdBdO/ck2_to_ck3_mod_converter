@@ -469,3 +469,14 @@ fatal: 0, error: 255, warning: 94, untidy: 0, tips: 0
   vanilla want a BOM on script files too. That is a converter-wide writer
   setting owned by the foundation lane — **for the coordinator to decide**, not
   something this step can fix without changing every other lane's output.
+
+## CK3 1.21 layout (lane `religion-121-layout`)
+
+The sections above describe 1.19. Step `religions` now writes the 1.21 layout, evidence in `docs/formats_religion_121.md`:
+
+- `common/religion/faith_types/fae_<group>.txt` holds the 94 faiths (`faith_details = { religion = … }`, `holy_sites`, `tenets`, `doctrines`, `localization`); `religion_types` holds the 15 religions as `religion_details = { family graphical_faith }` plus `doctrine =` lines.
+- Core tenets are a `tenets = { }` list. `tenet_monasticism` no longer exists: `can_retire_to_monastery` sets `doctrine_monasticism_accepted`.
+- The mandatory doctrine set is 27 groups (23 + `doctrine_usury`, `monasticism_group`, `sacraments_group`, `preservation`).
+- Families carry vanilla `rf_pagan`'s four tenet banners instead of `doctrine_background_icon`.
+- `history/faiths/fae_faiths.txt` marks every faith `created = yes`. No `main_rite`, no rite types.
+- `on_character_convert_religion` -> `on_rite_change`.
