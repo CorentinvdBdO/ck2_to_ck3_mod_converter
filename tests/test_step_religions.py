@@ -443,6 +443,9 @@ def test_a_holy_site_on_a_county_the_map_dropped_is_not_emitted():
 def test_faerun_run_counts(tmp_path: Path):
     if not FAERUN.is_dir():
         pytest.skip("Faerun/ not cloned")
+    state = Config.load(REFERENCE_CONFIG, out=tmp_path).state_dir
+    if not (state / "barony_set.csv").is_file():
+        pytest.skip(f"{state}/barony_set.csv not built: run the `map` step once")
     ctx = Context(Config.load(REFERENCE_CONFIG, out=tmp_path), dry_run=True)
     result = step.run(ctx)
     assert result.counts["religion_groups"] == 15

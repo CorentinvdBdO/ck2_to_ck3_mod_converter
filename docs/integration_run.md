@@ -53,6 +53,15 @@ error counts each fix removed: **`docs/evidence/game_load_2026-09-08.md`**.
 Read it before touching the `map`, `cultures` or `loc` steps — six of its nine
 fixes are things ck3-tiger does not report.
 
+## Step-to-step state: run `map` once to un-skip tests
+
+`map` writes `barony_set.csv` and `province_id_map.csv` to `build/<prefix>/state/`
+(`build/fae/state/` for Faerûn; gitignored, `[paths] state` moves it), not to
+`docs/evidence/`. On a fresh checkout `uv run ck2ck3 --config addons/faerun/config.toml --steps map`
+(~10 min) builds it and un-skips 5 tests (`test_titles_write` Faerûn model x4,
+`test_step_religions` live counties and `test_faerun_run_counts`); without it they
+skip with the reason `not built`, they never assert a different count.
+
 ## Running from a git worktree — read this first
 
 `wt/<lane>/.venv` is a **symlink to the main checkout's venv**, and that venv
