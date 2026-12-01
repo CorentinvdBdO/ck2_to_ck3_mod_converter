@@ -67,6 +67,11 @@ SELF_CONTAINED = (
     "credit_portraits.txt",
     "common/dynasty_houses",
     "common/bookmarks/challenge_characters",
+    # An assignment table, not a definition: its keys are trade-good ids
+    # *declared* in common/trade/trade_good_types, the body only lists counties
+    # (`verified` 1.21: `trade_good_alum` is defined there). A caller names the
+    # type, which this shadow does not remove.
+    "common/trade/county_potential_trade_goods",
 )
 
 #: Vanilla folders whose files never *call* a script definition by name, so

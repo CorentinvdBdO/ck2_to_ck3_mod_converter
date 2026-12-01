@@ -39,11 +39,13 @@ replace_paths = [
     # replaces the specific directory, not any directories below it"), so every
     # subfolder is listed. docs/output_bootstrap.md §0.
     "history/characters",
+    "history/characters/han",   # 1.21 subfolder, not covered by the parent (not recursive)
     "history/cultures",
     "history/province_mapping",
     "history/provinces",
     "history/struggles",
     "history/titles",
+    "history/titles/ce3",       # 1.21 subfolder, not covered by the parent (not recursive)
     "history/wars",
     # map_data itself needs NO replace_path: same-filename override is enough,
     # which is the Elder Kings 2 / Godherja pattern. Its geographical_regions
