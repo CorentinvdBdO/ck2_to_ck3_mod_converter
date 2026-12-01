@@ -48,6 +48,7 @@ cannibal_trait,cannibal_trait,port
 cannot_marry,cannot_marry,port
 careless,careless,port
 cat,cat,port
+cavalry_leader,open_terrain_expert,rename
 celibate,celibate,rename
 charismatic_negotiator,education_diplomacy_3,rename
 charitable,generous,rename
@@ -137,6 +138,7 @@ crowned_by_myself,crowned_by_myself,port
 crowned_by_pope,crowned_by_pope,port
 crowned_by_priest,crowned_by_priest,port
 cruel,sadistic,rename
+crusader,faith_warrior,rename
 curious,curious,rename
 cursed,cursed,port
 cynical,cynical,rename
@@ -186,9 +188,11 @@ eagle_warrior,eagle_warrior,port
 elder_orb,elder_orb,race_trait
 elusive_shadow,education_intrigue_4,rename
 elven_lodge_leader,elven_lodge_leader,port
-erudite,erudite,port
+envious,greedy,rename
+erudite,erudite,rename
 eunuch,eunuch,port
 excommunicated,excommunicated,rename
+experimenter,logistician,rename
 fair,beauty_good_3,rename
 falconer,lifestyle_hunter,rename
 familial_kinslayer,familial_kinslayer,port
@@ -242,6 +246,7 @@ has_typhus,typhus,rename
 haughty,haughty,port
 headache,headache,port
 hearty,hearty,port
+heavy_infantry_leader,unyielding_defender,rename
 hedgehog,hedgehog,port
 hedonist,lifestyle_reveler,rename
 heresiarch,heresiarch,rename
@@ -307,6 +312,7 @@ lifespan_500,lifespan_500,port
 lifespan_600,lifespan_600,port
 lifespan_800,lifespan_800,port
 lifespan_ageless,lifespan_ageless,port
+light_foot_leader,rough_terrain_expert,rename
 lisp,lisping,rename
 logistics_expert,logistics_expert,port
 longevity,longevity,race_trait
@@ -411,7 +417,7 @@ scarred_type_7,scarred_type_7,port
 scarred_type_8,scarred_type_8,port
 scarred_type_9,scarred_type_9,port
 schemer,schemer,rename
-scholar,scholar,rename
+scholar,erudite,rename
 scholarly_theologian,education_learning_3,rename
 scurvy,scurvy,port
 sea_queen,sea_queen,port
@@ -449,6 +455,7 @@ soft,soft,port
 spellscar,spellscar,port
 stasis_clone,stasis_clone,race_trait
 strategist,strategist,rename
+stressed,depressed_1,rename
 strong,physique_good_3,rename
 stubborn,stubborn,rename
 sturdy,sturdy,port

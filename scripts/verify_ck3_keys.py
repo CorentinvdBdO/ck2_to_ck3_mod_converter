@@ -68,8 +68,10 @@ def trait_properties(game: Path) -> set[str]:
 
 
 def trait_names(game: Path) -> set[str]:
-    t = read(game / "common" / "traits" / "00_traits.txt")
-    return {k for p, k, v in walk(tokenize(t)) if len(p) == 0 and v is None}
+    names: set[str] = set()
+    for f in sorted((game / "common" / "traits").glob("*.txt")):  # 1.21: one file; later patches may split
+        names |= {k for p, k, v in walk(tokenize(read(f))) if len(p) == 0 and v is None}
+    return names
 
 
 def main() -> None:

@@ -337,14 +337,15 @@ def test_race_lifespan_csv_is_consistent():
 @needs_ck3
 def test_vanilla_traits_are_never_redefined(tables, tmp_path):
     """No `mappings/vanilla_traits.csv` row is ever ported as a new trait
-    (rule 1, `docs/DECISIONS.md` 2026-09-08 second entry): a CK2 trait CK3
-    removed is mapped to an EXISTING CK3 trait, never a new one.
+    (rule 1, `docs/DECISIONS.md` 2026-09-08 second entry, 2026-12-01): a CK2
+    trait CK3 removed is mapped to its NEAREST existing CK3 trait, never a new
+    one.
 
-    Five cases in one fixture: `exact` (brave), `approx` (charitable, CK3 id
-    differs), `nearest` (harelip, no real counterpart but a near one),
-    `sexuality` (homosexual, not a trait at all), `drop` (envious, no CK3
-    landing place), plus a CK2-vanilla trait from outside `00_traits.txt`
-    whose id CK3 declares verbatim (giant).
+    Five cases in one fixture: `exact` (brave), `nearest` (charitable, CK3 id
+    differs; harelip, no real counterpart but a near one; envious, formerly a
+    `drop` row), `sexuality` (homosexual, not a trait at all), plus a
+    CK2-vanilla trait from outside `00_traits.txt` whose id CK3 declares
+    verbatim (giant).
     """
     traits = tmp_path / "common" / "traits"
     traits.mkdir(parents=True)
@@ -363,7 +364,7 @@ def test_vanilla_traits_are_never_redefined(tables, tmp_path):
         "charitable": "rename",
         "harelip": "rename",
         "homosexual": "sexuality",
-        "envious": "drop",
+        "envious": "rename",
         "giant": "rename",
     }
     # no CK2 trait definition is ever emitted for a vanilla_traits.csv row
@@ -372,20 +373,41 @@ def test_vanilla_traits_are_never_redefined(tables, tmp_path):
         "brave": "brave",
         "charitable": "generous",
         "harelip": "beauty_bad_1",
+        "envious": "greedy",
         "giant": "giant",
     }
     assert {r.ck2_trait: r.status for r in plan.renames} == {
         "brave": "exact",
-        "charitable": "approx",
+        "charitable": "nearest",
         "harelip": "nearest",
+        "envious": "nearest",
         "giant": "exact_id",
     }
     assert [(s.ck2_trait, s.ck3_trait) for s in plan.sexualities] == [
         ("homosexual", "homosexual")
     ]
-    assert [d.ck2_trait for d in plan.drops] == ["envious"]
+    assert plan.drops == []  # no shipped row is `drop` since 2026-12-01
     converted, _ = convert_plan(plan, tables, "fae_")
     assert converted == []
+
+
+@needs_ck3
+def test_a_drop_row_is_still_supported_by_the_plan(tables, tmp_path):
+    """No shipped row uses `drop` any more, but a table that does must still
+    produce a `drops` entry and no definition (`Plan.classify_vanilla`)."""
+    import dataclasses
+
+    traits = tmp_path / "common" / "traits"
+    traits.mkdir(parents=True)
+    (traits / "00_traits.txt").write_text("envious = { intrigue = 2 }\n", encoding="utf-8")
+    patched = dataclasses.replace(
+        tables.vanilla["envious"], status="drop", ck3_key=""
+    )
+    tables = dataclasses.replace(tables, vanilla={**tables.vanilla, "envious": patched})
+    plan = build_plan(tmp_path, tables)
+    assert plan.decision == {"envious": "drop"}
+    assert [d.ck2_trait for d in plan.drops] == ["envious"]
+    assert plan.live() == [] and plan.renames == []
 
 
 @needs_ck3
@@ -422,13 +444,16 @@ def test_an_unknown_vanilla_status_raises(tables, tmp_path):
 def test_faerun_dedupe_and_classification(tables):
     plan = build_plan(FAERUN, tables)
     assert len(plan.traits) == 1417
-    assert len(plan.renames) == 142  # 121 exact/exact_id + 16 approx + 5 nearest
-    assert len(plan.drops) == 7
+    # 121 exact/exact_id + 28 nearest (16 former approx + 5 + 7 former drop)
+    # + 1: Faerûn's own `erudite`, now an exact-id dedupe because CK3 1.21
+    # declares `erudite` (it replaced `scholar`); it was a ported trait on 1.19.
+    assert len(plan.renames) == 150
+    assert len(plan.drops) == 0  # 7 until 2026-12-01: all became `nearest`
     assert len(plan.sexualities) == 1
-    assert len(plan.live()) == 400
+    assert len(plan.live()) == 399
     assert len(plan.commented()) == 867
-    # no vanilla_traits.csv row is ever live: all 29 non-exact rows dedupe,
-    # drop or become a sexuality instead of being ported (rule 1)
+    # no vanilla_traits.csv row is ever live: all 29 non-exact rows dedupe
+    # or become a sexuality instead of being ported (rule 1)
     assert not set(tables.vanilla) & set(plan.live())
     # nothing is lost and nothing is counted twice
     assert (
@@ -451,14 +476,14 @@ def test_faerun_dedupe_and_classification(tables):
 def test_faerun_conversion_is_reparsable_and_complete(tables):
     plan = build_plan(FAERUN, tables)
     converted, converter = convert_plan(plan, tables, "fae_")
-    assert len(converted) == 400
+    assert len(converted) == 399
     assert sum(1 for c in converted if c.kind == "race_trait") == 117
     block = pdx.Block(multiline=True)
     for item in converted:
         block.append(pdx.Node(key=item.ck2_trait, value=item.block, blank_before=True))
     text = pdx.write(block)
     reparsed = pdx.parse(text)
-    assert len(reparsed.nodes()) == 400
+    assert len(reparsed.nodes()) == 399
     # every CK2 key that produced nothing left a comment behind
     assert converter.counts["field_comments"] > 0
     assert converter.counts["modifier_comments"] > 0
@@ -510,13 +535,13 @@ def test_loc_key_renames_cover_every_kept_trait(tables):
     # CK2 localises a trait bare, CK3 as trait_<id> (both `verified`).
     assert rows["creature_elf"] == "trait_creature_elf"
     assert rows["creature_elf_desc"] == "trait_creature_elf_desc"
-    # a deduped trait points at the CK3 id, `approx`/`nearest` included
+    # a deduped trait points at the CK3 id, `nearest` included
     assert rows["brave"] == "trait_brave"
     assert rows["detached_priest"] == "trait_education_learning_1"
     assert rows["charitable"] == "trait_generous"
     assert rows["harelip"] == "trait_beauty_bad_1"
-    # a `drop`/`sexuality` trait has no live CK3 trait to point loc at
-    assert "envious" not in rows
+    assert rows["envious"] == "trait_greedy"  # a `drop` row until 2026-12-01
+    # a `sexuality` trait has no live CK3 trait to point loc at
     assert "homosexual" not in rows
     assert len(rows) == 2 * (len(plan.live()) + len(plan.rename_map))
 
@@ -536,25 +561,26 @@ def test_step_writes_both_files_and_the_icons(tmp_path):
     result = step.run(ctx)
 
     assert result.counts["ck2_traits"] == 1417
-    assert result.counts["ported"] == 400
-    assert result.counts["deduped"] == 142
-    assert result.counts["dropped"] == 7
+    assert result.counts["ported"] == 399
+    assert result.counts["deduped"] == 150
+    assert result.counts["dropped"] == 0
     assert result.counts["sexuality"] == 1
     assert result.counts["commented"] == 867
 
-    live = tmp_path / step.LIVE_FILE
-    dead = tmp_path / step.UNPORTED_FILE
+    live = tmp_path / "common/traits/fae_traits.txt"
+    dead = tmp_path / "common/traits/fae_traits_unported.txt"
     assert live.exists() and dead.exists()
     doc = pdx.parse_file(live, encoding="utf-8")
-    assert len(doc.nodes()) == 400
+    assert len(doc.nodes()) == 399
     # the header lists the dedupes so a reader of the mod alone can see them
     head = live.read_text(encoding="utf-8")[:7000]
     assert "Deduped - NOT redefined here" in head
     assert "brave -> brave (exact)" in head
-    assert "charitable -> generous (approx)" in head
+    assert "charitable -> generous (nearest)" in head
     assert "harelip -> beauty_bad_1 (nearest)" in head
     assert "homosexual -> sexuality = homosexual" in head
-    assert "envious" in head  # listed under the drop section
+    assert "envious -> greedy (nearest)" in head
+    assert "no CK3 landing place" not in head  # the drop section is gone
     # a vanilla_traits.csv row is never a live trait, whatever its status
     assert doc.get("envious") is None
     assert doc.get("charitable") is None
@@ -582,5 +608,5 @@ def test_step_dry_run_writes_nothing(tmp_path):
     config = Config.load(REPO / "addons" / "faerun" / "config.toml", out=tmp_path)
     ctx = Context(config, dry_run=True)
     result = step.run(ctx)
-    assert result.counts["ported"] == 400
+    assert result.counts["ported"] == 399
     assert list(tmp_path.iterdir()) == []

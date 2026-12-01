@@ -230,12 +230,24 @@ def test_sexuality_vanilla_trait_becomes_a_sexuality_key(tables: Tables) -> None
     assert port.report.counts["traits_sexuality"] == 1
 
 
-def test_drop_vanilla_trait_leaves_a_specific_comment(tables: Tables) -> None:
-    """`envious` has no CK3 landing place at all; the character loses it with
-    the exact comment the user asked for (docs/step_traits.md rule 2)."""
+def test_envious_maps_to_its_nearest_ck3_trait(tables: Tables) -> None:
+    """2026-12-01: `envious` used to be a `drop` row; it is now `nearest` ->
+    `greedy` (docs/mapping_traits_nearest.md), so the character keeps a trait."""
     out, port = convert("1 = { trait = envious }", tables)
     assert "trait = envious" not in out
-    assert "# CK2 trait envious: no CK3 counterpart" in out
+    assert "trait = greedy" in out
+    assert "no CK3 counterpart" not in out
+    assert port.report.counts["traits_renamed"] == 1
+
+
+def test_a_drop_row_still_leaves_a_specific_comment(tables: Tables) -> None:
+    """The `drop` status is still supported by the code (a table row with no
+    CK3 landing place at all), though no shipped row uses it since 2026-12-01
+    (docs/step_traits.md rule 2). A synthetic row keeps that path covered."""
+    tables.trait_drop_reason["fixture_trait"] = "no CK3 counterpart"
+    out, port = convert("1 = { trait = fixture_trait }", tables)
+    assert "trait = fixture_trait" not in out
+    assert "# CK2 trait fixture_trait: no CK3 counterpart" in out
     assert port.report.counts["traits_dropped_no_ck3"] == 1
 
 

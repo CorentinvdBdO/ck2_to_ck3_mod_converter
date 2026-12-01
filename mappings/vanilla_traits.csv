@@ -1,61 +1,57 @@
-# CK2 vanilla traits (common/traits/00_traits.txt, 112 rows) -> CK3 1.19.
-# `status` drives what the traits step does. The user's rule (docs/DECISIONS.md
-# 2026-09-08, second entry, superseding the first): a CK2 trait CK3 removed
-# must be MAPPED TO AN EXISTING CK3 TRAIT, never ported as a new one and never
-# dropped silently. docs/step_traits.md rule 1 has the full table.
-#   exact     (83) - same concept, CK3 already has it under a close id:
-#                    dedupe, do not redefine. 39 of the 83 share the CK2 id
-#                    verbatim.
-#   approx    (16) - same concept, CK3's id/wording differs: dedupe exactly
-#                    like `exact` (no CK2 trait definition is emitted, a
-#                    character gets the CK3 trait). The pair is kept in
-#                    mappings/trait_id_map.csv (status approx) so the events
-#                    lane can rewrite a `trait = <ck2 id>` reference.
-#   nearest   (5)  - no real CK3 counterpart, but one CK3 trait covers the
-#                    same gameplay niche well enough: dedupe to it like
-#                    `approx`.
+# CK2 vanilla traits (common/traits/00_traits.txt, 112 rows) -> CK3 1.21.
+# `status` drives what the traits step does. User rule (docs/DECISIONS.md
+# 2026-12-01, superseding 2026-09-08): a CK2 vanilla trait with no exact CK3
+# equivalent maps to its NEAREST vanilla CK3 trait. No CK2 vanilla trait is
+# ever ported as a new trait. Full table and counts: docs/mapping_traits_nearest.md.
+#   exact     (83) - same concept, CK3 has it under the same or a close id:
+#                    dedupe to the CK3 trait, do not redefine.
+#   nearest   (28) - no exact CK3 counterpart, one CK3 trait covers the closest
+#                    niche (16 renamed concepts that were `approx`, 5 earlier
+#                    `nearest`, 7 that used to be `drop`): dedupe to it exactly
+#                    like `exact`. The pair is kept in trait_id_map.csv
+#                    (status nearest) so the events/decisions rewrite a
+#                    `trait = <ck2 id>` reference. Every row has a one-line
+#                    rationale in `note`.
 #   sexuality (1)  - not a trait in CK3 at all: the character gets
-#                    `sexuality = <ck3_trait>` in its history instead of a
-#                    trait.
-#   drop      (7)  - no CK3 landing place, not even a near miss: the
-#                    character loses it. The characters port leaves a
-#                    `# CK2 trait <id>: no CK3 counterpart` comment behind.
-# A row whose ck2_trait equals its ck3_trait is `exact` by definition.
-# ck3_trait is blank for `drop`; for `sexuality` it holds the CK3 sexuality
-# value. No status here ever results in a new CK2-named trait definition.
+#                    `sexuality = <ck3_trait>` in its history instead.
+#   drop      (0)  - supported by the code (a row with no CK3 landing place at
+#                    all); no row uses it since 2026-12-01.
+# Every ck3_trait must exist in the installed CK3 common/traits
+# (scripts/check_trait_targets.py). A row whose ck2_trait equals its ck3_trait
+# is `exact` by definition. ck3_trait for `sexuality` holds the sexuality value.
 ck2_trait,ck3_trait,status,note
-aggressive_leader,aggressive_attacker,approx,"CK2 commander trait -> CK3 commander trait, both favour attacking"
+aggressive_leader,aggressive_attacker,nearest,"CK2 commander trait -> CK3 commander trait, both favour attacking"
 amateurish_plotter,education_intrigue_1,exact,CK2 intrigue education tier 1 of 4 -> CK3 tier 1 of 5
 ambitious,ambitious,exact,same name and concept
 arbitrary,arbitrary,exact,same name and concept
 bastard,bastard,exact,same name; CK3 also has bastard=illegitimate/legitimate as a trait property
 brave,brave,exact,"same name; martial 2 on both sides (CK2 00_traits.txt:1727, CK3 00_traits.txt:3264)"
 brilliant_strategist,education_martial_4,exact,CK2 martial education tier 4 of 4 -> CK3 tier 4 of 5
-cavalry_leader,,drop,"CK3 has no per-unit commander traits and no close substitute; character loses it"
+cavalry_leader,open_terrain_expert,nearest,"CK2 +20% cavalry command; CK3 has no per-unit commander traits, open_terrain_expert is the nearest (cavalry fights best on open ground)"
 celibate,celibate,exact,same name and concept
 charismatic_negotiator,education_diplomacy_3,exact,CK2 diplomacy education tier 3 of 4
-charitable,generous,approx,"same concept, renamed in CK3"
+charitable,generous,nearest,"same concept, renamed in CK3"
 chaste,chaste,exact,same name and concept
 clubfooted,clubfooted,exact,same name and concept
 content,content,exact,same name and concept
 craven,craven,exact,same name and concept
-cruel,sadistic,approx,"same concept, renamed in CK3; CK3 opposite is compassionate"
-crusader,,drop,"CK2 crusader marks a character who returned from a crusade (a fame marker); CK3 holy_warrior is a commander trait and crusader_king a fame trait - neither is close enough to dedupe to, character loses it"
+cruel,sadistic,nearest,"same concept, renamed in CK3; CK3 opposite is compassionate"
+crusader,faith_warrior,nearest,"CK2 crusader = fought a crusade (martial 2, combat rating +10); CK3 faith_warrior is the fame trait for fighting for the faith"
 cynical,cynical,exact,same name and concept
 deceitful,deceitful,exact,same name and concept
-defensive_leader,unyielding_defender,approx,"CK2 commander trait -> CK3 commander trait, both favour defending"
+defensive_leader,unyielding_defender,nearest,"CK2 commander trait -> CK3 commander trait, both favour defending"
 depressed,depressed_1,exact,CK3 splits it into depressed_1 (acquired) and depressed_genetic
 detached_priest,education_learning_1,exact,CK2 learning education tier 1 of 4
 diligent,diligent,exact,same name and concept
 drunkard,drunkard,exact,same name and concept
-duelist,lifestyle_blademaster,approx,CK2 duelist -> CK3 blademaster lifestyle trait (level tracks)
+duelist,lifestyle_blademaster,nearest,CK2 duelist -> CK3 blademaster lifestyle trait (level tracks)
 dwarf,dwarf,exact,same name and concept
 elusive_shadow,education_intrigue_4,exact,CK2 intrigue education tier 4 of 4
-envious,,drop,"CK3 has no envy trait and no close substitute; character loses it"
+envious,greedy,nearest,"CK2 envious vice (covetous, intrigue +2, liege_opinion -15); CK3 has no envy, greedy is the nearest covetous vice"
 excommunicated,excommunicated,exact,same name and concept
-experimenter,,drop,"CK2 Way of Life commander/lifestyle trait; no CK3 equivalent and no close substitute, character loses it"
+experimenter,logistician,nearest,"CK2 commander trait with only a small centre-of-line bonus; logistician is the nearest generic CK3 commander competence"
 fair,beauty_good_3,exact,"attraction matches exactly: CK2 sex_appeal_opinion 30 (00_traits.txt:884) = CK3 attraction_opinion 30 (00_traits.txt:7053). CK2 has one tier, CK3 three; beauty_good_1 matches the diplomacy 1 instead"
-falconer,lifestyle_hunter,approx,CK2 falconer -> CK3 hunter lifestyle; CK3 has no separate falconry trait
+falconer,lifestyle_hunter,nearest,CK2 falconer -> CK3 hunter lifestyle; CK3 has no separate falconry trait
 flamboyant_schemer,education_intrigue_2,exact,CK2 intrigue education tier 2 of 4
 flanker,flexible_leader,nearest,"CK3 has no battle flanks at all; flexible_leader (adapting to terrain) is the nearest commander trait covering the same battlefield-adaptability niche"
 fortune_builder,education_stewardship_3,exact,CK2 stewardship education tier 3 of 4
@@ -69,11 +65,11 @@ harelip,beauty_bad_1,nearest,"CK3 has no harelip trait; beauty_bad_1 is the near
 has_bubonic_plague,bubonic_plague,exact,"same disease, CK3 drops the has_ prefix"
 has_measles,measles,exact,"same disease, CK3 drops the has_ prefix"
 has_small_pox,smallpox,exact,"same disease, CK3 spells it as one word"
-has_tuberculosis,consumption,approx,CK3 names tuberculosis 'consumption'
+has_tuberculosis,consumption,nearest,CK3 names tuberculosis 'consumption'
 has_typhoid_fever,typhus,nearest,"typhoid fever and typhus are different diseases, but typhus is the nearest CK3 illness and no CK3 typhoid exists"
 has_typhus,typhus,exact,same disease
-heavy_infantry_leader,,drop,"CK3 has no per-unit commander traits and no close substitute; character loses it"
-hedonist,lifestyle_reveler,approx,CK2 hedonist (Way of Life) -> CK3 reveler lifestyle trait
+heavy_infantry_leader,unyielding_defender,nearest,"CK2 +20% heavy-infantry command; no per-unit traits in CK3, unyielding_defender (holding the line) is the nearest heavy-troop niche"
+hedonist,lifestyle_reveler,nearest,CK2 hedonist (Way of Life) -> CK3 reveler lifestyle trait
 homosexual,homosexual,sexuality,"CK3 models sexual orientation as a character sexuality (history key sexuality = <value>), not a trait; character gets sexuality = homosexual instead of a trait"
 honest,honest,exact,same name and concept
 humble,humble,exact,same name and concept
@@ -81,7 +77,7 @@ hunchback,hunchbacked,exact,"same concept, CK3 spells it hunchbacked"
 hunter,lifestyle_hunter,exact,"same concept, CK3 prefixes lifestyle traits"
 ill,ill,exact,same name; CK2 health -2 vs CK3 health -1
 imbecile,intellect_bad_3,exact,"all five attributes -8 on both sides (CK2 00_traits.txt:1025, CK3 00_traits.txt:7200)"
-impaler,torturer,approx,CK2 impaler (cruelty/dread) -> CK3 torturer
+impaler,torturer,nearest,CK2 impaler (cruelty/dread) -> CK3 torturer
 inbred,inbred,exact,same name and concept
 incapable,incapable,exact,same name; incapacitating = yes on both sides
 indulgent_wastrel,education_stewardship_1,exact,CK2 stewardship education tier 1 of 4
@@ -89,11 +85,11 @@ infirm,infirm,exact,same name and concept
 inspiring_leader,gallant,nearest,"CK2 inspiring_leader raised army morale, which CK3 removed entirely; gallant is the nearest commander trait with similar troop-facing appeal"
 intricate_webweaver,education_intrigue_3,exact,CK2 intrigue education tier 3 of 4
 just,just,exact,same name and concept
-kind,compassionate,approx,"same concept, renamed in CK3"
+kind,compassionate,nearest,"same concept, renamed in CK3"
 kinslayer,kinslayer_1,exact,CK3 tiers it kinslayer_1..3 by how close the victim was
 legit_bastard,legitimized_bastard,exact,"same concept, spelled out in CK3"
 leper,leper,exact,same name and concept
-light_foot_leader,,drop,"CK3 has no per-unit commander traits and no close substitute; character loses it"
+light_foot_leader,rough_terrain_expert,nearest,"CK2 +20% light-infantry command; no per-unit traits in CK3, rough_terrain_expert is the nearest (skirmishers favour broken ground)"
 lisp,lisping,exact,"same concept, CK3 spells it lisping"
 lunatic,lunatic_1,exact,CK3 splits it into lunatic_1 (acquired) and lunatic_genetic
 lustful,lustful,exact,same name and concept
@@ -111,19 +107,19 @@ pneumonic,pneumonic,exact,same name and concept
 poet,lifestyle_poet,exact,"same concept, CK3 prefixes lifestyle traits"
 possessed,possessed_1,exact,CK3 splits it into possessed_1 (acquired) and possessed_genetic
 pregnant,pregnant,exact,same name and concept
-proud,arrogant,approx,"same concept, renamed in CK3"
+proud,arrogant,nearest,"same concept, renamed in CK3"
 quick,intellect_good_2,exact,"all five attributes +3 on both sides (CK2 00_traits.txt:980, CK3 00_traits.txt:7306)"
-scholar,scholar,exact,same name and concept
+scholar,erudite,exact,"same concept; CK3 1.21 renamed scholar to erudite (game/common/traits/trait_conversion.lookup:22, `scholar = erudite`)"
 scholarly_theologian,education_learning_3,exact,CK2 learning education tier 3 of 4
 shy,shy,exact,same name and concept
-siege_leader,military_engineer,approx,CK2 siege commander -> CK3 military_engineer
+siege_leader,military_engineer,nearest,CK2 siege commander -> CK3 military_engineer
 skilled_tactician,education_martial_3,exact,CK2 martial education tier 3 of 4
-slothful,lazy,approx,"same concept, renamed in CK3"
-slow,intellect_bad_2,approx,CK2 attributes -3 sits between CK3 intellect_bad_1 and intellect_bad_2 (-4)
-stressed,,drop,"CK3 models stress as a character value with stress levels, not a trait, and has no comparable trait; character loses it"
+slothful,lazy,nearest,"same concept, renamed in CK3"
+slow,intellect_bad_2,nearest,CK2 attributes -3 sits between CK3 intellect_bad_1 and intellect_bad_2 (-4)
+stressed,depressed_1,nearest,"CK2 stressed health trait (-health, -stewardship, -intrigue); CK3 stress is a value, depressed_1 is the acquired mental-health trait stress produces"
 strong,physique_good_3,exact,"health 1 on both sides (CK2 00_traits.txt:1082, CK3 00_traits.txt:7649); CK3 also has a non-genetic trait literally named strong (00_traits.txt:7754, health 0.5)"
 stutter,stuttering,exact,"same concept, CK3 spells it stuttering"
-syphilitic,great_pox,approx,CK3 names syphilis 'great pox' (early_great_pox and lovers_pox are the other stages)
+syphilitic,great_pox,nearest,CK3 names syphilis 'great pox' (early_great_pox and lovers_pox are the other stages)
 temperate,temperate,exact,same name and concept
 thrifty_clerk,education_stewardship_2,exact,CK2 stewardship education tier 2 of 4
 tough_soldier,education_martial_2,exact,CK2 martial education tier 2 of 4
@@ -134,5 +130,5 @@ ugly,beauty_bad_2,exact,attraction matches exactly: CK2 sex_appeal_opinion -20 (
 underhanded_rogue,education_diplomacy_2,exact,CK2 diplomacy education tier 2 of 4
 weak,physique_bad_3,exact,"health -1 and attraction -10 on both sides (CK2 00_traits.txt:1101,1107 vs CK3 00_traits.txt:7507,7510)"
 wounded,wounded_1,exact,CK3 tiers it wounded_1..3
-wroth,wrathful,approx,"same concept, renamed in CK3"
+wroth,wrathful,nearest,"same concept, renamed in CK3"
 zealous,zealous,exact,same name and concept

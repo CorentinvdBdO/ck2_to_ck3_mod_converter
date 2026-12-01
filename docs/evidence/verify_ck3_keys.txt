@@ -1,8 +1,8 @@
 # verify_ck3_keys.py against /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
-# modifier keys declared in modifier_definition_formats/: 1950
-# distinct `key =` left-hand sides under common/: 72972
-# trait properties (from _traits.info + 00_traits.txt): 687
-# trait names in 00_traits.txt: 301
+# modifier keys declared in modifier_definition_formats/: 2838
+# distinct `key =` left-hand sides under common/: 100796
+# trait properties (from _traits.info + 00_traits.txt): 737
+# trait names in 00_traits.txt: 311
 
 
 modifiers.csv keys found only as a common/ assignment and not declared in modifier_definition_formats/ (4) - these are CK3 core modifiers/trait fields that need no declaration:
@@ -19,4 +19,10 @@ placeholder keys deferred to the culture/religion lanes: 60
   modifiers.csv: avariel_opinion -> <ck3_culture>_opinion
   ... and 55 more
 
-MISSES: 0
+MISSES: 6
+  modifiers.csv: culture_techpoints -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
+  modifiers.csv: economy_techpoints -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
+  modifiers.csv: global_revolt_risk -> county_opinion_add NOT FOUND in modifier_definition_formats/ or any common/ assignment
+  modifiers.csv: local_revolt_risk -> county_opinion_add NOT FOUND in modifier_definition_formats/ or any common/ assignment
+  modifiers.csv: military_techpoints -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment
+  modifiers.csv: tech_growth_modifier -> development_growth NOT FOUND in modifier_definition_formats/ or any common/ assignment

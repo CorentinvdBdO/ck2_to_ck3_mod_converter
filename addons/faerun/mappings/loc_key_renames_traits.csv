@@ -97,6 +97,8 @@ careless,trait_careless
 careless_desc,trait_careless_desc
 cat,trait_cat
 cat_desc,trait_cat_desc
+cavalry_leader,trait_open_terrain_expert
+cavalry_leader_desc,trait_open_terrain_expert_desc
 celibate,trait_celibate
 celibate_desc,trait_celibate_desc
 charismatic_negotiator,trait_education_diplomacy_3
@@ -275,6 +277,8 @@ crowned_by_priest,trait_crowned_by_priest
 crowned_by_priest_desc,trait_crowned_by_priest_desc
 cruel,trait_sadistic
 cruel_desc,trait_sadistic_desc
+crusader,trait_faith_warrior
+crusader_desc,trait_faith_warrior_desc
 curious,trait_curious
 curious_desc,trait_curious_desc
 cursed,trait_cursed
@@ -373,12 +377,16 @@ elusive_shadow,trait_education_intrigue_4
 elusive_shadow_desc,trait_education_intrigue_4_desc
 elven_lodge_leader,trait_elven_lodge_leader
 elven_lodge_leader_desc,trait_elven_lodge_leader_desc
+envious,trait_greedy
+envious_desc,trait_greedy_desc
 erudite,trait_erudite
 erudite_desc,trait_erudite_desc
 eunuch,trait_eunuch
 eunuch_desc,trait_eunuch_desc
 excommunicated,trait_excommunicated
 excommunicated_desc,trait_excommunicated_desc
+experimenter,trait_logistician
+experimenter_desc,trait_logistician_desc
 fair,trait_beauty_good_3
 fair_desc,trait_beauty_good_3_desc
 falconer,trait_lifestyle_hunter
@@ -485,6 +493,8 @@ headache,trait_headache
 headache_desc,trait_headache_desc
 hearty,trait_hearty
 hearty_desc,trait_hearty_desc
+heavy_infantry_leader,trait_unyielding_defender
+heavy_infantry_leader_desc,trait_unyielding_defender_desc
 hedgehog,trait_hedgehog
 hedgehog_desc,trait_hedgehog_desc
 hedonist,trait_lifestyle_reveler
@@ -615,6 +625,8 @@ lifespan_800,trait_lifespan_800
 lifespan_800_desc,trait_lifespan_800_desc
 lifespan_ageless,trait_lifespan_ageless
 lifespan_ageless_desc,trait_lifespan_ageless_desc
+light_foot_leader,trait_rough_terrain_expert
+light_foot_leader_desc,trait_rough_terrain_expert_desc
 lisp,trait_lisping
 lisp_desc,trait_lisping_desc
 logistics_expert,trait_logistics_expert
@@ -823,8 +835,8 @@ scarred_type_9,trait_scarred_type_9
 scarred_type_9_desc,trait_scarred_type_9_desc
 schemer,trait_schemer
 schemer_desc,trait_schemer_desc
-scholar,trait_scholar
-scholar_desc,trait_scholar_desc
+scholar,trait_erudite
+scholar_desc,trait_erudite_desc
 scholarly_theologian,trait_education_learning_3
 scholarly_theologian_desc,trait_education_learning_3_desc
 scurvy,trait_scurvy
@@ -899,6 +911,8 @@ stasis_clone,trait_stasis_clone
 stasis_clone_desc,trait_stasis_clone_desc
 strategist,trait_strategist
 strategist_desc,trait_strategist_desc
+stressed,trait_depressed_1
+stressed_desc,trait_depressed_1_desc
 strong,trait_physique_good_3
 strong_desc,trait_physique_good_3_desc
 stubborn,trait_stubborn
