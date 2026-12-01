@@ -1,0 +1,6 @@
+ck2ck3 Faerun (CK2 conversion, raw) — writing to /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted
+  titles         7145 CK3 titles (65 e_, 267 k_, 979 d_, 2125 c_, 3709 b_), 11654 commented out, placement mode barony_set [2.13s]
+  history_titles 3230 title histories, 190 commented out, 3709 province blocks in 166 files [0.11s]
+  bookmarks      17 bookmarks, 82 characters (63 placed from the CK2 map, 19 on the fallback grid), default 1357.1.1 [0.05s]
+261 files written, 109 warnings
+run log: /home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/governments-121/docs/evidence/last_run.md

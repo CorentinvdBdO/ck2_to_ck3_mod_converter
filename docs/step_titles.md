@@ -118,21 +118,53 @@ by `tables.derive_government()` — first match wins:
 
 | # | input | CK3 government |
 |---|---|---|
-| 1 | CK2 `government = x` in `history/titles` | `government_map.csv` |
-| 2 | `mercenary = yes` | `feudal_government` (was `mercenary_government` until 2026-09-09: CK3 reserves it for engine-created companies; 136 landed mercenary duchies carrying it crashed the first tick in ~1 launch of 4) |
-| 3 | `holy_order = yes` | `feudal_government` (was `holy_order_government`, same reason; 19 landed orders) |
+| 1 | CK2 `government = x` in `history/titles` | `government_map.csv` (theocracy/republic rows ungated, no DLC fallback) |
+| 2 | `mercenary = yes` | `feudal_government` (see below: engine-object governments stay out of history) |
+| 3 | `holy_order = yes` | `feudal_government` (same) |
 | 4 | `pirate = yes` | `landless_adventurer_government` |
 | 5 | `tribe = yes` | `tribal_government` |
-| 6 | declared in `republics.txt` | `republic_government` |
+| 6 | declared in `republics.txt` | `republic_government` (all 161 are dead root-level baronies today) |
 | 7 | `controls_religion` / `caliphate = yes` | `theocracy_government` |
-| 8 | nothing | `feudal_government` |
+| 8 | holder in `overrides/holder_government.csv` **and** temple capital | that row's government (Faerun: `feudal_government` for the `theocratic_feudal` cultures and `padhran`) |
+| 9 | county-or-higher title whose capital barony holds a temple | `theocracy_government` |
+| 10 | nothing | `feudal_government` |
+
+Rule 9 is CK2's own historical-start rule (`theocratic_government_potential_trigger`:
+`higher_tier_than = BARON` + `capital_holding = { holding_type = temple }`,
+Faerun `00_government_triggers.txt:377-390`) and CK3's (`theocracy_government.primary_holding
+= church_holding`, `02_theocratic_government_types.txt:11`). The capital barony is the
+first placed barony of the capital county (`model.capital_holding_of`); the holder
+is the CK2 holder of the title at the bookmark date. A barony never gets a derived
+government: vanilla writes one on 3 of its 7981 `government =` lines only (the 1.21 install),
+a baron's government follows his holding in game.
+
+**Why `theocracy_government` and not `ecclesiastical_government`.** Both exist in 1.21
+(`02_theocratic_government_types.txt:6`, `:78`) with the same faith gate; ecclesiastical is the
+Christian-centred variant (treasury, cardinal budget, `ecclesiastical_domicile`). Vanilla puts
+`theocracy_government` on non-Christian temple realms (`k_bihar`, `c_gaya`), so it is the
+generic target. Switching a faith to ecclesiastical is a one-row change in `government_map.csv`.
+
+**Engine-object governments stay out of history** (`tables.ENGINE_GOVERNMENTS`):
+`mercenary_government`, `holy_order_government`, `monastic_holy_order_government`. Revisited
+on 1.21 (lane `governments-121`) and kept: vanilla `history/titles` uses none (0 hits), all three
+carry the flag `cannot_be_vassal_or_liege` (`00_government_types.txt:436,478,519`) which a
+landed duchy with a liege cannot satisfy, and the monastic one is gated on
+`primary_title.is_holy_order`. The 1.19 crash on landed mercenary duchies was later pinned on
+the flavorization shadow, not these governments, so the reason that stands is the vanilla-usage
+one. The real objects are `common/mercenary_companies` / `common/holy_orders` (lane
+`holy-orders-121`).
 
 Rows 2-5 are ordered specific-before-generic on purpose: `e_pirates` sets
 `pirate`, `landless`, `primary` **and** `tribe`, and the pirate flag has to
 win. The reason is written into the file as a comment above the title's
 history, so the derivation is auditable per title.
 
-Result over Faerûn (2026-09-09): 5451 feudal (incl. 136 CK2 mercenary companies and 20 CK2 orders, flagged in comments), 71 tribal, 20 nomad, 5 theocracy, 2 republic, 1 landless adventurer. `tables.HISTORY_GOVERNMENTS` is the allowed set; a test refuses any other id.
+Result over Faerûn (build 23, `docs/evidence/governments_check_2026-12-01.txt`): 2969 feudal
+(was 3071 + 113 temple capitals that now are theocracies; 11 temple capitals stay feudal
+through `holder_government.csv`), **107 theocracy** (was 5), 71 tribal, 20 nomad, 2 republic,
+1 landless adventurer. `tables.HISTORY_GOVERNMENTS` is the allowed set (18 ids).
+`scripts/check_governments.py --mod <dir>` checks every theocracy/republic title's capital
+holding against its government's `primary_holding` + `valid_holdings`: 0 mismatches.
 
 ### Succession laws
 
@@ -152,7 +184,9 @@ Lossy on purpose:
   `single_heir_succession_law` (primogeniture).
 - CK3 has no **Turkish succession**; `confederate_partition_succession_law` is
   the nearest.
-- CK3 has no **patrician** succession; `city_succession_law` is the nearest.
+- CK3 has no **patrician** succession; `republican_elective_succession_law` is the nearest, on a republic
+  only (`city_succession_law` is barony-only in 1.21: `can_keep` needs `highest_held_title_tier <
+  tier_county`, `00_succession_laws.txt:1056`); any other government gets `feudal_elective_succession_law`.
 - The Faerûn "chosen by the order" laws (`succ_magic_wizard`,
   `succ_divine_cleric`, `succ_yikaria`, `succ_wychlaran`, `succ_magister`,
   `succ_bahamut`, …) map to `bishop_theocratic_succession_law`, but that only

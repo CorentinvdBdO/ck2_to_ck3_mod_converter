@@ -1,0 +1,27 @@
+checked: 21 governments, 7 holdings, 283 laws in /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
+MISSES: 0
+
+governments written in ../../../claudespace/mods/faerun_ck2_to_ck3_converted/history/titles (tier >= county):
+   2969 feudal_government
+      1 landless_adventurer_government
+     20 nomad_government
+      2 republic_government
+    107 theocracy_government
+     71 tribal_government
+
+(government, capital holding, allowed):
+     11 feudal_government on church_holding NOT VALID
+    374 feudal_government on city_holding NOT VALID
+    975 feudal_government on tribal_holding NOT VALID
+      1 landless_adventurer_government on - ok
+      1 nomad_government on castle_holding ok
+     19 nomad_government on tribal_holding ok
+      2 republic_government on city_holding ok
+      5 theocracy_government on castle_holding ok
+    102 theocracy_government on church_holding ok
+     10 tribal_government on - ok
+     14 tribal_government on castle_holding ok
+      4 tribal_government on city_holding NOT VALID
+     43 tribal_government on tribal_holding ok
+MISMATCHES (theocracy/republic/merchant): 0
+informational, other governments (a CK2 capital the CK3 government cannot hold directly): {'feudal_government': 1360, 'tribal_government': 4}
