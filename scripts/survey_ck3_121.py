@@ -112,6 +112,31 @@ def block_values_of(root: Path, key: str) -> Counter:
 
 
 # --------------------------------------------------------------------------
+#: Path-shaped literals that are **not** CK3 paths, so their absence from a 1.21
+#: install is not drift: CK2 *input* folders the converter reads, folders named
+#: in prose or comments about the other game, and fragments the regex cuts out
+#: of a brace-expanded path. Reviewed 2026-12-01 (lane ck3-121-loadfix), one
+#: reason each; add a path here only with its reason.
+NOT_CK3_PATHS = {
+    "common/cultures": "CK2 input (culture groups)",
+    "common/event_modifiers": "CK2 input folder, named in a comment",
+    "common/mercenaries": "CK2 input folder, named in a mapping note",
+    "common/mercenary_companies": "prose: a CK3 folder the converter deliberately does not write",
+    "common/modifier_definitions": "CK2 input (modifier definitions reader)",
+    "common/on_actions": "CK2 input folder (Faerun/common/on_actions)",
+    "common/religion/religions": "regex fragment of a brace-expanded path in religion_fields.csv",
+    "common/religions": "CK2 input (religion groups)",
+    "common/static_modifiers": "CK2 input, named in a mapping note",
+    "events/CBs": "CK2 input folder, named in a government_map note",
+    "events/faerun_adoption_events": "CK2 input file (name has a trailing space)",
+    "events/on_actions": "prose about a later lane",
+    "gfx/flags": "CK2 input (flag art)",
+    "gfx/traits": "CK2 input (trait icons)",
+    "history/provinces/1": "CK2 input (a filename prefix)",
+    "history/technology": "CK2 input folder, named in a mapping note",
+}
+
+
 def path_assumptions(game: Path) -> list[tuple[str, str]]:
     rx = re.compile(r"(?<![\w/.])((?:common|history|map_data|events|gfx|localization)/[A-Za-z0-9_./-]+)")
     seen: dict[str, str] = {}
@@ -131,7 +156,7 @@ def path_assumptions(game: Path) -> list[tuple[str, str]]:
     miss = []
     for p, src in sorted(seen.items()):
         q = game / p
-        if q.exists():
+        if q.exists() or p in NOT_CK3_PATHS:
             continue
         # a file stem prefix (`common/religion/religion_types/00_`) is not a path
         if any(g.name.startswith(q.name) for g in q.parent.glob("*")) if q.parent.exists() else False:

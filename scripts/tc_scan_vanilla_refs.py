@@ -13,7 +13,7 @@ that resolves to nothing. This script measures, per folder:
 
 Title/culture/faith ids are not guessed from a regex shape: the id sets are read
 out of vanilla itself (``common/landed_titles``, ``common/culture/cultures``,
-``common/religion/religions``), so ``k_from_dynasty`` (a real script token that
+``common/religion/faith_types`` + ``religion_types``), so ``k_from_dynasty`` (a real script token that
 is not a title) never counts and ``h_india`` (a title whose tier letter is not
 in the usual five) does.
 
@@ -99,21 +99,23 @@ def vanilla_culture_ids(game: Path) -> set[str]:
 
 
 def vanilla_faith_ids(game: Path) -> set[str]:
-    """Faith and religion ids, from ``common/religion/religion_types``.
+    """Faith and religion ids.
 
-    The 1.19 folder is ``religion_types``; ``common/religion/religions`` (the
-    path Atlantis neutralises) has not existed since 1.16 — `verified`.
+    CK3 1.21: faiths are top-level blocks of ``common/religion/faith_types``
+    and religions of ``common/religion/religion_types`` (`verified` against the
+    1.21.0.3 install; 1.19 nested the faiths inside their religion, so the old
+    two-tab regex found none). The path Atlantis neutralises,
+    ``common/religion/religions``, has not existed since 1.16.
     """
-    root = game / "common" / "religion" / "religion_types"
     found: set[str] = set()
-    if not root.is_dir():
-        return found
     top = re.compile(r"^([a-z][a-z0-9_]*)\s*=\s*\{", re.MULTILINE)
-    faith = re.compile(r"^\t\t([a-z][a-z0-9_]*)\s*=\s*\{", re.MULTILINE)
-    for path in sorted(root.rglob("*.txt")):
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
-        found.update(top.findall(text))
-        found.update(faith.findall(text))
+    for sub in ("faith_types", "religion_types"):
+        root = game / "common" / "religion" / sub
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*.txt")):
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            found.update(top.findall(text))
     return found
 
 

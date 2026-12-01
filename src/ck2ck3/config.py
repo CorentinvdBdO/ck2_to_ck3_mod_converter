@@ -87,7 +87,7 @@ class Config:
             name=_str(mod, "name", path, "mod"),
             prefix=_str(mod, "prefix", path, "mod"),
             version=str(mod.get("version", "0.0.0")),
-            supported_version=str(mod.get("supported_version", "1.19.*")),
+            supported_version=str(mod.get("supported_version", "1.21.*")),
             tags=tuple(str(t) for t in mod.get("tags", ("Total Conversion",))),
             replace_paths=tuple(str(p) for p in mod.get("replace_paths", ())),
             bookmark_date=_str(mod, "bookmark_date", path, "mod"),

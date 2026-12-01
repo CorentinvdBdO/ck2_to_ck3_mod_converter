@@ -153,7 +153,7 @@ files Atlantis / Elder Kings 2 / Godherja override at all.
 | `gfx/portraits/portrait_modifiers/02_all_developer_characters.txt`, `02_all_historical_characters.txt` | shadow | 2 | 2 | 857 | 857 | 8/25/28 (replace_path: EK2) | Only these two files name vanilla characters in a way that matters. **Was `shadow_dirty` on the folder until 2026-09-08**: 01_clothes_base, 01_headgear_base, 01_beards_base, 00_custom_hair, 05_headgear_situational, 06_clothes_special and 99_special test `title:h_china` / `title:k_chrysanthemum_throne`, so they were emptied and every character was naked and bald in playtest 2. A dangling title in a portrait trigger is one error-log line; a missing base file undresses the world. Rule: load-bearing `gfx/` folders are `keep`, never `shadow_dirty`. |
 | `gfx/court_scene/scene_cultures` | keep | 1 | 0 | 18 | 18 | 2/1/1 | 00_default_cultures.txt is the culture-to-court-scene mechanic; was shadow_dirty, now keep (same lesson as portrait_modifiers). Its 18 dangling title triggers only log. |
 | `gfx/interface/illustrations/scripted_illustrations` | keep | 7 | 0 | 40 | 206 | 1/1/3 | ingame.txt defines character_view_bg and the in-game window illustrations; shadowing it blanked them. Was shadow_dirty, now keep; 40 dangling title triggers only log. |
-| `common/scripted_character_templates/00_mongol_templates.txt` | shadow | 1 | 1 |  | 74 | 1/41/39 | The only pool template that names vanilla titles and is not called by name from a file this mod keeps. 04_ep2_accolade_character_templates.txt also names one, but common/scripted_effects/00_accolades_scripted_effects.txt looks its 30 templates up by id (scripts/tc_check_shadow_callers.py), and a character template with no body cannot generate a character - so it stays. |
+| `common/scripted_character_templates/00_mongol_templates.txt` | neutralise (was shadow, 2026-12-01) | 1 | 1 |  | 74 | 1/41/39 | Names vanilla titles. Neutralised since lane `ck3-121-loadfix`: the 11 Mongol templates are called by name from the kept `00_mongol_invasion_effects.txt` (the only real orphaned callers `tc_check_shadow_callers` found on 1.21), so the keys stay with empty bodies. `04_ep2_accolade_character_templates.txt` stays live (the accolade effects look its 30 templates up by id). |
 | `common/coat_of_arms/template_lists` | keep | 6 | 0 | 7 | 7 | 0/4/5 | 3636 script errors, but all of class "scope:culture Failed context switch", not dangling titles; only 7 title references. Emptying color_lists/colored_emblem_lists would leave dynamic coat-of-arms generation with no palette. EK2 and Godherja both ship full replacements, never stubs. |
 | `common/scripted_triggers` | keep | 135 | 5 | 3450 | 874 | 10/79/82 | 3450 title_links, but 00_realm_laws/00_title_triggers/00_war_and_peace_triggers are core mechanics every kept file calls. Only the named DLC files above are shadowed; the rest need per-reference rewriting, not deletion. |
 | `common/scripted_effects` | keep | 166 | 14 | 3038 | 5147 | 22/86/94 | 3038 title_links; same reasoning as scripted_triggers. Only the named content files above are shadowed. |
@@ -221,3 +221,24 @@ uv run scripts/tc_check_shadow_callers.py <mod dir>       # must report 0
 uv run scripts/tc_events_naming_titles.py --mod <mod dir>
 scripts/tc_tiger_before_after.sh <scratch dir>
 ```
+
+### What `tc_check_shadow_callers.py` counts as a caller (2026-12-01)
+
+Against 1.21 the first version reported 754 "live callers"; 25 definitions are
+really blanked and **0** have a live caller after the rules below (`verified` on
+a regenerated mod, 26 callable shadowed files, 38 blanked keys before the
+Mongol-template fix, 25 after). A caller does not count when:
+
+- its file sits in a folder the mod `replace_path`s (read from the mod's
+  `descriptor.mod`, direct parent only, as the engine does): the file is gone,
+  so it calls nothing (`common/bookmark_portraits` -> 52 challenge characters,
+  `history/characters` -> 360 dynasty houses);
+- it is a coat-of-arms entry (`common/coat_of_arms/coat_of_arms`): a CoA is a
+  database row keyed by the house id it decorates, it does not call the house
+  (576 of the false positives);
+- the blanked key belongs to a data folder, not a mechanic: `common/dynasty_houses`
+  and `common/bookmarks/challenge_characters` (looked up as `house:x`, null scope
+  when absent - the same class as a dangling title, which only logs), and the
+  root `credit_portraits.txt` (`left`/`right` are generic words).
+
+The one genuine class was the 11 Mongol character templates (see the table).

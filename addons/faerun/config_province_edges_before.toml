@@ -17,7 +17,7 @@ name = "Faerun (CK2 conversion, raw)"
 prefix = "fae"
 short_name = "Faerun"
 version = "0.1.0"
-supported_version = "1.19.*"
+supported_version = "1.21.*"
 tags = ["Total Conversion", "Map", "Historical"]
 # CK3 start date of the generated bookmark. Faerûn's own start is 1357 DR;
 # open decision in docs/design_map.md §C.

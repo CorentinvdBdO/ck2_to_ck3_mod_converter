@@ -21,7 +21,7 @@ prefix = "fae"
 evidence_dir = "docs/evidence"
 mod_name = "Faerun (CK2 conversion, raw)"
 mod_version = "0.1.0"
-supported_version = "1.19.*"
+supported_version = "1.21.*"
 
 [scale]
 # km per pixel of the two maps. The factor is their ratio, so 10 km in Faerûn
