@@ -145,3 +145,84 @@ def test_landed_titles_use_explicit_types(tmp_path):
     order = text.split("d_order = {")[1].split("\n}")[0]
     assert "landless = yes" not in order  # the type carries it
     assert "capital = c_luskan" in text
+
+
+# -- step holy_orders ---------------------------------------------------------
+import pytest  # noqa: E402
+
+from ck2ck3.steps import holy_orders  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+GOV_CSV = REPO / "mappings" / "government_map.csv"
+ORDERS = [holy_orders.Order("d_sun_soul", "7248", "b_x"), holy_orders.Order("d_dervishes", "38086", "b_y")]
+
+
+def test_rendered_types_effect_event_and_on_action_agree_on_ids():
+    types = holy_orders.render_types(ORDERS, "fae")
+    effect = holy_orders.render_effect(ORDERS, "fae")
+    for order in ORDERS:
+        var = holy_orders.var_name("fae", order.title)
+        assert f"{var} = {{" in types and f"title = {order.title}" in types
+        assert f"name = {var} days = 10" in effect
+        assert f"character:fae_{order.leader}" in effect and f"title:{order.title} = {{ NOT" in effect
+    assert "type = military" in types and "government = holy_order_government" in types
+    assert "random_holy_order_type = military" in effect and "capital = scope:barony" in effect
+    event = holy_orders.render_event("fae")
+    assert "fae_set_up_holy_orders_effect = yes" in event and "fae_holy_order.1 = {" in event
+    action = holy_orders.render_on_action("fae")
+    assert "fae_holy_order.1" in action and "effect" not in action
+    for text in (types, effect, event, action):
+        parse(text)
+
+
+@pytest.fixture(scope="module")
+def faerun_model():
+    from ck2ck3.titles import model
+    root = REPO / "Faerun" / "Faerun"
+    if not root.is_dir() or not (REPO / "build" / "fae" / "state" / "province_id_map.csv").exists():
+        pytest.skip("Faerun clone or build/fae/state absent")
+    return model.build(
+        prefix="fae", label="Faerun", ck2_mod=root,
+        definition_csv=Path("/nonexistent/definition.csv"),
+        province_id_map=REPO / "build" / "fae" / "state" / "province_id_map.csv",
+        government_map_csv=GOV_CSV, bookmark_date="1357.1.1",
+    )
+
+
+@pytest.mark.slow
+def test_faerun_orders_have_a_living_leader_and_a_leasable_capital(faerun_model):
+    data = faerun_model
+    assert len(data.landless.holy_orders) == 20
+    orders, skipped = holy_orders.pick_orders(data)
+    assert len(orders) + len(skipped) == 20
+    assert len(orders) == 8
+    for order in orders:
+        assert data.characters[order.leader]
+        assert model_holding(data, order.barony) in holy_orders.LEASABLE
+
+
+def model_holding(data, barony):
+    from ck2ck3.titles import model
+    return model.holding_of_barony(data.plan, barony)
+
+
+@pytest.mark.slow
+def test_faerun_families_all_live_with_a_county_capital(faerun_model):
+    data = faerun_model
+    assert len(data.landless.families) == 161
+    for fam in data.landless.families.values():
+        assert fam.id in data.live_titles
+        assert data.by_id[fam.id].capital in data.live_titles
+        assert data.government[fam.id].government in ("republic_government", "merchant_government")
+
+
+def test_mercenary_bands_list_every_flagged_title_with_its_culture(tmp_path):
+    path = tmp_path / "m.txt"
+    path.write_text(
+        "d_a = { mercenary = yes culture = hadhar }\n"
+        "d_b = { mercenary = yes }\n"
+        "d_c = { holy_order = yes culture = x }\n",
+        encoding="utf-8",
+    )
+    bands = landless.mercenary_bands(ck2read.read_landed_titles(path))
+    assert bands == [("d_a", "hadhar"), ("d_b", None)]

@@ -56,6 +56,9 @@ DEFAULT_ORDER: tuple[str, ...] = (
     # hookups, and re-renders `events`'s own output so the `orphan` flag
     # reflects the fuller reachability (docs/step_events.md §on_actions).
     "on_actions",
+    # After `history_titles`/`characters` (reads the title model, names `fae_<id>`
+    # characters); own files only, so independent of `events`/`on_actions`.
+    "holy_orders",
     # Last on purpose: `tests` asserts what the earlier steps wrote, by
     # reading the generated mod back.
     "tests",
