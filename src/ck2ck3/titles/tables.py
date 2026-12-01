@@ -104,39 +104,53 @@ def load_government_laws(path: Path) -> dict[str, str]:
     return out
 
 
+#: Every government id CK3 1.21 declares in ``common/governments``
+#: (`verified` 2026-12-01, 21 ids over the three files; re-checked by
+#: ``scripts/check_governments.py``, which must print ``MISSES: 0``). A title
+#: history may only name one of these.
+VANILLA_GOVERNMENTS: frozenset[str] = frozenset({
+    "administrative_government", "celestial_government", "clan_government",
+    "ecclesiastical_government", "feudal_government", "herder_government",
+    "holy_order_government", "japan_administrative_government",
+    "japan_feudal_government", "landless_adventurer_government",
+    "mandala_government", "mercenary_government", "merchant_government",
+    "meritocratic_government", "monastic_holy_order_government",
+    "nomad_government", "republic_government", "steppe_admin_government",
+    "theocracy_government", "tribal_government", "wanua_government",
+})
+
+#: Governments a *history* title must not carry. Vanilla's own
+#: ``history/titles`` uses none of the three (`verified` 2026-12-01, 0 hits
+#: over every file of the 1.21 install), all three carry the flag
+#: ``cannot_be_vassal_or_liege`` (``common/governments/00_government_types.txt``
+#: :436, :478, :519), and the 1.19 build that gave landed duchies
+#: ``mercenary_government``/``holy_order_government`` crashed at the first tick
+#: (docs/DECISIONS.md 2026-09-09). They belong to engine objects
+#: (``common/mercenary_companies``, ``common/holy_orders``), which is lane
+#: ``holy-orders-121``'s work, not this table's.
+ENGINE_GOVERNMENTS: frozenset[str] = frozenset({
+    "mercenary_government", "holy_order_government",
+    "monastic_holy_order_government",
+})
+
+#: Governments a *history* title may carry.
+HISTORY_GOVERNMENTS: frozenset[str] = VANILLA_GOVERNMENTS - ENGINE_GOVERNMENTS
+
 #: CK3 government for a CK2 *title flag*, in the order the derivation tests
 #: them.  These are the ``government_map.csv`` rows whose ``ck2_government``
 #: column is a parenthesised note rather than a CK2 government id, plus the
 #: two landed_titles flags that row set covers.
-#: Every government id CK3 1.19 declares in ``common/governments`` (`verified`
-#: 2026-09-09). A title history may only name one of these; vanilla's own
-#: ``history/titles`` never uses ``mercenary_government`` or
-#: ``holy_order_government`` (those belong to engine-created companies and
-#: orders), and landed titles carrying them crashed the first tick in ~1
-#: launch of 4 (docs/DECISIONS.md 2026-09-09, "special governments").
-VANILLA_GOVERNMENTS: frozenset[str] = frozenset({
-    "administrative_government", "celestial_government", "clan_government",
-    "feudal_government", "herder_government", "holy_order_government",
-    "japan_administrative_government", "japan_feudal_government",
-    "landless_adventurer_government", "mandala_government",
-    "mercenary_government", "meritocratic_government", "nomad_government",
-    "republic_government", "steppe_admin_government", "theocracy_government",
-    "tribal_government", "wanua_government",
-})
-
-#: Governments a *history* title may carry (VANILLA_GOVERNMENTS minus the two
-#: engine-object governments).
-HISTORY_GOVERNMENTS: frozenset[str] = VANILLA_GOVERNMENTS - {
-    "mercenary_government", "holy_order_government",
-}
-
 FLAG_GOVERNMENTS: tuple[tuple[str, str, str], ...] = (
     # (CK2 landed_titles key, CK3 government, why)
     # CK2 mercenary companies and holy orders are *landed duchies* in Faerun
-    # (136 + 19, every one with counties). CK3 models both as engine objects
-    # (common/mercenary_companies, common/holy_orders) whose governments a
-    # history title must not carry: feudal here, the CK2 nature in the comment;
-    # the submod can create real companies/orders from them.
+    # (136 + 19, every one with counties). CK3 1.21 models both as engine
+    # objects (common/mercenary_companies, common/holy_orders) whose
+    # governments (ENGINE_GOVERNMENTS) a history title must not carry. Revisited
+    # for 1.21 (lane governments-121) and kept: all three flag the title
+    # `cannot_be_vassal_or_liege`, which a duchy with a liege cannot satisfy,
+    # and `monastic_holy_order_government` needs `primary_title.is_holy_order`.
+    # Feudal here, the CK2 nature in the comment; lane holy-orders-121 creates
+    # the real objects.
     ("mercenary", "feudal_government", "CK2 landed_titles mercenary = yes; landed in {mod}, so feudal (CK3 mercenary_government is for engine-created companies)"),
     ("holy_order", "feudal_government", "CK2 landed_titles holy_order = yes; landed in {mod}, so feudal (CK3 holy_order_government is for engine-created orders)"),
     (
@@ -172,6 +186,68 @@ class GovernmentChoice:
     derived: bool = True
 
 
+@dataclass(frozen=True)
+class HolderFacts:
+    """The CK2 facts about a title's holder the derivation reads."""
+
+    culture: str | None = None
+    culture_group: str | None = None
+    religion: str | None = None
+
+
+#: CK3 holding every holder-based theocracy needs as its capital. CK3
+#: ``theocracy_government.primary_holding`` (`verified` 2026-12-01,
+#: ``common/governments/02_theocratic_government_types.txt:11``).
+THEOCRACY_CAPITAL_HOLDING = "church_holding"
+
+#: Title prefixes the holding rule applies to. CK3 history never sets a
+#: government on a barony (`verified`: 0 of 11 baronies-tier hits over vanilla's
+#: 183 history files); a baron's government follows his holding in game.
+HOLDING_RULE_PREFIXES = frozenset("ckde")
+
+
+def load_holder_rules(path: Path) -> list[tuple[str, str, str, str]]:
+    """``overrides/holder_government.csv`` -> ``(field, value, ck3 government, note)``.
+
+    A row says: a holder whose CK2 ``field`` (``culture``, ``culture_group`` or
+    ``religion``) equals ``value`` gets ``ck3_government`` instead of what the
+    holding rule would pick. It is how a mod keeps the holders its CK2
+    ``potential`` triggers carve out of a government (Faerun's
+    ``theocratic_feudal_government``) out of the generic rule.
+    """
+    out: list[tuple[str, str, str, str]] = []
+    if not path.exists():
+        return out
+    with path.open(newline="", encoding="utf-8") as handle:
+        lines = (ln for ln in handle if ln.strip() and not ln.lstrip().startswith("#"))
+        for row in csv.DictReader(lines):
+            out.append(
+                (
+                    row["ck2_field"].strip(),
+                    row["ck2_value"].strip(),
+                    row["ck3_government"].strip(),
+                    (row.get("note") or "").strip(),
+                )
+            )
+    return out
+
+
+def _holder_rule(
+    holder: HolderFacts | None, rules: list[tuple[str, str, str, str]]
+) -> tuple[str, str, str, str] | None:
+    if holder is None:
+        return None
+    facts = {
+        "culture": holder.culture,
+        "culture_group": holder.culture_group,
+        "religion": holder.religion,
+    }
+    for rule in rules:
+        if facts.get(rule[0]) == rule[1]:
+            return rule
+    return None
+
+
 def derive_government(
     *,
     title_id: str,
@@ -180,6 +256,9 @@ def derive_government(
     is_republic: bool = False,
     government_map: dict[str, str] | None = None,
     mod: str,
+    capital_holding: str | None = None,
+    holder: HolderFacts | None = None,
+    holder_rules: list[tuple[str, str, str, str]] | None = None,
 ) -> GovernmentChoice:
     """The CK3 government of one title, first match wins.
 
@@ -191,10 +270,18 @@ def derive_government(
        CK2 gates the matching government's ``potential`` on exactly these;
     3. a title declared in ``republics.txt`` — CK2's merchant-republic marker;
     4. ``controls_religion`` / ``caliphate`` — a religious head;
-    5. :data:`DEFAULT_GOVERNMENT`.
+    5. a holder rule (``overrides/holder_government.csv``) — the holders a
+       mod's own CK2 government ``potential`` carves out of the next rule;
+    6. **the holding rule**: a county-or-higher title whose capital holding is
+       a CK3 ``church_holding`` is a theocracy. This is CK2's own historical
+       start rule (``theocratic_government_potential_trigger``: ``higher_tier_than
+       = BARON`` + ``capital_holding = { holding_type = temple }``) and CK3's
+       (``theocracy_government.primary_holding = church_holding``);
+    7. :data:`DEFAULT_GOVERNMENT`.
 
-    Steps 2-4 are the "derivation table" the lane brief asks for: CK2 assigns
-    government from the primary title's flags, so the flags are the input.
+    No DLC fallback anywhere: theocracy and republic are emitted as CK3's
+    real governments even where playing them needs By God Alone or Silk &
+    Silver (user decision 2026-12-01, ``docs/DECISIONS.md``).
     """
     government_map = government_map or {}
     if explicit_ck2:
@@ -229,6 +316,19 @@ def derive_government(
         return GovernmentChoice(
             RELIGIOUS_HEAD_GOVERNMENT,
             "CK2 controls_religion / caliphate = yes (religious head)",
+        )
+    if title_id[:1] in HOLDING_RULE_PREFIXES and capital_holding == THEOCRACY_CAPITAL_HOLDING:
+        rule = _holder_rule(holder, holder_rules or [])
+        if rule is not None:
+            return GovernmentChoice(
+                rule[2],
+                f"temple capital, but the holder's CK2 {rule[0]} = {rule[1]} "
+                f"is carved out of theocracy ({rule[3] or 'holder_government.csv'})",
+            )
+        return GovernmentChoice(
+            RELIGIOUS_HEAD_GOVERNMENT,
+            "capital holding is a temple (CK2 theocratic_government_potential_trigger; "
+            "CK3 theocracy primary_holding = church_holding)",
         )
     return GovernmentChoice(
         DEFAULT_GOVERNMENT, "no CK2 marker; feudal is the CK2 and CK3 baseline"
@@ -285,10 +385,17 @@ SUCCESSION_LAWS: dict[str, LawTarget] = {
     "succ_appointment": LawTarget("appointment_succession_law", ORDER),
     "succ_open_elective": LawTarget("acclamation_succession_law", ORDER),
     "succ_byzantine_elective": LawTarget("acclamation_succession_law", ORDER),
+    # CK3 1.21 `city_succession_law` is barony-only (`can_keep` needs
+    # `highest_held_title_tier < tier_county`, common/laws/00_succession_laws.txt:1056),
+    # so a county-or-higher republic takes the elective law instead; both start
+    # by themselves (`should_start_with`), which is why vanilla's own commune
+    # titles write no law at all.
     "succ_patrician_elective": LawTarget(
-        "city_succession_law",
+        "republican_elective_succession_law",
         ORDER,
-        note="CK3 has no patrician families; republican succession is the nearest",
+        requires_government="republic_government",
+        fallback="feudal_elective_succession_law",
+        note="CK3 has no patrician families; republican election is the nearest",
     ),
     "succ_catholic_bishopric": LawTarget("bishop_theocratic_succession_law", ORDER),
     "succ_papal_succession": LawTarget("temporal_head_of_faith_succession_law", TITLE),

@@ -1,0 +1,8 @@
+# Holders carved out of the generic "temple capital -> theocracy_government" rule.
+# A title of county tier or higher whose capital holding is a church_holding is
+# a CK3 theocracy (ck2ck3.titles.tables.derive_government, rule 6). A row here
+# keeps a holder whose CK2 `field` equals `value` on `ck3_government` instead:
+# it is where a mod writes down the holders its own CK2 government `potential`
+# triggers excluded from `theocracy_government`. field: culture | culture_group
+# | religion. A mod's rows live in its add-on's overrides/holder_government.csv.
+ck2_field,ck2_value,ck3_government,note

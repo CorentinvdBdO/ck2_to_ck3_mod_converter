@@ -20,7 +20,7 @@ from typing import Any
 from .. import layers
 from ..ids import name_list_id
 from ..pdx import Date
-from . import ck2read, place, tables
+from . import ck2read, history as title_history_mod, place, tables
 from .ck2read import Ck2Bookmark, Ck2CharacterStub, Ck2ProvinceHistory, Ck2Title
 from .place import PlacementPlan
 from .tables import GovernmentChoice
@@ -188,12 +188,63 @@ def _explicit_governments(
     return out
 
 
+def capital_holding_of(
+    title: Ck2Title,
+    *,
+    plan: PlacementPlan,
+    county_of_province: dict[int, str],
+    own_county: dict[str, str],
+    live: frozenset[str],
+) -> str | None:
+    """The CK3 holding id of ``title``'s capital county's capital barony.
+
+    ``None`` for a barony (government never rides on one), a title with no
+    live county, or a capital barony the plan has no holding for. The capital
+    barony is the first *placed* barony of the county, the same one
+    ``history_titles`` treats as the county capital.
+    """
+    if title.prefix == "b":
+        return None
+    county: str | None = title.id if title.prefix == "c" else None
+    if county is None:
+        county = own_county.get(title.id)
+        if title.capital:
+            try:
+                candidate = county_of_province.get(int(title.capital))
+            except ValueError:
+                candidate = None
+            if candidate in live:
+                county = candidate
+    baronies = plan.by_county.get(county or "") or []
+    placement = plan.by_barony.get(baronies[0]) if baronies else None
+    if placement is None or not placement.holding:
+        return None
+    raw = placement.holding
+    if raw.endswith("_holding"):
+        return raw
+    return tables.map_holding(raw)[0]
+
+
+def holder_at_bookmark(
+    spans: dict, title: str, bookmark: Date
+) -> str | None:
+    """CK2 holder id of ``title`` at ``bookmark`` (latest span at or before it)."""
+    stamp = (bookmark.year, bookmark.month, bookmark.day)
+    holder: str | None = None
+    for when, value in spans.get(title, ()):
+        if when > stamp:
+            break
+        holder = value
+    return holder
+
+
 def build(
     *,
     ck2_mod: Path,
     definition_csv: Path,
     province_id_map: Path,
     government_map_csv: Path,
+    holder_government_csv: Path | None = None,
     bookmark_date: str,
     barony_set_csv: Path | None = None,
     prefix: str,
@@ -255,7 +306,27 @@ def build(
     }
 
     government_map = tables.load_government_map(government_map_csv)
+    holder_rules = (
+        tables.load_holder_rules(holder_government_csv) if holder_government_csv else []
+    )
     explicit = _explicit_governments(title_history, bookmark)
+    own = own_counties(roots, live)
+    group_of_culture = {
+        culture: group for group, members in culture_groups.items() for culture in members
+    }
+    spans = title_history_mod.holder_spans(title_history)
+
+    def holder_facts(title_id: str) -> tables.HolderFacts | None:
+        holder = holder_at_bookmark(spans, title_id, bookmark)
+        stub = characters.get(holder) if holder else None
+        if stub is None:
+            return None
+        return tables.HolderFacts(
+            culture=stub.culture,
+            culture_group=group_of_culture.get(stub.culture or ""),
+            religion=stub.religion,
+        )
+
     government = {
         title.id: tables.derive_government(
             title_id=title.id,
@@ -264,6 +335,15 @@ def build(
             is_republic=title.id in patricians,
             government_map=government_map,
             mod=label,
+            capital_holding=capital_holding_of(
+                title,
+                plan=plan,
+                county_of_province=county_of_province,
+                own_county=own,
+                live=live,
+            ),
+            holder=holder_facts(title.id),
+            holder_rules=holder_rules,
         )
         for title in flat
         if title.id in live
@@ -294,7 +374,7 @@ def build(
         name_list_of_culture=name_list_of_culture,
         government=government,
         government_map=government_map,
-        own_county=own_counties(roots, live),
+        own_county=own,
         bookmarks=bookmarks,
         placeholder_capital=placeholder,
         bookmark_date=bookmark,
@@ -322,6 +402,7 @@ def load(ctx: Any) -> TitleModel:
         definition_csv=ctx.out_path("map_data", "definition.csv"),
         province_id_map=ctx.config.state_dir / "province_id_map.csv",
         government_map_csv=layers.path("mappings/government_map.csv"),
+        holder_government_csv=layers.path("overrides/holder_government.csv"),
         bookmark_date=ctx.config.bookmark_date,
         barony_set_csv=ctx.config.state_dir / "barony_set.csv",
         prefix=ctx.config.prefix,

@@ -530,6 +530,10 @@ class Ck2CharacterStub:
     death: Date | None = None
     female: bool = False
     name: str | None = None
+    #: top-level ``culture`` / ``religion`` (what the government derivation
+    #: reads off the title holder; dated changes are not tracked).
+    culture: str | None = None
+    religion: str | None = None
 
 
 def read_character_index(directory: Path) -> dict[str, Ck2CharacterStub]:
@@ -543,6 +547,8 @@ def read_character_index(directory: Path) -> dict[str, Ck2CharacterStub]:
             stub = Ck2CharacterStub(id=str(node.key))
             stub.name = _opt_str(node.value.get("name"))
             stub.female = bool(node.value.get("female", False))
+            stub.culture = _opt_str(node.value.get("culture"))
+            stub.religion = _opt_str(node.value.get("religion"))
             for sub in node.value.nodes():
                 if not isinstance(sub.value, Block):
                     continue
