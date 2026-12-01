@@ -366,3 +366,5 @@ Fury"` → rule 6), 1 `modifiers` (see open question 2).
     (`assumed`, its known-fields schema is missing the key), not a converter
     bug — rule 2's output is correct CK3 syntax the engine already accepts
     from its own files.
+
+> Update 2026-12-01: `approx` is now `nearest`, and the 7 `drop` rows are `nearest` too (0 `drop` rows remain); the table, counts and rationale per row are in `docs/mapping_traits_nearest.md`. The counts quoted above are the 2026-09-08 ones.
