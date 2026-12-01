@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..context import Context, StepResult
-from ..titles import history, landless, model
+from ..titles import ck2read, history, landless, model
 from ..titles.text import slug, with_bom
 
 DESCRIPTION = "CK2 holy-order titles -> CK3 common/holy_orders + game-start setup effect"
@@ -43,7 +43,9 @@ LEASABLE = ("castle_holding", "city_holding")
 class Order:
     title: str
     leader: str  # CK2 character id
-    barony: str
+    #: de jure scopes searched, in order, for a barony the engine will lease
+    #: (capital county's duchy, then its kingdom).
+    scopes: tuple[str, ...]
 
 
 def pick_orders(data: model.TitleModel) -> tuple[list[Order], list[tuple[str, str]]]:
@@ -51,7 +53,19 @@ def pick_orders(data: model.TitleModel) -> tuple[list[Order], list[tuple[str, st
     spans = history.holder_spans(data.title_history)
     orders: list[Order] = []
     skipped: list[tuple[str, str]] = []
-    used: set[str] = set()  # a leased barony cannot be leased again
+    landed: dict[str, list[str]] = {}
+    for other, entries in spans.items():
+        if other in data.landless.holy_orders:
+            continue
+        held = history.holder_spans({other: data.title_history[other]}).get(other, [])
+        at = (data.bookmark_date.year, data.bookmark_date.month, data.bookmark_date.day)
+        current = None
+        for when, who in held:
+            if when > at:
+                break
+            current = who
+        if current:
+            landed.setdefault(current, []).append(other)
     for title_id in sorted(data.landless.holy_orders):
         title = data.by_id[title_id]
         if title_id not in data.live_titles:
@@ -67,23 +81,33 @@ def pick_orders(data: model.TitleModel) -> tuple[list[Order], list[tuple[str, st
             own_county=data.own_county,
             live=data.live_titles,
         )
-        barony = next(
-            (
-                b
-                for b in data.plan.by_county.get(county or "", [])
-                if b not in used
-                and (p := data.plan.by_barony.get(b)) is not None
-                and p.placed
-                and model.holding_of_barony(data.plan, b) in LEASABLE
-            ),
-            None,
-        )
-        if barony is None:
-            skipped.append((title_id, f"no free castle/city barony in capital county {county}"))
+        if holder in landed:
+            skipped.append((title_id, f"leader {holder} is already a ruler ({landed[holder][0]})"))
             continue
-        used.add(barony)
-        orders.append(Order(title_id, str(holder), barony))
+        scopes = _scopes(data, county)
+        if not scopes:
+            skipped.append((title_id, f"capital county {county} has no live duchy"))
+            continue
+        orders.append(Order(title_id, str(holder), scopes))
     return orders, skipped
+
+
+def _scopes(data: model.TitleModel, county: str | None) -> tuple[str, ...]:
+    """Live de jure ancestors (duchy, kingdom) of the capital county, nearest first.
+
+    1.21's `create_holy_order` refuses a county-capital barony, a barony whose
+    holder is a baron, and a holder's only title (`verified` in-game
+    2026-12-01), which depends on runtime ownership, so the setup effect
+    searches these scopes for a barony that passes instead of fixing one here.
+    """
+    out: list[str] = []
+    node = data.by_id.get(county or "")
+    node = data.by_id.get(node.parent or "") if node else None
+    while node is not None and len(out) < 2:
+        if node.id in data.live_titles and node.prefix in "dk":
+            out.append(node.id)
+        node = data.by_id.get(node.parent or "")
+    return tuple(out)
 
 
 def var_name(prefix: str, title: str) -> str:
@@ -105,7 +129,8 @@ def render_types(orders: list[Order], prefix: str) -> str:
             "\tgovernment = holy_order_government",
             f"\ttitle = {order.title}",
             "\ttrigger = {",
-            f"\t\tscope:founder = {{ has_variable = {var} }}",
+            # `?=`: vanilla's own game-start effect evaluates every type with no founder
+            f"\t\tscope:founder ?= {{ has_variable = {var} }}",
             "\t}",
             "\tweight = {",
             "\t\tvalue = 100",
@@ -116,10 +141,20 @@ def render_types(orders: list[Order], prefix: str) -> str:
     return "\n".join(lines)
 
 
+BARONY_LIMIT = (
+    "tier = tier_barony",
+    "is_capital_barony = no",
+    "NOT = { is_leased_out = yes }",
+    "title_province = { OR = { has_holding_type = castle_holding has_holding_type = city_holding } }",
+    "county = { exists = holder }",
+)
+
+
 def render_effect(orders: list[Order], prefix: str) -> str:
     lines = [
         "# Creates the CK2 holy orders at game start: leader = the CK2 holder at the",
-        "# bookmark, capital = the first castle/city barony of the title's capital county.",
+        "# bookmark, capital = the first non-capital castle/city barony in the capital county's duchy (then",
+        "# kingdom), taken over by its county's holder as vanilla does.",
         f"{prefix}_set_up_holy_orders_effect = {{",
     ]
     for order in orders:
@@ -129,22 +164,62 @@ def render_effect(orders: list[Order], prefix: str) -> str:
             "\tif = {",
             "\t\tlimit = {",
             f"\t\t\texists = {leader}",
-            f"\t\t\t{leader} = {{ is_alive = yes }}",
-            f"\t\t\texists = title:{order.barony}",
+            f"\t\t\t{leader} = {{ is_alive = yes is_ruler = no }}",
             f"\t\t\ttitle:{order.title} = {{ NOT = {{ exists = holder }} }}",
             "\t\t}",
             f"\t\t{leader} = {{",
             "\t\t\tsave_scope_as = leader",
             f"\t\t\tset_variable = {{ name = {var} days = 10 }}",
             "\t\t}",
-            f"\t\ttitle:{order.barony} = {{ save_scope_as = barony }}",
-            "\t\tcreate_holy_order = {",
-            "\t\t\tleader = scope:leader",
-            "\t\t\tfounder = scope:leader",
-            "\t\t\trandom_holy_order_type = military",
-            "\t\t\tcapital = scope:barony",
-            "\t\t\tsave_scope_as = new_holy_order",
+        ]
+        for index, scope in enumerate(order.scopes):
+            guard = ["\t\tif = {"]
+            if index:
+                guard += ["\t\t\tlimit = { NOT = { exists = scope:barony } }"]
+            else:
+                guard += ["\t\t\tlimit = { always = yes }"]
+            lines += guard + [
+                f"\t\t\ttitle:{scope} = {{",
+                "\t\t\t\trandom_in_de_jure_hierarchy = {",
+                "\t\t\t\t\tlimit = {",
+                *[f"\t\t\t\t\t\t{cond}" for cond in BARONY_LIMIT],
+                "\t\t\t\t\t}",
+                "\t\t\t\t\tsave_scope_as = barony",
+                "\t\t\t\t}",
+                "\t\t\t}",
+                "\t\t}",
+            ]
+        lines += [
+            "\t\tif = {",
+            "\t\t\tlimit = { exists = scope:barony }",
+            # as vanilla's set_up_historical_military_orders_effect does: the county's holder
+            # takes the barony first, because the engine only leases from a holder above baron
+            "\t\t\tscope:barony = {",
+            "\t\t\t\tcreate_title_and_vassal_change = {",
+            "\t\t\t\t\ttype = revoked",
+            "\t\t\t\t\tsave_scope_as = change",
+            "\t\t\t\t\tadd_claim_on_loss = no",
+            "\t\t\t\t}",
+            "\t\t\t\tchange_title_holder = {",
+            "\t\t\t\t\tholder = scope:barony.county.holder",
+            "\t\t\t\t\tchange = scope:change",
+            "\t\t\t\t}",
+            "\t\t\t\tresolve_title_and_vassal_change = scope:change",
+            "\t\t\t}",
+            "\t\t\tcreate_holy_order = {",
+            "\t\t\t\tleader = scope:leader",
+            "\t\t\t\tfounder = scope:leader",
+            "\t\t\t\trandom_holy_order_type = military",
+            "\t\t\t\tcapital = scope:barony",
+            "\t\t\t\tsave_scope_as = new_holy_order",
+            "\t\t\t}",
+            # evidence in the game log that the order exists (docs/step_landless_titles.md)
+            f"\t\t\tif = {{ limit = {{ title:{order.title} = {{ exists = holder }} }} "
+            f'debug_log = "{prefix}_holy_order created {order.title}" }}',
+            f'\t\t\telse = {{ debug_log = "{prefix}_holy_order FAILED {order.title}" }}',
             "\t\t}",
+            f'\t\telse = {{ debug_log = "{prefix}_holy_order NO BARONY {order.title}" }}',
+            "\t\tclear_saved_scope = barony",
             "\t}",
         ]
     lines += ["}", ""]
@@ -159,6 +234,7 @@ def render_event(prefix: str) -> str:
             "",
             f"{ns}.1 = {{",
             "\thidden = yes",
+            "\tscope = none",
             "\timmediate = {",
             f"\t\t{prefix}_set_up_holy_orders_effect = yes",
             "\t}",

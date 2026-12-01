@@ -234,6 +234,18 @@ class _TitleWriter:
                     f"CK2 {key} = {self._short(value)}: a holy order is created at game "
                     "start by common/holy_orders (steps.holy_orders), never held from history",
                 )
+            elif (
+                key == "liege"
+                and kind == landless.FAMILY
+                and (self.cfg.government.get(title) or GovernmentChoice("", "")).government
+                != "republic_government"
+            ):
+                # vanilla's stand-alone merchant families have no liege (51 of 289)
+                out.comment(
+                    0,
+                    f"CK2 liege = {value} dropped: a merchant_government family has no "
+                    "liege in vanilla, only a republic one does",
+                )
             elif key == "holder":
                 has_holder = True
                 out.line(0, self._holder(title, date, node))

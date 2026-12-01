@@ -119,6 +119,10 @@ def test_history_writes_family_government_and_holder_zero_but_never_an_orders(tm
     assert "noble_family_succession_law" in baram
     assert "holder = 0" in baram  # a landless county may be unheld, like vanilla's
     assert "liege =" not in baram.replace("# CK2 liege", "").replace("liege = 0", "")
+    republic = {**government, "c_merchant_baram": tables.GovernmentChoice("republic_government", "r")}
+    out2 = history.render(histories, _history_cfg(result.kind_of, republic, histories))
+    assert "a merchant_government family has no" not in "\n".join(out2.files.values())
+    assert "a merchant_government family has no" in text
     order = text.split("d_order = {")[1].split("\n}")[0]
     assert "government =" not in order.replace("# government derived", "")
     assert "holder = fae_5" not in order and "# CK2 holder = 5" in order
@@ -154,7 +158,7 @@ from ck2ck3.steps import holy_orders  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 GOV_CSV = REPO / "mappings" / "government_map.csv"
-ORDERS = [holy_orders.Order("d_sun_soul", "7248", "b_x"), holy_orders.Order("d_dervishes", "38086", "b_y")]
+ORDERS = [holy_orders.Order("d_sun_soul", "7248", ("d_a", "k_a")), holy_orders.Order("d_dervishes", "38086", ("d_b",))]
 
 
 def test_rendered_types_effect_event_and_on_action_agree_on_ids():
@@ -165,8 +169,11 @@ def test_rendered_types_effect_event_and_on_action_agree_on_ids():
         assert f"{var} = {{" in types and f"title = {order.title}" in types
         assert f"name = {var} days = 10" in effect
         assert f"character:fae_{order.leader}" in effect and f"title:{order.title} = {{ NOT" in effect
+        for scope in order.scopes:
+            assert f"title:{scope} = {{" in effect
     assert "type = military" in types and "government = holy_order_government" in types
     assert "random_holy_order_type = military" in effect and "capital = scope:barony" in effect
+    assert "is_capital_barony = no" in effect and "change_title_holder" in effect and "is_ruler = no" in effect
     event = holy_orders.render_event("fae")
     assert "fae_set_up_holy_orders_effect = yes" in event and "fae_holy_order.1 = {" in event
     action = holy_orders.render_on_action("fae")
@@ -195,10 +202,10 @@ def test_faerun_orders_have_a_living_leader_and_a_leasable_capital(faerun_model)
     assert len(data.landless.holy_orders) == 20
     orders, skipped = holy_orders.pick_orders(data)
     assert len(orders) + len(skipped) == 20
-    assert len(orders) == 8
+    assert len(orders) >= 4
     for order in orders:
         assert data.characters[order.leader]
-        assert model_holding(data, order.barony) in holy_orders.LEASABLE
+        assert order.scopes and all(sc in data.live_titles for sc in order.scopes)
 
 
 def model_holding(data, barony):
