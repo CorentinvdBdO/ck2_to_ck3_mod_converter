@@ -62,5 +62,5 @@ def test_bookmarks_mints_the_dynasty_id_through_ids():
 
 def test_fae_id_is_idempotent():
     """A CK2 id that already carries the prefix must not gain a second one."""
-    assert ids.fae_id("fae_7743") == "fae_7743"
-    assert ids.fae_id(7743) == "fae_7743"
+    assert ids.fae_id("fae_7743", "fae") == "fae_7743"
+    assert ids.fae_id(7743, "fae") == "fae_7743"

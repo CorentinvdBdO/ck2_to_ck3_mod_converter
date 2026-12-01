@@ -81,7 +81,9 @@ class CharacterPort:
     """Converts character blocks; accumulates counts, drops and facts."""
 
     tables: Tables
-    prefix: str = "fae"
+    prefix: str = field(kw_only=True)
+    #: mod name for generated comments (`[mod] short_name`)
+    label: str = field(kw_only=True)
     report: PortReport = field(default_factory=PortReport)
     facts: dict[str, CharacterFacts] = field(default_factory=dict)
     #: CK2 id -> CK3 id, handed to the titles-history lane through ``ctx.data``.
@@ -257,7 +259,7 @@ class CharacterPort:
         if rule.form in WRAPPED_FORMS:
             emitted = self._shape(node, rule, facts, level=level)
             if emitted is None:
-                self._drop(out, node, level, _value_reason(rule))
+                self._drop(out, node, level, _value_reason(rule, self.label))
                 return
             if emitted.key == "set_immortal_age":
                 # CK2 `immortal_age = N` makes the character immortal with the
@@ -280,7 +282,7 @@ class CharacterPort:
 
         emitted = self._shape(node, rule, facts, level=level)
         if emitted is None:
-            self._drop(out, node, level, _value_reason(rule))
+            self._drop(out, node, level, _value_reason(rule, self.label))
             return
         out.add(carry_comments(node, emitted))
         self._note_fact(node, rule, facts)
@@ -329,7 +331,7 @@ class CharacterPort:
             return
         emitted = self._shape(node, rule, facts, level="effect")
         if emitted is None:
-            self._drop(out, node, "effect", _value_reason(rule))
+            self._drop(out, node, "effect", _value_reason(rule, self.label))
             return
         out.add(carry_comments(node, emitted))
         self._note_fact(node, rule, facts)
@@ -554,14 +556,15 @@ VALUE_REASONS = {
     ),
     "nickname": (
         "nickname has no CK3 id in mappings/nicknames.csv; "
-        "Faerun defines it in its own common/nicknames"
+        "{mod} defines it in its own common/nicknames"
     ),
     "char_modifier": "CK2 modifier block has no `name`",
 }
 
 
-def _value_reason(rule: KeyRule) -> str:
-    return VALUE_REASONS.get(rule.form, rule.note or "value has no CK3 equivalent")
+def _value_reason(rule: KeyRule, mod: str) -> str:
+    reason = VALUE_REASONS.get(rule.form, rule.note or "value has no CK3 equivalent")
+    return reason.replace("{mod}", mod)
 
 
 def _looks_like_scope(node: Node) -> bool:
@@ -573,9 +576,9 @@ def _looks_like_scope(node: Node) -> bool:
 
 
 # -- module-level convenience ---------------------------------------------
-def convert_character(node: Node, tables: Tables, prefix: str = "fae") -> Node:
+def convert_character(node: Node, tables: Tables, prefix: str, label: str) -> Node:
     """Convert a single character block with a throwaway port (for tests)."""
-    return CharacterPort(tables=tables, prefix=prefix).convert_character(node)
+    return CharacterPort(tables=tables, prefix=prefix, label=label).convert_character(node)
 
 
 def convert_character_file(
@@ -603,10 +606,10 @@ def convert_character_file(
     return block
 
 
-def output_name(ck2_name: str, prefix: str = "fae") -> str:
+def output_name(ck2_name: str, prefix: str) -> str:
     """CK2 file name -> CK3 file name, keeping the id range readable.
 
-    >>> output_name("1-1000 Miscellaneous.txt")
+    >>> output_name("1-1000 Miscellaneous.txt", "fae")
     'fae_1-1000_miscellaneous.txt'
     """
     stem = Path(ck2_name).stem

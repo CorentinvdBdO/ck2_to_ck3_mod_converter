@@ -38,7 +38,7 @@ OUTPUTS: tuple[str, ...] = (
     "common/religion/religion_types",
     "common/religion/religion_family_types",
     "common/religion/holy_site_types",
-    "common/modifier_definition_formats/fae_faith_opinions.txt",
+    "common/modifier_definition_formats/{prefix}_faith_opinions.txt",
 )
 
 #: A CK2 religion-group child block is a *religion* when it carries one of
@@ -293,10 +293,10 @@ def read_ck2_religions(ck2_mod: Path) -> list[CK2ReligionGroup]:
 #: Where the `map` step records which counties actually got a barony. This
 #: step runs before `titles`, so it cannot ask the title model which counties
 #: survived; this CSV is the same evidence `titles` places baronies from.
-BARONY_SET_CSV = "docs/evidence/barony_set.csv"
+BARONY_SET_CSV = "barony_set.csv"  # in Config.state_dir
 
 
-def read_live_counties(root: Path) -> set[str]:
+def read_live_counties(state_dir: Path) -> set[str]:
     """Counties the `map` step placed at least one barony in.
 
     A county with no barony is dropped by the `titles` step, so a holy site on
@@ -306,7 +306,7 @@ def read_live_counties(root: Path) -> set[str]:
     before the map step degrades to the old behaviour rather than emitting
     nothing.
     """
-    path = root / BARONY_SET_CSV
+    path = state_dir / BARONY_SET_CSV
     if not path.is_file():
         return set()
     with path.open(encoding="utf-8-sig", newline="") as handle:
@@ -934,7 +934,7 @@ def run(ctx: Context) -> StepResult:
             skipped=True,
         )
     religions = [r for g in groups for r in g.religions]
-    live_counties = read_live_counties(REPO_ROOT)
+    live_counties = read_live_counties(ctx.config.state_dir)
     sites, dropped_sites = read_holy_sites(ctx.config.ck2_mod, live_counties)
     for pair in dropped_sites:
         ctx.warn(

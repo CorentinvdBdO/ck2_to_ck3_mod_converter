@@ -74,12 +74,18 @@ def run(ctx: Context) -> StepResult:
             f"localization/english/{ctx.config.prefix}_titles_l_english.yml", loc
         )
 
-    # the id map and the lost-province report are evidence for THIS repo, not
-    # files of the generated mod, so they do not go through ctx.write_*
+    # the id map and barony set are step-to-step state (`Config.state_dir`), the
+    # lost-province report is evidence for THIS repo; neither is a file of the
+    # generated mod, so they do not go through ctx.write_*
     evidence = report.pop("_evidence", {})
     if not ctx.dry_run:
         for name, text in evidence.items():
-            path = layers.REPO_ROOT / "docs" / "evidence" / name
+            folder = (
+                ctx.config.state_dir
+                if name in map_build.STATE_FILES
+                else layers.REPO_ROOT / "docs" / "evidence"
+            )
+            path = folder / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="")
 

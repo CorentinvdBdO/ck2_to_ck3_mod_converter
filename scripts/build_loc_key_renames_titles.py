@@ -72,10 +72,10 @@ def main() -> int:
     data = model.build(
         ck2_mod=config.ck2_mod,
         definition_csv=config.out / "map_data" / "definition.csv",
-        province_id_map=ROOT / "docs" / "evidence" / "province_id_map.csv",
+        province_id_map=ROOT / "build" / "fae" / "state" / "province_id_map.csv",
         government_map_csv=ROOT / "mappings" / "government_map.csv",
         bookmark_date=config.bookmark_date,
-        barony_set_csv=ROOT / "docs" / "evidence" / "barony_set.csv",
+        barony_set_csv=ROOT / "build" / "fae" / "state" / "barony_set.csv",
         prefix=config.prefix,
     )
     table = rows(data, config.prefix)

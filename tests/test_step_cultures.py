@@ -14,6 +14,7 @@ from ck2ck3.config import Config
 from ck2ck3.context import Context
 from ck2ck3.pdx import Block, Node, parse, parse_file, write
 from ck2ck3.pdx.encoding import CK3_ENCODING
+from ck2ck3 import steps as steps_pkg
 from ck2ck3.steps import cultures as step
 
 REPO = Path(__file__).resolve().parents[1]
@@ -351,7 +352,7 @@ def test_name_list_of_a_bare_culture_is_just_the_names(groups):
 
 # -- ethnicities and opinion formats ----------------------------------------
 def test_placeholder_ethnicity_inherits_a_vanilla_one():
-    text = write(step.build_placeholder_ethnicities(["orc", "elf"]))
+    text = write(step.build_placeholder_ethnicities(["orc", "elf"], "fae"))
     assert "fae_placeholder_orc = {" in text
     assert f'template = "{step.PLACEHOLDER_ETHNICITY_BASE}"' in text
     assert "# TODO real ethnicity for race orc" in text
@@ -378,7 +379,7 @@ def test_outputs_match_what_the_step_writes(tmp_path: Path, groups):
     for path in result.written:
         rel = path.relative_to(tmp_path).as_posix()
         assert any(
-            rel == owned or rel.startswith(f"{owned}/") for owned in step.OUTPUTS
+            rel == owned or rel.startswith(f"{owned}/") for owned in steps_pkg.owned_outputs(step, config.prefix)
         ), rel
 
 

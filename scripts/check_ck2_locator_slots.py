@@ -164,11 +164,11 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     positions = ck2read.read_positions(ck2_map / "positions.txt")
-    raster = ck3_id_raster(mod_dir, repo / "docs/evidence/province_id_map.csv")
+    raster = ck3_id_raster(mod_dir, repo / "build/fae/state/province_id_map.csv")
     cent = centroids(raster)
     caps = capital_ids(
-        repo / "docs/evidence/barony_set.csv",
-        repo / "docs/evidence/province_id_map.csv",
+        repo / "build/fae/state/barony_set.csv",
+        repo / "build/fae/state/province_id_map.csv",
     )
     print(f"{len(caps)} county-capital baronies, {len(positions)} CK2 position blocks")
 

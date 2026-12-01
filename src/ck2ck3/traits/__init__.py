@@ -8,7 +8,6 @@ the CK2 mod.
 from .conflicts import TraitConflicts, read_trait_conflicts
 from .convert import (
     CK3_BASE_LIFE_EXPECTANCY,
-    GROUP_PREFIX,
     Converted,
     Rename,
     TraitConverter,
@@ -33,7 +32,6 @@ __all__ = [
     "CK3_BASE_LIFE_EXPECTANCY",
     "CK3_ICON_DIR",
     "Converted",
-    "GROUP_PREFIX",
     "Mapping",
     "Plan",
     "RaceLifespan",

@@ -152,7 +152,7 @@ class HistoryConfig:
     dead_titles: Mapping[str, str] = field(default_factory=dict)
     #: title -> holder timeline, from :func:`holder_spans`.
     spans: Spans = field(default_factory=dict)
-    prefix: str = "fae"
+    prefix: str = field(kw_only=True)
     #: county-capital baronies: CK3 executes their history on the county and
     #: logs "Trying to execute history in b_x capital barony title" otherwise.
     capital_baronies: frozenset[str] = frozenset()

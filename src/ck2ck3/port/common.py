@@ -50,7 +50,7 @@ def is_date_key(key: str) -> bool:
     return len(parts) == DATE_PARTS and all(p.isdigit() and p for p in parts)
 
 
-def fae_id(value: object, prefix: str = "fae") -> str:
+def fae_id(value: object, prefix: str) -> str:
     """The CK3 id for a CK2 character or dynasty id.
 
     Coordinator decision (``docs/DECISIONS.md``): every converted character and
@@ -58,9 +58,9 @@ def fae_id(value: object, prefix: str = "fae") -> str:
     (33104 of 71124 vanilla history ids are non-numeric) and the prefix makes a
     collision with vanilla's numeric space impossible.
 
-    >>> fae_id(2576)
+    >>> fae_id(2576, "fae")
     'fae_2576'
-    >>> fae_id("fae_2576")
+    >>> fae_id("fae_2576", "fae")
     'fae_2576'
     """
     text = str(value)

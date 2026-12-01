@@ -30,7 +30,7 @@ Usage::
 
 ``--before``/``--after`` are **mod roots** (the folder holding ``map_data``).
 ``--barony-set-before`` points at the other build's
-``docs/evidence/barony_set.csv`` when it is not next to the mod; without it
+``build/fae/state/barony_set.csv`` when it is not next to the mod; without it
 the barony comparison is skipped.
 """
 
@@ -335,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--after", type=Path, required=True, help="mod root")
     ap.add_argument("--barony-set-before", type=Path)
     ap.add_argument("--barony-set-after", type=Path,
-                    default=Path("docs/evidence/barony_set.csv"))
+                    default=Path("build/fae/state/barony_set.csv"))
     ap.add_argument("--area-tolerance", type=float, default=0.20)
     ap.add_argument("--water-level", type=int, default=4883,
                     help="[map.heightmap] ck3_water_level of the after build")

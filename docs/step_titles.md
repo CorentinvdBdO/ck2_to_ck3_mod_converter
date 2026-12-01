@@ -90,7 +90,7 @@ title and it is legal.
 `place.build_plan()` picks one of two modes automatically.
 
 - **`barony_set`** — lane `baronies` has published
-  `docs/evidence/barony_set.csv` (`county,barony,holding,built_date,seed_source,pixels,status`)
+  `build/fae/state/barony_set.csv` (`county,barony,holding,built_date,seed_source,pixels,status`)
   and `map_data/definition.csv` names its rows `b_<barony>`. Placed = rows with
   status `placed` or `override`; the province id is the `definition.csv` row of
   that name.
@@ -98,7 +98,7 @@ title and it is legal.
   CK2 province (i.e. per county) named after the CK2 province. One barony per
   county is placed — the **county capital**, i.e. the first barony in CK2
   `landed_titles` order that has a built holding at the bookmark date — and it
-  takes that county's province id from `docs/evidence/province_id_map.csv`.
+  takes that county's province id from `build/fae/state/province_id_map.csv`.
   CK2 has no explicit county-capital key (`capital` in `landed_titles` is a
   *province id*), so declaration order is the only signal.
 

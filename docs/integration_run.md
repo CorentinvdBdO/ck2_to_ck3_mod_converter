@@ -111,7 +111,7 @@ file (e.g. `scripts/check_ck2_locator_slots.py`) is already safe.
 | `docs/evidence/tiger_full_2026-09-08_summary.txt` | the committed extract: every error/fatal block, plus the by-kind counts. The raw report is gitignored |
 | `docs/evidence/characters_integrity.csv` | referential problems in `history/characters` (currently one class, 8 rows) |
 | `docs/evidence/characters_dropped_keys.csv` | every CK2 key the character port commented out, with the reason and a count |
-| `docs/evidence/barony_set.csv` | which counties got a barony — also read by `titles` and `religions` |
+| `build/fae/state/barony_set.csv` | which counties got a barony — also read by `titles` and `religions` |
 
 ## Running one step
 
@@ -139,6 +139,6 @@ silently when the producer did not run in the same pass:
   alone it asserts whatever is on disk from the previous run. It skips
   outright, rather than writing an empty file, when there is no bookmark.
 
-`religions` reads `docs/evidence/barony_set.csv` (the `map` step's output) to
+`religions` reads `build/fae/state/barony_set.csv` (the `map` step's output) to
 avoid a holy site on a county `titles` will drop; with no such file it filters
 nothing.

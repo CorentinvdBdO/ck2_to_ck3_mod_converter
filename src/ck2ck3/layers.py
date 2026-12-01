@@ -56,6 +56,8 @@ KEY_COLUMNS: dict[str, tuple[str, ...]] = {
 }
 
 _addons: tuple[Path, ...] = ()
+#: Bumped by every `configure`; readers that cache a parsed table key on it.
+generation = 0
 _cache_dir: Path | None = None
 _resolved: dict[str, Path] = {}
 
@@ -66,7 +68,8 @@ class LayerError(Exception):
 
 def configure(addons: Iterable[Path] = ()) -> None:
     """Select the active add-ons (replaces any earlier selection)."""
-    global _addons, _cache_dir
+    global _addons, _cache_dir, generation
+    generation += 1
     new = tuple(Path(a).resolve() for a in addons)
     for a in new:
         if not a.is_dir():

@@ -51,7 +51,7 @@ OVERRIDES_HEADER = """\
 # fabricated behaviour.
 #
 # Columns:
-#   ck2_id  - the CK2 province numeric id (docs/evidence/province_id_map.csv
+#   ck2_id  - the CK2 province numeric id (build/fae/state/province_id_map.csv
 #             has the CK2<->CK3 mapping; river_valley_candidates.csv has the
 #             measurement every row here was proposed from)
 #   action  - valley (the only action; kept as a column for schema parity

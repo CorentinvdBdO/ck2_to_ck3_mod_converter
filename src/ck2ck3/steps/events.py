@@ -913,7 +913,8 @@ def convert_event(
 def render_event(
     converted: ConvertedEvent,
     reachable_ids: frozenset[str] = frozenset(),
-    prefix: str = "fae",
+    *,
+    prefix: str,
 ) -> Node:
     """The Node actually written: the live body, or an inert stub + draft.
 
@@ -1026,7 +1027,7 @@ def write_events(
         for ns in file_namespaces:
             top.append(Node(key="namespace", op="=", value=ns))
         for conv in sorted(group, key=lambda c: (c.namespace, _num(c.ck3_id))):
-            top.append(render_event(conv, reachable_ids, prefix))
+            top.append(render_event(conv, reachable_ids, prefix=prefix))
             counts["live" if conv.live else "stub"] += 1
         stem = _file_stem(source_rel)
         written.append(ctx.write_script(

@@ -79,7 +79,7 @@ def main(argv: list[str]) -> int:
         ck3_traits_file=config.ck3_game / "common" / "traits" / "00_traits.txt"
     )
     plan = build_plan(mod, tables)
-    converted, converter = convert_plan(plan, tables)
+    converted, converter = convert_plan(plan, tables, f"{config.prefix}_")
 
     write_csv(
         ROOT / "addons" / "faerun" / "mappings" / "trait_ck2_to_ck3.csv",
@@ -117,7 +117,7 @@ def main(argv: list[str]) -> int:
         ],
     )
     live = {n: plan.traits[n] for n in plan.traits if n in set(plan.live())}
-    groups = trait_groups(live)
+    groups = trait_groups(live, f"{config.prefix}_")
     write_csv(
         ROOT / "docs" / "evidence" / "traits_groups.csv",
         ["ck2_trait", "ck3_group", "level"],

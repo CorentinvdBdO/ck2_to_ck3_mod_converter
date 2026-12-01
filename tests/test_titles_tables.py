@@ -49,7 +49,7 @@ def test_government_map_csv_loads_and_skips_the_flag_rows():
 
 def test_explicit_ck2_government_wins():
     mapping = tables.load_government_map(GOV_CSV)
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="k_x",
         keywords={"tribe": True},
         explicit_ck2="merchant_republic_government",
@@ -73,7 +73,7 @@ def test_explicit_ck2_government_wins():
 )
 def test_government_from_the_title_flags(keywords, expected):
     assert (
-        tables.derive_government(title_id="k_x", keywords=keywords).government
+        tables.derive_government(mod="Faerun", title_id="k_x", keywords=keywords).government
         == expected
     )
 
@@ -81,14 +81,14 @@ def test_government_from_the_title_flags(keywords, expected):
 def test_flag_order_is_mercenary_before_tribe():
     # e_pirates sets pirate, landless, primary AND tribe; the specific flag has
     # to win over the generic tribal one.
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="e_pirates", keywords={"pirate": True, "tribe": True}
     )
     assert choice.government == "landless_adventurer_government"
 
 
 def test_a_republics_txt_title_is_a_republic():
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="b_baram", keywords={}, is_republic=True
     )
     assert choice.government == "republic_government"
@@ -96,7 +96,7 @@ def test_a_republics_txt_title_is_a_republic():
 
 
 def test_an_unmappable_ck2_government_falls_back_and_says_so():
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="k_x", keywords={}, explicit_ck2="nomadic_government"
     )
     assert choice.government == "feudal_government"

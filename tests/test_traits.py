@@ -218,7 +218,7 @@ def test_group_level_from_a_numeric_family(tables):
         pagan_branch_3 = { opposites = { pagan_branch_1 pagan_branch_2 } }
         """
     )
-    groups = trait_groups({n.key: n.value for n in doc.nodes()})
+    groups = trait_groups({n.key: n.value for n in doc.nodes()}, "fae_")
     assert groups == {
         "pagan_branch_1": ("fae_pagan_branch", 1),
         "pagan_branch_2": ("fae_pagan_branch", 2),
@@ -235,7 +235,7 @@ def test_group_level_from_declaration_order(tables):
         dragon_adult = { opposites = { dragon_wyrmling dragon_young } }
         """
     )
-    groups = trait_groups({n.key: n.value for n in doc.nodes()})
+    groups = trait_groups({n.key: n.value for n in doc.nodes()}, "fae_")
     assert groups["dragon_wyrmling"] == ("fae_dragon", 1)
     assert groups["dragon_adult"] == ("fae_dragon", 3)
 
@@ -249,14 +249,14 @@ def test_alternatives_without_a_shared_token_get_no_group():
         asexual = { opposites = { homosexual bisexual } }
         """
     )
-    assert trait_groups({n.key: n.value for n in doc.nodes()}) == {}
+    assert trait_groups({n.key: n.value for n in doc.nodes()}, "fae_") == {}
 
 
 def test_a_pair_is_never_a_group():
     doc = pdx.parse(
         "brave = { opposites = { craven } }\ncraven = { opposites = { brave } }"
     )
-    assert trait_groups({n.key: n.value for n in doc.nodes()}) == {}
+    assert trait_groups({n.key: n.value for n in doc.nodes()}, "fae_") == {}
 
 
 def test_two_cliques_claiming_one_token_do_not_merge():
@@ -270,7 +270,7 @@ def test_two_cliques_claiming_one_token_do_not_merge():
         warlock_old_one = { opposites = { warlock_fey warlock_fiend } }
         """
     )
-    groups = trait_groups({n.key: n.value for n in doc.nodes()})
+    groups = trait_groups({n.key: n.value for n in doc.nodes()}, "fae_")
     assert len({g for g, _ in groups.values()}) == 2
 
 
@@ -384,7 +384,7 @@ def test_vanilla_traits_are_never_redefined(tables, tmp_path):
         ("homosexual", "homosexual")
     ]
     assert [d.ck2_trait for d in plan.drops] == ["envious"]
-    converted, _ = convert_plan(plan, tables)
+    converted, _ = convert_plan(plan, tables, "fae_")
     assert converted == []
 
 
@@ -397,7 +397,7 @@ def test_opposites_that_all_vanish_emit_no_empty_block(tables, tmp_path):
         "custom_test_trait = { opposites = { no_such_trait } }\n", encoding="utf-8"
     )
     plan = build_plan(tmp_path, tables)
-    converted, _ = convert_plan(plan, tables)
+    converted, _ = convert_plan(plan, tables, "fae_")
     assert converted[0].block.get("opposites") is None
 
 
@@ -450,7 +450,7 @@ def test_faerun_dedupe_and_classification(tables):
 @pytest.mark.slow
 def test_faerun_conversion_is_reparsable_and_complete(tables):
     plan = build_plan(FAERUN, tables)
-    converted, converter = convert_plan(plan, tables)
+    converted, converter = convert_plan(plan, tables, "fae_")
     assert len(converted) == 400
     assert sum(1 for c in converted if c.kind == "race_trait") == 117
     block = pdx.Block(multiline=True)

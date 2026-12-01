@@ -35,7 +35,7 @@ def convert(text: str, tables: Tables) -> tuple[str, CharacterPort]:
     doc = parse(text)
     node = doc.entries[0]
     assert isinstance(node, Node)
-    port = CharacterPort(tables=tables)
+    port = CharacterPort(tables=tables, prefix="fae", label="Faerun")
     return write(Block(entries=[port.convert_character(node)])), port
 
 
@@ -63,14 +63,14 @@ def test_id_prefixing_covers_key_and_every_reference(tables: Tables) -> None:
 
 
 def test_fae_id_is_idempotent() -> None:
-    assert fae_id(7) == "fae_7"
-    assert fae_id("fae_7") == "fae_7"
+    assert fae_id(7, "fae") == "fae_7"
+    assert fae_id("fae_7", "fae") == "fae_7"
     assert fae_id(7, prefix="fk") == "fk_7"
 
 
 def test_output_name_keeps_the_id_range_readable() -> None:
-    assert output_name("1-1000 Miscellaneous.txt") == "fae_1-1000_miscellaneous.txt"
-    assert output_name("39001-40000 Ra-Khati and Khazari.txt") == (
+    assert output_name("1-1000 Miscellaneous.txt", "fae") == "fae_1-1000_miscellaneous.txt"
+    assert output_name("39001-40000 Ra-Khati and Khazari.txt", "fae") == (
         "fae_39001-40000_ra-khati_and_khazari.txt"
     )
 
@@ -303,7 +303,7 @@ def test_two_ck2_traits_deduping_to_one_ck3_trait_conflict(tables: Tables) -> No
     `lifestyle_hunter`: the second is commented, not redefined twice."""
     from ck2ck3.traits import TraitConflicts
 
-    port = CharacterPort(tables=tables, conflicts=TraitConflicts())
+    port = CharacterPort(tables=tables, prefix="fae", label="Faerun", conflicts=TraitConflicts())
     doc = parse("1 = { trait = hunter trait = falconer }")
     out = write(Block(entries=[port.convert_character(doc.entries[0])]))
     assert out.count("trait = lifestyle_hunter") == 1
@@ -318,7 +318,7 @@ def test_opposite_ck3_traits_after_a_dedupe_conflict(tables: Tables) -> None:
     from ck2ck3.traits import TraitConflicts
 
     conflicts = TraitConflicts(opposites={"sadistic": frozenset({"compassionate"})})
-    port = CharacterPort(tables=tables, conflicts=conflicts)
+    port = CharacterPort(tables=tables, prefix="fae", label="Faerun", conflicts=conflicts)
     doc = parse("1 = { trait = cruel trait = kind }")
     out = write(Block(entries=[port.convert_character(doc.entries[0])]))
     assert "trait = sadistic" in out
@@ -329,7 +329,7 @@ def test_opposite_ck3_traits_after_a_dedupe_conflict(tables: Tables) -> None:
 
 def test_no_conflict_check_when_conflicts_is_none(tables: Tables) -> None:
     """``conflicts=None`` (the dataclass default) disables the check."""
-    port = CharacterPort(tables=tables)
+    port = CharacterPort(tables=tables, prefix="fae", label="Faerun")
     doc = parse("1 = { trait = hunter trait = falconer }")
     out = write(Block(entries=[port.convert_character(doc.entries[0])]))
     assert out.count("trait = lifestyle_hunter") == 2
@@ -344,7 +344,7 @@ def test_leveled_trait_conflict_from_real_ck3_opposites(tables: Tables) -> None:
     from ck2ck3.traits import read_trait_conflicts
 
     conflicts = read_trait_conflicts(CK3_GAME / "common" / "traits")
-    port = CharacterPort(tables=tables, conflicts=conflicts)
+    port = CharacterPort(tables=tables, prefix="fae", label="Faerun", conflicts=conflicts)
     doc = parse("1 = { trait = slow trait = imbecile }")
     out = write(Block(entries=[port.convert_character(doc.entries[0])]))
     assert "trait = intellect_bad_2" in out

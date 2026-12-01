@@ -38,9 +38,9 @@ COMMENT_ONLY: dict[str, str] = {
     "controls_religion": "faith-side in CK3: religious_head = <title> on the faith",
     "pentarchy": "CK3 has one tenet_pentarchy on the faith, no title flag",
     "rebel": "CK3 rebels are common/factions, not a title flag",
-    "monster": "Faerun-custom playability flag; no CK3 analogue",
-    "planar": "Faerun-custom plane flag; no CK3 analogue",
-    "spectator": "Faerun-custom playability flag; no CK3 analogue",
+    "monster": "{mod}-custom playability flag; no CK3 analogue",
+    "planar": "{mod}-custom plane flag; no CK3 analogue",
+    "spectator": "{mod}-custom playability flag; no CK3 analogue",
     "purple_born_heirs": "CK3 models this with traditions/legitimacy, not a title key",
     "has_top_de_jure_capital": "CK2 title-creation bookkeeping; CK3 derives it",
     "top_de_jure_capital": "CK2 title-creation bookkeeping; CK3 derives it",
@@ -53,7 +53,7 @@ COMMENT_ONLY: dict[str, str] = {
     "monthly_income": "CK2 mercenary bookkeeping; no CK3 key",
     "extra_ai_eval_troops": "CK2 AI bookkeeping; no CK3 key",
     "creation_requires_capital": "port the trigger to can_create (lane events-decisions)",
-    "name_tier": "Faerun tier naming; CK3 route is common/flavorization",
+    "name_tier": "{mod} tier naming; CK3 route is common/flavorization",
 }
 
 #: CK2 keys that move to ``history/titles`` (the government derivation reads
@@ -131,9 +131,9 @@ class LandedConfig:
     own_county: Mapping[str, str]
     #: the county used as a placeholder capital for a landless title.
     placeholder_capital: str
-    prefix: str = "fae"
+    prefix: str
     #: Mod name used in the file header comment (`[mod] short_name`).
-    label: str = "Faerun"
+    label: str
 
 
 def _flag(value: object) -> bool | None:
@@ -349,6 +349,7 @@ class _Renderer:
             if _flag(kw.get(key)):
                 out.comment(indent, f"CK2 {key} = yes -> {reason}")
         for key, reason in COMMENT_ONLY.items():
+            reason = reason.replace("{mod}", self.cfg.label)
             if key not in kw:
                 continue
             value = str(kw[key]).strip('"')

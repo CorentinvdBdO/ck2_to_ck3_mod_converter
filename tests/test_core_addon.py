@@ -182,6 +182,30 @@ def test_a_missing_addon_directory_is_an_error(tmp_path):
         Config.load(path)
 
 
+def test_state_dir_is_per_mod_and_not_evidence(tmp_path):
+    path = tmp_path / "c.toml"
+    text = CONFIG.replace('[addons]\npaths = ["{addon}"]\n', "").format(
+        ck2_game=tmp_path, ck2_mod=tmp_path, ck3_game=tmp_path, out=tmp_path / "o"
+    )
+    path.write_text(text)
+    cfg = Config.load(path)
+    assert cfg.state_dir == REPO / "build" / "mini" / "state"
+    assert "evidence" not in cfg.state_dir.parts
+    path.write_text(text.replace('out = "', f'state = "{tmp_path / "st"}"\nout = "', 1))
+    assert Config.load(path).state_dir == tmp_path / "st"
+
+
+def test_holding_types_are_layered():
+    from ck2ck3.titles import tables
+
+    assert tables.map_holding("castle") == ("castle_holding", None)
+    # a Faerun-only type is the add-on's row ...
+    assert tables.map_holding("ct_spelljammer_port")[0] == "city_holding"
+    # ... and unknown to the bare core
+    layers.configure(())
+    assert tables.map_holding("ct_spelljammer_port") == (None, None)
+
+
 def test_the_cli_requires_a_config():
     from ck2ck3.cli import main
 

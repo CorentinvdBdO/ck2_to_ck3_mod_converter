@@ -274,7 +274,7 @@ def render_index(
         "## Counties with demotions",
         "",
         "A demoted holding has no CK3 province: the county could not hold one more",
-        "barony of `min_barony_pixels`. It stays in `docs/evidence/barony_set.csv`",
+        "barony of `min_barony_pixels`. It stays in `build/fae/state/barony_set.csv`",
         "with status `demoted` so the titles lane emits it as a commented barony.",
         "",
         "| duchy | county | demoted baronies |",

@@ -9,7 +9,7 @@ output and never invents an id.
 Two modes, picked automatically:
 
 ``barony_set``
-    lane ``baronies`` has published ``docs/evidence/barony_set.csv``
+    lane ``baronies`` has published ``build/fae/state/barony_set.csv``
     (``county,barony,holding,built_date,seed_source,pixels,status``) and
     ``definition.csv`` names its rows ``b_<barony>``.  The placed set is the
     rows with status ``placed`` or ``override``; the province id is the
@@ -20,7 +20,7 @@ Two modes, picked automatically:
     (i.e. per county) and names it after the CK2 province, not the barony.  One
     barony per county is placed — the county capital, i.e. the first barony of
     the CK2 ``landed_titles`` order that is built at the bookmark date — and it
-    takes that county's province id from ``docs/evidence/province_id_map.csv``.
+    takes that county's province id from ``build/fae/state/province_id_map.csv``.
 
 Everything not placed is emitted as a **commented** barony block, so the
 submod can promote it without re-running the converter.
@@ -107,7 +107,7 @@ def read_definition_names(path: Path) -> dict[str, int]:
 
 
 def read_province_id_map(path: Path) -> dict[int, int]:
-    """``docs/evidence/province_id_map.csv`` -> CK2 province id -> CK3 id."""
+    """``build/fae/state/province_id_map.csv`` -> CK2 province id -> CK3 id."""
     out: dict[int, int] = {}
     if not path.exists():
         return out
@@ -129,7 +129,7 @@ class BaronySetRow:
 
 
 def read_barony_set(path: Path) -> list[BaronySetRow]:
-    """``docs/evidence/barony_set.csv``, the contract with lane ``baronies``."""
+    """``build/fae/state/barony_set.csv``, the contract with lane ``baronies``."""
     rows: list[BaronySetRow] = []
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):

@@ -21,7 +21,7 @@ Region centres, all `verified` against this lane's own full-run output
   ``common/province_terrain`` + ``map_data/definition.csv`` +
   ``map_data/provinces.png``.
 * **Spine of the World** (2429, 453) 2048x1024 — the exact province named
-  "Spine of the World" in ``docs/evidence/province_id_map.csv``
+  "Spine of the World" in ``build/fae/state/province_id_map.csv``
   (CK3 id 4056, rgb (161, 200, 228)), an `impassable_mountains` range at the
   far north edge of the canvas, hence the shorter crop height.
 

@@ -192,9 +192,9 @@ def main() -> None:
               f"=slot0 {r['pct_equal_to_slot0']:>5}%  water {r['pct_on_water']:>5}%  "
               f"rot {r['pct_rotation_nonzero']:>5}%")
 
-    baronies = list(csv.DictReader(Path("docs/evidence/barony_set.csv").open()))
+    baronies = list(csv.DictReader(Path("build/fae/state/barony_set.csv").open()))
     keys, by_county, clab, pmap = label_maps(
-        mod_dir, Path("docs/evidence/province_id_map.csv"))
+        mod_dir, Path("build/fae/state/province_id_map.csv"))
     cidx = {k: i for i, k in enumerate(keys)}
     areas = np.bincount(clab[clab >= 0].ravel(), minlength=len(keys))
     cent = centroids(pmap)

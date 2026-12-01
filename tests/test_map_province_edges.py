@@ -320,6 +320,8 @@ def test_standalone_map_toml_reads_the_province_edge_keys(tmp_path):
 ck2_map_dir = "{tmp_path}"
 [output]
 mod_dir = "{tmp_path}"
+prefix = "tst"
+mod_name = "Test"
 [scale]
 vanilla_km_per_px = 1.0
 source_km_per_px = 1.0

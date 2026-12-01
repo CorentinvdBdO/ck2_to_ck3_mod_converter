@@ -37,7 +37,7 @@ county without inventing content, and the only barony the CK2 data actually
 identifies is the county capital.
 
 Faerûn: **2120** county-capital baronies out of 3694 CK3 provinces
-(`verified`, `docs/evidence/barony_set.csv`); 2116 have a `positions.txt`
+(`verified`, `build/fae/state/barony_set.csv`); 2116 have a `positions.txt`
 block at all.
 
 The anchor is **slot 0**, the capital/city slot — the one CK2's own binary

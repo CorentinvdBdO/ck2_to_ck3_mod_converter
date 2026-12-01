@@ -65,6 +65,7 @@ def run(ctx: Context) -> StepResult:
         kingdom_of_county=data.kingdom_of_county,
         plan=data.plan,
         prefix=prefix,
+        label=ctx.config.short_name,
     )
     for rel, text in sorted(provs.files.items()):
         ctx.write_text(rel, with_bom(ctx.header("CK2 history/provinces") + text))

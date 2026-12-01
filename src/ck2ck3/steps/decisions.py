@@ -474,7 +474,7 @@ def convert_decision(
     effects: dict[str, VocabRow],
     traits: TraitInfo,
     min_score: float,
-    prefix: str = "fae",
+    prefix: str,
 ) -> ConvertedDecision:
     stats = ConvertStats()
     body = Block(multiline=True)

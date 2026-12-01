@@ -5,8 +5,8 @@ key rename:
 
 **holding type** — CK2 writes ``b_x = castle`` in province history, CK3 writes
 ``holding = castle_holding`` on the province that *is* the barony.  A flat
-value map (:data:`HOLDING_MAP`); the two Faerun-invented types have no CK3
-holding and fall back to ``city_holding`` with a comment.
+value table (:func:`holding_map`); a mod-invented type with no CK3 holding falls
+back to ``city_holding`` with a comment, as its add-on row says.
 
 **government** — CK2 stores no government anywhere on a character
 (`verified`: 0 of 80 ``history/characters`` files mention one) and only 44
@@ -24,43 +24,44 @@ CK2 laws it could not place so the caller can emit them as a comment.
 
 from __future__ import annotations
 
+from .. import layers
+
 import csv
 from dataclasses import dataclass
 from pathlib import Path
 
 # --------------------------------------------------------------- holdings
 
-#: CK2 holding type -> CK3 ``common/holdings`` id.
-#: `verified` CK3 1.19 ``common/holdings/00_holdings.txt``: castle_holding,
-#: city_holding, church_holding, tribal_holding, nomad_holding, herder_holding,
-#: temple_citadel_holding.  CK2's FORT / HOSPITAL / TRADE_POST / FAMILY_PALACE
-#: have no counterpart and are never a *province* holding in Faerun anyway.
-HOLDING_MAP: dict[str, str] = {
-    "castle": "castle_holding",
-    "city": "city_holding",
-    "temple": "church_holding",
-    "tribal": "tribal_holding",
-    # Faerun-invented city-type holdings (20 and 5 uses).  city_holding is the
-    # CK2 base type they were cloned from; the flavour is lost.
-    "ct_spelljammer_port": "city_holding",
-    "ct_planar_portal": "city_holding",
-    # CK2 "no holding" spellings.
-    "none": "none",
-    "0": "none",
-}
+#: CK2 holding type -> CK3 ``common/holdings`` id: layered table
+#: ``mappings/holding_map.csv`` (`ck2_holding,ck3_holding,note`). The core has
+#: the CK2 vanilla types; a mod's own types (Faerun's ``ct_spelljammer_port``)
+#: are its add-on's rows. `verified` CK3 1.19 ``common/holdings/00_holdings.txt``:
+#: castle_holding, city_holding, church_holding, tribal_holding, nomad_holding,
+#: herder_holding, temple_citadel_holding.
+HOLDING_TABLE = "mappings/holding_map.csv"
 
-#: CK2 holding types the converter maps to something else with a note.
-HOLDING_NOTES: dict[str, str] = {
-    "ct_spelljammer_port": "CK2 ct_spelljammer_port; no CK3 holding type, kept as city_holding",
-    "ct_planar_portal": "CK2 ct_planar_portal; no CK3 holding type, kept as city_holding",
-}
+_holding_cache: dict[int, dict[str, tuple[str, str | None]]] = {}
+
+
+def holding_map() -> dict[str, tuple[str, str | None]]:
+    """CK2 holding -> ``(ck3 id, note or None)``, for the active layers."""
+    cached = _holding_cache.get(layers.generation)
+    if cached is None:
+        _holding_cache.clear()
+        cached = {}
+        with layers.path(HOLDING_TABLE).open(encoding="utf-8", newline="") as fh:
+            lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+        for row in csv.DictReader(lines):
+            cached[row["ck2_holding"]] = (row["ck3_holding"], row["note"] or None)
+        _holding_cache[layers.generation] = cached
+    return cached
 
 
 def map_holding(ck2_holding: str) -> tuple[str | None, str | None]:
     """``(ck3 holding id, note)``; ``(None, note)`` when nothing fits."""
     value = ck2_holding.strip().strip('"')
-    ck3 = HOLDING_MAP.get(value)
-    return ck3, HOLDING_NOTES.get(value)
+    hit = holding_map().get(value)
+    return hit if hit else (None, None)
 
 
 # ------------------------------------------------------------- governments
@@ -136,8 +137,8 @@ FLAG_GOVERNMENTS: tuple[tuple[str, str, str], ...] = (
     # (common/mercenary_companies, common/holy_orders) whose governments a
     # history title must not carry: feudal here, the CK2 nature in the comment;
     # the submod can create real companies/orders from them.
-    ("mercenary", "feudal_government", "CK2 landed_titles mercenary = yes; landed in Faerun, so feudal (CK3 mercenary_government is for engine-created companies)"),
-    ("holy_order", "feudal_government", "CK2 landed_titles holy_order = yes; landed in Faerun, so feudal (CK3 holy_order_government is for engine-created orders)"),
+    ("mercenary", "feudal_government", "CK2 landed_titles mercenary = yes; landed in {mod}, so feudal (CK3 mercenary_government is for engine-created companies)"),
+    ("holy_order", "feudal_government", "CK2 landed_titles holy_order = yes; landed in {mod}, so feudal (CK3 holy_order_government is for engine-created orders)"),
     (
         "pirate",
         "landless_adventurer_government",
@@ -178,6 +179,7 @@ def derive_government(
     explicit_ck2: str | None = None,
     is_republic: bool = False,
     government_map: dict[str, str] | None = None,
+    mod: str,
 ) -> GovernmentChoice:
     """The CK3 government of one title, first match wins.
 
@@ -218,7 +220,7 @@ def derive_government(
 
     for key, government, why in FLAG_GOVERNMENTS:
         if flag(key):
-            return GovernmentChoice(government, why)
+            return GovernmentChoice(government, why.replace("{mod}", mod))
     if is_republic:
         return GovernmentChoice(
             REPUBLIC_GOVERNMENT, "declared in CK2 common/landed_titles/republics.txt"

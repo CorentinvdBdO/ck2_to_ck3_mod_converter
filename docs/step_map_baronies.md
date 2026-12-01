@@ -10,7 +10,7 @@ wrong?
 gazetteer, the CK2 `positions.txt` city/port slots, or farthest-point sampling
 — and the county is then partitioned by multi-source geodesic Voronoi. A
 county too small for all its holdings demotes the last ones declared in
-`landed_titles`; they stay in `docs/evidence/barony_set.csv` for the
+`landed_titles`; they stay in `build/fae/state/barony_set.csv` for the
 `titles-history` lane to emit as commented-out baronies.
 
 Numbers below are the current (`[map] ck2_position_seeds = true`, lane
@@ -37,7 +37,7 @@ pre-lane value in parentheses for comparison.
 | two runs → identical `provinces.png` sha256 | yes | `verified` |
 
 Reproduce: `uv run ck2ck3 --config addons/faerun/config.toml --steps map`.
-Evidence: `docs/evidence/barony_set.csv`, `docs/evidence/province_id_map.csv`,
+Evidence: `build/fae/state/barony_set.csv`, `build/fae/state/province_id_map.csv`,
 `docs/evidence/nonbarony_holdings.csv`, `docs/evidence/baronies/index.md`.
 
 ---
@@ -226,10 +226,10 @@ Sea, lake, river, impassable and county-less land rows keep the uppercase slug
 of their CK2 province name, as before. Every value in column 5 gets a
 localisation entry, because ck3-tiger reads the column as a localisation key.
 
-`docs/evidence/barony_set.csv` is the second half of the contract: `status` is
+`build/fae/state/barony_set.csv` is the second half of the contract: `status` is
 `placed` (has a province), `override` (has a province, seeded by a human) or
 `demoted` (**no province** — emit it as a commented-out barony).
-`docs/evidence/province_id_map.csv` carries `barony`, `county` and `holding`
+`build/fae/state/province_id_map.csv` carries `barony`, `county` and `holding`
 columns beside every CK3 id.
 
 ## 6. What the rest of the pipeline had to learn
@@ -318,13 +318,13 @@ since `steps/map.py` merges it under the `[map]` default).
   holdings to 4, though which two lose out shifted with the port-slot seeding
   (`b_castle_waterdeep`, `b_castle_ward`, `b_north_ward`, `b_the_plinth`
   placed; `b_sea_ward` and `b_trades_ward` demoted, `verified` in
-  `docs/evidence/barony_set.csv`) — the county is 2053 canvas pixels, so it
+  `build/fae/state/barony_set.csv`) — the county is 2053 canvas pixels, so it
   cannot carry six. That is the collapse `docs/design_map.md` §B.4 predicted
   for Baldur's Gate, arriving on its own. The names survive as comments;
   making them special buildings is submod work. The worst-hit counties are
   `c_menzoberranzan` (4 demoted), `c_undermountain` and `c_sargauth` (3 each)
   — the Underdark, where CK2 packs many holdings into one small cavern
-  province; `docs/evidence/barony_set.csv` has the current per-county list.
+  province; `build/fae/state/barony_set.csv` has the current per-county list.
 * **Non-contiguous baronies** where a county has a detached piece with no seed
   (§4).
 * **`positions.txt` seeds are per county, not per barony.** CK2 has no barony
@@ -488,7 +488,7 @@ the shelf ramp can start a pixel or two off the finished coast. See
 ### 10.4 What it cost the baronies
 
 Every one of the 3857 built holdings still exists in
-`docs/evidence/barony_set.csv` — **none was lost and none was added**. What
+`build/fae/state/barony_set.csv` — **none was lost and none was added**. What
 moved is the placed/demoted split:
 
 * **3705 → 3704 placed, 152 → 153 demoted.** 21 baronies changed status in

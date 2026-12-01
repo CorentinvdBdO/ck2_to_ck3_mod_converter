@@ -53,10 +53,18 @@ class Config:
     out: Path
     #: Short mod name for generated-file header comments (`[mod] short_name`).
     short_name: str = ""
+    #: `[paths] state`: where steps leave files for later steps (gitignored).
+    state: Path | None = None
     #: Add-on directories layered over the core tables (`ck2ck3.layers`).
     addons: tuple[Path, ...] = ()
     map: MapConfig = field(default_factory=MapConfig)
     raw: dict[str, Any] = field(default_factory=dict, compare=False)
+
+    @property
+    def state_dir(self) -> Path:
+        """Step-to-step state of this mod (`barony_set.csv`, `province_id_map.csv`);
+        default `build/<prefix>/state` in the repository, never `docs/evidence`."""
+        return self.state or REPO_ROOT / "build" / self.prefix / "state"
 
     @property
     def bookmark(self) -> Date:
@@ -91,6 +99,7 @@ class Config:
             else _path(paths, "out", path),
             addons=addons,
             short_name=str(mod.get("short_name", mod["name"])),
+            state=_path(paths, "state", path) if "state" in paths else None,
             map=MapConfig(
                 dimensions=_pair(map_raw, "dimensions", (8192, 4096), int),
                 scale=float(map_raw.get("scale", 1.0)),

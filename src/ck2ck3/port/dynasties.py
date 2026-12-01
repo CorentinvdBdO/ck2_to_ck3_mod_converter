@@ -44,7 +44,7 @@ DROPPED = {
 class DynastyPort:
     """Converts dynasty blocks; collects the loc pairs and the dropped CoAs."""
 
-    prefix: str = "fae"
+    prefix: str = field(kw_only=True)
     report: PortReport = field(default_factory=PortReport)
     #: ``dynn_fae_<id>`` -> the CK2 literal name.
     loc: dict[str, str] = field(default_factory=dict)
@@ -192,10 +192,10 @@ def convert_dynasty_file(doc: Document, port: DynastyPort) -> Block:
     return block
 
 
-def output_name(ck2_name: str, prefix: str = "fae") -> str:
+def output_name(ck2_name: str, prefix: str) -> str:
     """CK2 dynasty file name -> CK3 file name.
 
-    >>> output_name("Faerun_Dynasties.txt")
+    >>> output_name("Faerun_Dynasties.txt", "fae")
     'fae_faerun_dynasties.txt'
     """
     stem = Path(ck2_name).stem

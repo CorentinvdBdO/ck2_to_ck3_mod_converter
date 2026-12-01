@@ -240,16 +240,12 @@ def build_plan(mod_dir: Path, tables: Tables) -> Plan:
 
 
 def convert_plan(
-    plan: Plan, tables: Tables, group_prefix: str | None = None
+    plan: Plan, tables: Tables, group_prefix: str
 ) -> tuple[list[Converted], TraitConverter]:
     """Convert every live trait of ``plan``, in CK2 order."""
     live = set(plan.live())
     traits_live = {n: plan.traits[n] for n in plan.traits if n in live}
-    groups = (
-        trait_groups(traits_live)
-        if group_prefix is None
-        else trait_groups(traits_live, group_prefix)
-    )
+    groups = trait_groups(traits_live, group_prefix)
     converter = TraitConverter(
         tables,
         icons=plan.icon_value,

@@ -35,7 +35,7 @@ def main(argv: list[str]) -> int:
     )
     plan = build_plan(mod, tables)
     live = set(plan.live())
-    groups = trait_groups({n: plan.traits[n] for n in plan.traits if n in live})
+    groups = trait_groups({n: plan.traits[n] for n in plan.traits if n in live}, f"{config.prefix}_")
 
     missing: dict[str, list[str]] = defaultdict(list)
     for name in plan.traits:

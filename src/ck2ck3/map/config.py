@@ -825,7 +825,7 @@ class MapConfig:
     #: trees.bmp palette indices that count as forest (CK2 default.map `tree`)
     tree_indices: tuple[int, ...] = ()
     #: file prefix for generated CK3 files
-    prefix: str = "fae"
+    prefix: str = field(kw_only=True)
     #: write the throwaway one-barony-per-province title layer.  Off by
     #: default: lane `titles-history` owns common/landed_titles, history/titles
     #: and history/provinces.  Turn it on ([map] title_scaffolding = true) to
@@ -1102,7 +1102,7 @@ class MapConfig:
     #: evidence output directory (relative to the converter repo)
     evidence_dir: Path = Path("docs/evidence")
     #: descriptor.mod fields for the generated mod
-    mod_name: str = "Faerun (CK2 conversion, raw)"
+    mod_name: str = field(kw_only=True)
     mod_version: str = "0.1.0"
     supported_version: str = "1.19.*"
 
@@ -1199,7 +1199,7 @@ def load(path: str | Path) -> MapConfig:
             str(raw.get("river_valleys_csv", "overrides/river_valleys.csv"))
         ),
         tree_indices=tuple(int(v) for v in tr.get("tree_indices", ())),
-        prefix=str(out.get("prefix", "fae")),
+        prefix=str(out["prefix"]),
         title_scaffolding=bool(out.get("title_scaffolding", False)),
         ck2_locator_positions=bool(raw.get("ck2_locator_positions", True)),
         locator_offsets_csv=Path(
@@ -1295,7 +1295,7 @@ def load(path: str | Path) -> MapConfig:
             raw.get("trees_slope_gate_percentile", 95.0)
         ),
         evidence_dir=_path(str(out.get("evidence_dir", "docs/evidence"))),
-        mod_name=str(out.get("mod_name", "Faerun (CK2 conversion, raw)")),
+        mod_name=str(out["mod_name"]),
         mod_version=str(out.get("mod_version", "0.1.0")),
         supported_version=str(out.get("supported_version", "1.19.*")),
     )

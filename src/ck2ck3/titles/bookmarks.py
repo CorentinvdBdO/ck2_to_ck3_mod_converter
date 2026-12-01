@@ -333,9 +333,9 @@ def render(
     live_titles: frozenset[str],
     default_date: str,
     government_map: Mapping[str, str] | None = None,
-    prefix: str = "fae",
+    prefix: str,
     group: str | None = None,
-    label: str = "Faerun",
+    label: str,
     title_positions: Mapping[str, tuple[float, float]] | None = None,
 ) -> BookmarkResult:
     """Render the bookmark, group and shadow files.

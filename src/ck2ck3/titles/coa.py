@@ -51,8 +51,8 @@ def render(
     *,
     live: frozenset[str],
     flags_dir: Path | None = None,
-    prefix: str = "fae",
-    label: str = "Faerun",
+    prefix: str,
+    label: str,
 ) -> CoaResult:
     """One entry per live title that CK2 gave a colour."""
     out = Lines()

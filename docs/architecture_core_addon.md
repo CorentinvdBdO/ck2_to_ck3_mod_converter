@@ -90,11 +90,27 @@ lake/river relief rules, barony seeds).
 5. Verify: `uv run scripts/verify_ck3_keys.py --addon addons/<mod>`; `ck3-tiger` on the output.
 6. Never edit a core table for one mod's sake and never put a mod fact in `src/`.
 
+## Mod identity and state
+
+* **No library default names Faerûn.** `[mod] prefix` (file names, ids) and
+  `[mod] short_name` (the mod's name in generated-file header comments and the bookmark
+  group; default `[mod] name`) are required arguments everywhere below the step layer.
+  Texts that name the mod in a table or constant carry a `{mod}` placeholder filled with
+  `short_name` (`titles/landed.py`, `provinces.py`, `tables.py`, `port/characters.py`).
+  `OUTPUTS` entries use `{prefix}`; `ck2ck3.steps.owned_outputs(module, prefix)` fills it in.
+* **Step-to-step state is not evidence.** `barony_set.csv` and `province_id_map.csv` (written
+  by `map`, read by `titles`, `religions`, `history_titles`) live in `Config.state_dir`:
+  `[paths] state`, default `build/<prefix>/state/` (gitignored). Rebuild it with a `map` run.
+  `docs/evidence/` keeps only evidence (surveys, reports, run logs). Tests and scripts that
+  need the state skip, or say so, when it has not been built.
+* Holding types (`mappings/holding_map.csv`) are a layered table: the core has the CK2 vanilla
+  types, a mod's own (`ct_spelljammer_port`) are add-on rows.
+
 ## Known limits (see the hand-off for file:line)
 
-* Library functions keep a default `prefix = "fae"` (steps always pass `[mod] prefix`);
-  the `OUTPUTS` tuples of `cultures`, `religions`, `dynasties` name `fae_` files.
-* Inter-step state and survey output still go to `docs/evidence/` of this repository
-  (`barony_set.csv`, `province_id_map.csv`, ...), so two mods share that folder.
+* Faerûn terrain categories remain in `ck2ck3.map.terrain` (fallback map and `NO_CK3_EQUIVALENT`)
+  and Faerûn succession laws in `titles/tables.py`: moving them needs a config/CSV reader and was
+  left out.
+* The `faerun_file` column of the provenance CSVs and the `"faerun"` trait-origin label are schema names.
 * `tc_template` rows are read once at import (its `OUTPUTS`), so an add-on cannot add rows.
-* `ck2ck3.map.terrain` still carries Faerûn's invented terrain categories as a fallback.
+* Layer state is process-global: one process converts one mod.

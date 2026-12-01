@@ -29,9 +29,9 @@ DATED_COMMENT_ONLY: dict[str, str] = {
     "capital": "CK2 moved the county capital; CK3 uses set_capital_county on the title",
     "name": "CK3 has no dated province name; the title carries the name",
     "remove_settlement": "converted to holding = none at the same date",
-    "build_wonder": "Faerun wonder; CK3 route is special_building_slot / special_building",
-    "build_wonder_upgrade": "Faerun wonder upgrade; CK3 route is a building level",
-    "set_wonder_stage": "Faerun wonder stage; no CK3 equivalent",
+    "build_wonder": "{mod} wonder; CK3 route is special_building_slot / special_building",
+    "build_wonder_upgrade": "{mod} wonder upgrade; CK3 route is a building level",
+    "set_wonder_stage": "{mod} wonder stage; no CK3 equivalent",
     "set_wonder_damaged": "no CK3 equivalent",
     "destroy_wonder": "no CK3 equivalent",
     "max_settlements": "CK3 has no settlement-slot count: the barony count is the slot count",
@@ -39,8 +39,8 @@ DATED_COMMENT_ONLY: dict[str, str] = {
     "add_province_modifier": "province modifiers are not CK3 province history",
     "remove_province_modifier": "province modifiers are not CK3 province history",
     "set_province_flag": "CK2 flags become CK3 variables (lane events-decisions)",
-    "add_building": "Faerun writes no building history; nothing to convert",
-    "remove_building": "Faerun writes no building history; nothing to convert",
+    "add_building": "{mod} writes no building history; nothing to convert",
+    "remove_building": "{mod} writes no building history; nothing to convert",
 }
 
 HEADER = (
@@ -51,7 +51,7 @@ HEADER = (
     "# (mappings/title_fields.csv, history/provinces terrain row) and the map step",
     "# already emits it. max_settlements is dropped: in CK3 the number of",
     "# baronies in a county IS the holding-slot count.",
-    "# Faerun writes no CK2 building history at all, so there is no buildings = { }.",
+    "# {mod} writes no CK2 building history at all, so there is no buildings = { }.",
 )
 
 
@@ -73,6 +73,7 @@ def render_county(
     plan: PlacementPlan,
     *,
     out: Lines,
+    label: str,
 ) -> tuple[int, list[str]]:
     """Append every placed barony of one CK2 county.  Returns (blocks, warnings)."""
     warnings: list[str] = []
@@ -144,6 +145,8 @@ def render_county(
             out.line(1, "}")
         for date, key, value in other:
             reason = DATED_COMMENT_ONLY.get(key)
+            if reason:
+                reason = reason.replace("{mod}", label)
             if reason is None:
                 reason = "no CK3 province-history equivalent"
             out.comment(1, f"CK2 {date} {key} = {value} - {reason}")
@@ -158,7 +161,8 @@ def render(
     counties: Mapping[str, list[str]],
     kingdom_of_county: Mapping[str, str],
     plan: PlacementPlan,
-    prefix: str = "fae",
+    prefix: str,
+    label: str,
 ) -> ProvinceResult:
     """Render every ``history/provinces`` file, grouped by de jure kingdom."""
     result = ProvinceResult()
@@ -173,13 +177,14 @@ def render(
     for kingdom, county_ids in sorted(grouped.items()):
         out = Lines()
         for line in HEADER:
+            line = line.replace("{mod}", label)
             out.raw(line)
         out.raw(f"# de jure kingdom: {kingdom}")
         out.raw("")
         blocks = 0
         for county in sorted(county_ids):
             written, warnings = render_county(
-                histories[county], counties[county], plan, out=out
+                histories[county], counties[county], plan, out=out, label=label
             )
             blocks += written
             result.warnings.extend(warnings)

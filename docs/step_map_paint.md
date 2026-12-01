@@ -484,7 +484,7 @@ for three regions in canvas pixels (8320x6784, top-down y):
 |---|---|---|
 | Sword Coast (Waterdeep-Baldur's Gate) | 2080, 940, 2048, 2048 | reused from `scripts/render_map_paint_evidence.py` (lane `map-paint-seeds`) |
 | Anauroch | 2297, 43, 2048, 2048 | centroid of the largest connected "desert"-terrain blob in the *north* half of the canvas (`scipy.ndimage.label`; several disconnected deserts exist, the northern one matches Anauroch's lore geography) |
-| Spine of the World | 1405, 0, 2048, 1024 | the exact province named "Spine of the World" in `docs/evidence/province_id_map.csv` (CK3 id 4056, rgb (161,200,228)), a far-north `impassable_mountains` range |
+| Spine of the World | 1405, 0, 2048, 1024 | the exact province named "Spine of the World" in `build/fae/state/province_id_map.csv` (CK3 id 4056, rgb (161,200,228)), a far-north `impassable_mountains` range |
 
 Each PNG is quantised and resized to stay under 400 KB (`verified`: 328/328/138 KiB).
 These are **not** a substitute for an in-game look — no game shader, lighting

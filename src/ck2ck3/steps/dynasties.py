@@ -34,7 +34,7 @@ DESCRIPTION = "convert common/dynasties (ids, names -> loc keys, drop CK2 CoAs)"
 OUTPUTS: tuple[str, ...] = (
     "common/dynasties",
     "common/dynasty_houses",
-    "localization/english/fae_dynasties_l_english.yml",
+    "localization/english/{prefix}_dynasties_l_english.yml",
 )
 
 def loc_file(prefix: str) -> str:

@@ -1,0 +1,9 @@
+# CK2 holding type -> CK3 common/holdings id (docs/step_titles.md). A mod's own
+# holding types are rows of its add-on's mappings/holding_map.csv.
+ck2_holding,ck3_holding,note
+castle,castle_holding,
+city,city_holding,
+temple,church_holding,
+tribal,tribal_holding,
+none,none,
+0,none,

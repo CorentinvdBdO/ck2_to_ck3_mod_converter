@@ -5,7 +5,8 @@ A step is a module ``ck2ck3.steps.<name>`` that defines:
 ``run(ctx) -> StepResult | str | None``
     the work; ``ctx`` is a :class:`ck2ck3.context.Context`.
 ``OUTPUTS: tuple[str, ...]``
-    the output-mod subtrees the step owns. Two steps must not share one, so a
+    the output-mod subtrees the step owns (a ``{prefix}`` placeholder is the
+    run's ``[mod] prefix``; see :func:`owned_outputs`). Two steps must not share one, so a
     lane can be re-run without clobbering another lane's files.
 ``DESCRIPTION: str``
     one line, shown by ``ck2ck3 --list-steps``.
@@ -84,6 +85,11 @@ def load(name: str) -> ModuleType:
     if not isinstance(getattr(module, "OUTPUTS", None), tuple):
         raise BadStep(f"step {name!r} has no OUTPUTS tuple")
     return module
+
+
+def owned_outputs(module: ModuleType, prefix: str) -> tuple[str, ...]:
+    """``module.OUTPUTS`` with ``{prefix}`` filled in."""
+    return tuple(o.replace("{prefix}", prefix) for o in module.OUTPUTS)
 
 
 def describe(name: str) -> str:

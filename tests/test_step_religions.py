@@ -15,6 +15,7 @@ from ck2ck3.config import Config
 from ck2ck3.context import Context
 from ck2ck3.pdx import Block, Node, parse, parse_file, write
 from ck2ck3.pdx.encoding import CK3_ENCODING
+from ck2ck3 import steps as steps_pkg
 from ck2ck3.steps import religions as step
 
 REPO = Path(__file__).resolve().parents[1]
@@ -348,7 +349,7 @@ def test_outputs_match_what_the_step_writes(tmp_path: Path):
     for path in result.written:
         rel = path.relative_to(tmp_path).as_posix()
         assert any(
-            rel == owned or rel.startswith(f"{owned}/") for owned in step.OUTPUTS
+            rel == owned or rel.startswith(f"{owned}/") for owned in steps_pkg.owned_outputs(step, ctx.config.prefix)
         ), rel
 
 
@@ -427,9 +428,9 @@ def test_a_holy_site_on_a_county_the_map_dropped_is_not_emitted():
     """
     if not FAERUN.is_dir():
         pytest.skip("Faerun/ not cloned")
-    live = step.read_live_counties(step.REPO_ROOT)
+    live = step.read_live_counties(step.REPO_ROOT / "build" / "fae" / "state")
     if not live:
-        pytest.skip("docs/evidence/barony_set.csv not built")
+        pytest.skip("build/fae/state/barony_set.csv not built")
     sites, dropped = step.read_holy_sites(FAERUN, live)
     assert sum(len(v) for v in sites.values()) == 469
     assert dropped == ["laduguer -> c_barakuir"]

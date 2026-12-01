@@ -35,7 +35,7 @@ OUTPUTS: tuple[str, ...] = (
     "common/culture/cultures",
     "common/culture/name_lists",
     "common/ethnicities",
-    "common/modifier_definition_formats/fae_culture_opinions.txt",
+    "common/modifier_definition_formats/{prefix}_culture_opinions.txt",
 )
 
 # -- CK2 vocabulary ---------------------------------------------------------
@@ -721,7 +721,7 @@ def build_name_list(
     )
 
 
-def build_placeholder_ethnicities(races: list[str], prefix: str = "fae") -> Block:
+def build_placeholder_ethnicities(races: list[str], prefix: str) -> Block:
     """One 3-line placeholder ethnicity per non-human race.
 
     `docs/design_races.md` item 5 tier 3: without an asset pack the ethnicity is

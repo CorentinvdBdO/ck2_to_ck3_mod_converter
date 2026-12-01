@@ -179,8 +179,7 @@ def test_convert_decision_fully_mapped_scores_high() -> None:
     )
     converted = step.convert_decision(
         "my_dec", block, status="new", kind="decisions",
-        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6,
-    )
+        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6, prefix="fae")
     assert converted.score == 1.0
     keys = [n.key for n in converted.block.entries if isinstance(n, Node)]
     assert "is_shown" in keys and "is_valid" in keys and "effect" in keys
@@ -194,8 +193,7 @@ def test_convert_decision_partially_mapped() -> None:
     )
     converted = step.convert_decision(
         "my_dec", block, status="new", kind="decisions",
-        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6,
-    )
+        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6, prefix="fae")
     assert 0 < converted.score < 1
     assert converted.mapped < converted.total
 
@@ -204,8 +202,7 @@ def test_convert_decision_below_threshold_is_an_inert_stub_with_draft() -> None:
     block = _decision_block("potential = { society = yes } effect = { add_gold = 50 }")
     converted = step.convert_decision(
         "my_dec", block, status="new", kind="decisions",
-        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.99,
-    )
+        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.99, prefix="fae")
     assert converted.score < 0.99
     is_shown = next(n for n in converted.block.entries if isinstance(n, Node) and n.key == "is_shown")
     assert is_shown.value.entries[0].key == "always"

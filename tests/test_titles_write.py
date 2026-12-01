@@ -183,6 +183,7 @@ def landed_text(world):
     result = landed.render(
         world["roots"],
         landed.LandedConfig(
+            prefix="fae", label="Faerun",
             plan=world["plan"],
             county_of_province={1: "c_waterdeep"},
             by_id=world["by_id"],
@@ -268,6 +269,7 @@ def test_a_titular_title_gets_the_landless_recipe(tmp_path):
     result = landed.render(
         roots,
         landed.LandedConfig(
+            prefix="fae", label="Faerun",
             plan=place.PlacementPlan(mode="county_capital"),
             county_of_province={},
             by_id=ck2read.index(roots),
@@ -333,6 +335,7 @@ def title_history(tmp_path, world):
     return history.render(
         histories,
         history.HistoryConfig(
+            prefix="fae",
             government={
                 t: __import__(
                     "ck2ck3.titles.tables", fromlist=["x"]
@@ -440,6 +443,7 @@ def test_held_at_needs_a_living_holder():
 # -- history/provinces ------------------------------------------------------
 def test_province_history_is_one_block_per_placed_barony(world):
     result = provinces.render(
+        prefix="fae", label="Faerun",
         histories=world["county_history"],
         counties=world["counties"],
         kingdom_of_county={"c_waterdeep": "k_waterdeep"},
@@ -457,6 +461,7 @@ def test_province_history_is_one_block_per_placed_barony(world):
 
 def test_dated_culture_changes_are_kept(world):
     result = provinces.render(
+        prefix="fae", label="Faerun",
         histories=world["county_history"],
         counties=world["counties"],
         kingdom_of_county={},
@@ -468,6 +473,7 @@ def test_dated_culture_changes_are_kept(world):
 
 def test_terrain_and_max_settlements_are_dropped_with_a_reason(world):
     result = provinces.render(
+        prefix="fae", label="Faerun",
         histories=world["county_history"],
         counties=world["counties"],
         kingdom_of_county={},
@@ -493,6 +499,7 @@ def test_two_ck2_holdings_on_one_date_do_not_redefine_a_field(world):
         ],
     )
     result = provinces.render(
+        prefix="fae", label="Faerun",
         histories=world["county_history"],
         counties=world["counties"],
         kingdom_of_county={},
@@ -505,7 +512,7 @@ def test_two_ck2_holdings_on_one_date_do_not_redefine_a_field(world):
 
 # -- coats of arms ----------------------------------------------------------
 def test_coa_is_a_solid_pattern_in_the_ck2_colour(world):
-    result = coa.render(world["flat"], live=world["live"])
+    result = coa.render(world["flat"], prefix="fae", label="Faerun", live=world["live"])
     block = parse(result.text)["e_north"]
     assert str(block["pattern"]) == "pattern_solid.dds"
     assert block["color1"].components == [10, 20, 30]
@@ -517,7 +524,7 @@ def test_ck2_flags_are_recorded_not_converted(tmp_path, world):
     flags = tmp_path / "flags"
     flags.mkdir()
     (flags / "e_north.tga").write_bytes(b"")
-    result = coa.render(world["flat"], live=world["live"], flags_dir=flags)
+    result = coa.render(world["flat"], prefix="fae", label="Faerun", live=world["live"], flags_dir=flags)
     assert result.flags == [("e_north", "e_north.tga")]
     assert result.counts["ck2_flags_recorded"] == 1
     assert coa.flags_csv(result.flags) == "title,flag_file\ne_north,e_north.tga\n"
@@ -558,6 +565,7 @@ def bookmark_result(tmp_path, world):
     write_cp1252(directory / "00_bookmarks.txt", BOOKMARK)
     return bm.render(
         ck2read.read_bookmarks_dir(directory),
+        prefix="fae", label="Faerun",
         characters={
             "52101": ck2read.Ck2CharacterStub(
                 "52101", birth=Date(909, 3, 14), female=True, name="Zhengyi"
@@ -630,10 +638,13 @@ def test_bookmark_loc_keys_are_handed_to_the_loc_lane(bookmark_result):
 def faerun_model():
     if not FAERUN.is_dir():
         pytest.skip("Faerun/ clone absent")
+    if not (REPO / "build" / "fae" / "state" / "province_id_map.csv").exists():
+        pytest.skip("build/fae/state not built (run the map step)")
     return model.build(
+        prefix="fae", label="Faerun",
         ck2_mod=FAERUN,
         definition_csv=Path("/nonexistent/definition.csv"),
-        province_id_map=REPO / "docs" / "evidence" / "province_id_map.csv",
+        province_id_map=REPO / "build" / "fae" / "state" / "province_id_map.csv",
         government_map_csv=GOV_CSV,
         bookmark_date="1357.1.1",
     )
@@ -662,6 +673,7 @@ def test_faerun_every_liege_and_holder_resolves(faerun_model):
     result = history.render(
         data.title_history,
         history.HistoryConfig(
+            prefix="fae",
             government=data.government,
             characters=data.characters,
             live_titles=data.live_titles,

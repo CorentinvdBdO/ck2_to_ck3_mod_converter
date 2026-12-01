@@ -542,7 +542,7 @@ def main(argv: list[str]) -> int:
 
     lake_to_land_problems = check_lake_to_land_left_every_water_list(
         Path(__file__).resolve().parents[1] / "overrides/lake_to_land.csv",
-        Path(__file__).resolve().parents[1] / "docs/evidence/province_id_map.csv",
+        Path(__file__).resolve().parents[1] / "build/fae/state/province_id_map.csv",
         water_ids,
     )
 
@@ -594,7 +594,7 @@ def main(argv: list[str]) -> int:
 
     river_valley_problems, valley_ids = check_river_valleys(
         Path(__file__).resolve().parents[1] / "overrides/river_valleys.csv",
-        Path(__file__).resolve().parents[1] / "docs/evidence/province_id_map.csv",
+        Path(__file__).resolve().parents[1] / "build/fae/state/province_id_map.csv",
         water_ids, heights, key, definition, water_level,
         ring_px=BED_VS_BANK_RING_PX * resolution_factor,
     )
@@ -611,7 +611,7 @@ def main(argv: list[str]) -> int:
         _sys.path.insert(0, str(repo_root / "src"))
         from ck2ck3.map import lake_to_land as _l2l
         _id_map: dict[int, int] = {}
-        id_map_path = repo_root / "docs/evidence/province_id_map.csv"
+        id_map_path = repo_root / "build/fae/state/province_id_map.csv"
         if id_map_path.exists():
             import csv as _csv
             with id_map_path.open(newline="", encoding="utf-8") as fh:

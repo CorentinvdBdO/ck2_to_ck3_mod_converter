@@ -48,6 +48,7 @@ def run(ctx: Context) -> StepResult:
     port = CharacterPort(
         tables=tables,
         prefix=ctx.config.prefix,
+        label=ctx.config.short_name,
         landed=ctx.data.get("titles", {}).get("landed"),
         conflicts=conflicts,
     )

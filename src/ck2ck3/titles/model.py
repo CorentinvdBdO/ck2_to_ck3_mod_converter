@@ -196,7 +196,8 @@ def build(
     government_map_csv: Path,
     bookmark_date: str,
     barony_set_csv: Path | None = None,
-    prefix: str = "fae",
+    prefix: str,
+    label: str,
 ) -> TitleModel:
     """Parse the CK2 title side and derive everything that has no 1:1 source."""
     lt_dir = ck2_mod / "common" / "landed_titles"
@@ -262,6 +263,7 @@ def build(
             explicit_ck2=explicit.get(title.id),
             is_republic=title.id in patricians,
             government_map=government_map,
+            mod=label,
         )
         for title in flat
         if title.id in live
@@ -318,11 +320,12 @@ def load(ctx: Any) -> TitleModel:
     model = build(
         ck2_mod=ctx.ck2_mod,
         definition_csv=ctx.out_path("map_data", "definition.csv"),
-        province_id_map=root / "docs" / "evidence" / "province_id_map.csv",
+        province_id_map=ctx.config.state_dir / "province_id_map.csv",
         government_map_csv=layers.path("mappings/government_map.csv"),
         bookmark_date=ctx.config.bookmark_date,
-        barony_set_csv=root / "docs" / "evidence" / "barony_set.csv",
+        barony_set_csv=ctx.config.state_dir / "barony_set.csv",
         prefix=ctx.config.prefix,
+        label=ctx.config.short_name,
     )
     ctx.data[CACHE_KEY] = model
     for warning in model.warnings:

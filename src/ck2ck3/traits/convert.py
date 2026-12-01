@@ -48,7 +48,6 @@ CK3_BASE_LIFE_EXPECTANCY = 60
 #: localisation lane depends on it) but group names are free identifiers, and
 #: CK3 already uses `kinslayer`, `wounded`, `beauty_good`… as group names
 #: (`game/common/traits/00_traits.txt`), so they must not collide.
-GROUP_PREFIX = "fae_"
 
 #: CK2 booleans that CK3 expresses as a free-form `flag`, per
 #: `mappings/trait_fields.csv` (`note` column names the flag vanilla uses).
@@ -183,7 +182,7 @@ def opposites_cliques(traits: dict[str, Block]) -> list[list[str]]:
 
 
 def trait_groups(
-    traits: dict[str, Block], group_prefix: str = GROUP_PREFIX
+    traits: dict[str, Block], group_prefix: str
 ) -> dict[str, tuple[str, int]]:
     """Map trait id -> (CK3 group name, level).
 
