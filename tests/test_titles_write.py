@@ -662,11 +662,11 @@ def test_faerun_counts(faerun_model):
     # every empire, kingdom and duchy survives; 12 of 2132 counties do not
     # (7 have no CK2 province, 5 no built holding), and one barony per county
     # is placed until lane `baronies` publishes barony_set.csv.
-    assert live_by_tier == {"e": 64, "k": 267, "d": 980, "c": 2281, "b": 2120}  # +161 merchant families, e_pirates -> d_laamp_pirates
+    assert live_by_tier == {"e": 64, "k": 267, "d": 903, "c": 2281, "b": 2120}  # +161 merchant families, e_pirates -> d_laamp_pirates, 77 mercenary bands dropped and 59 became camps
     assert data.plan.mode == "county_capital"
     assert data.plan.counts()["placed"] == 2120
     assert len(data.dead_titles) == 13087
-    assert len(data.live_titles) + len(data.dead_titles) == 18799
+    assert len(data.live_titles) + len(data.dead_titles) == 18722
 
 
 @pytest.mark.slow
@@ -688,7 +688,7 @@ def test_faerun_every_liege_and_holder_resolves(faerun_model):
     unmapped = [w for w in result.warnings if "unmapped CK2 key" in w]
     assert missing == []
     assert unmapped == []
-    assert result.counts["titles_with_history"] == 3354
+    assert result.counts["titles_with_history"] == 3327
     assert result.counts["history_commented_out"] == 66
 
 

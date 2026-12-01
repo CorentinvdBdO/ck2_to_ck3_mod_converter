@@ -62,7 +62,7 @@ def test_explicit_ck2_government_wins():
 @pytest.mark.parametrize(
     "keywords,expected",
     [
-        ({"mercenary": True}, "feudal_government"),
+        ({"mercenary": True}, "landless_adventurer_government"),
         ({"holy_order": True}, "holy_order_government"),
         ({"pirate": True}, "landless_adventurer_government"),
         ({"tribe": True}, "tribal_government"),

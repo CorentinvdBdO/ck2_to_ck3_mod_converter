@@ -159,6 +159,21 @@ class HistoryConfig:
     capital_baronies: frozenset[str] = frozenset()
     #: title id -> ``landless.FAMILY`` / ``ORDER`` / ``ADVENTURER``.
     kind_of: Mapping[str, str] = field(default_factory=dict)
+    #: the bookmark; a camp's government/law/effect ride on the block of the
+    #: holder it starts with.
+    bookmark: Date | None = None
+
+
+#: vanilla's own history of a landless adventurer (`history/titles/01_laamp_titles.txt`),
+#: plus the camp purpose a mercenary band means (`common/laws/00_realm_laws.txt:896`).
+CAMP_HISTORY: tuple[str, ...] = (
+    "succession_laws = { landless_adventurer_succession_law }",
+    "effect = {",
+    "\tcreate_landless_adventurer_title_history_effect = yes",
+    "\tset_variable = { name = adventurer_creation_reason value = flag:historical }",
+    "\tholder ?= { add_realm_law = camp_purpose_mercenaries }",
+    "}",
+)
 
 
 def _stamp(date: Date) -> str:
@@ -193,13 +208,19 @@ class _TitleWriter:
         government = self.cfg.government.get(title)
         kind = self.cfg.kind_of.get(title)
         government_written = False
+        camp_block = self._camp_block(title, blocks) if kind == landless.CAMP else None
         out.line(0, f"{title} = {{")
         if government:
             out.comment(1, f"government derived: {government.reason}")
         for date, nodes in blocks:
             body = Lines()
             has_holder = self._date_block(title, date, nodes, body)
-            if (
+            if kind == landless.CAMP:
+                if date is camp_block and government:
+                    body.line(0, f"government = {government.government}")
+                    for line in CAMP_HISTORY:
+                        body.line(0, line)
+            elif (
                 has_holder
                 and government
                 and not government_written
@@ -219,6 +240,16 @@ class _TitleWriter:
             out.line(1, "}")
         out.line(0, "}")
 
+    def _camp_block(self, title: str, blocks: list) -> Date | None:
+        """The date of the last block at or before the bookmark that names a real holder."""
+        chosen = None
+        for date, nodes in blocks:
+            if self.cfg.bookmark is not None and _before(self.cfg.bookmark, date):
+                break
+            if any(n.key == "holder" and str(n.value) not in ("0", "-1") for n in nodes):
+                chosen = date
+        return chosen
+
     def _date_block(
         self, title: str, date: Date, nodes: list[Node], out: Lines
     ) -> bool:
@@ -234,6 +265,10 @@ class _TitleWriter:
                     f"CK2 {key} = {self._short(value)}: a holy order is created at game "
                     "start by common/holy_orders (steps.holy_orders), never held from history",
                 )
+            elif key == "liege" and kind == landless.CAMP:
+                # every one of vanilla's 72 laamp titles is `liege = 0`
+                out.comment(0, f"CK2 liege = {value} dropped: an adventurer camp is independent")
+                out.line(0, "liege = 0")
             elif (
                 key == "liege"
                 and kind == landless.FAMILY
@@ -310,9 +345,9 @@ class _TitleWriter:
             for law in laws:
                 out.comment(0, f"CK2 law = {law}: a merchant family uses noble_family_succession_law")
             laws = []
-        if laws and kind == landless.ORDER:
+        if laws and kind in (landless.ORDER, landless.CAMP):
             for law in laws:
-                out.comment(0, f"CK2 law = {law}: the engine sets a holy order's laws")
+                out.comment(0, f"CK2 law = {law}: the CK3 title type sets the laws (holy order: engine; camp: landless_adventurer_succession_law)")
             laws = []
         if laws:
             government = self.cfg.government.get(title)

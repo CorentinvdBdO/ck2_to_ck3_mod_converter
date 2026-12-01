@@ -280,9 +280,15 @@ def build(
     roots = ck2read.read_landed_titles_dir(lt_dir)
     patricians = frozenset(ck2read.republic_titles(lt_dir / "republics.txt"))
     title_history = ck2read.read_title_histories(ck2_mod / "history" / "titles")
+    characters = ck2read.read_character_index(ck2_mod / "history" / "characters")
     bookmark = Date.parse(bookmark_date)
+    pre_spans = title_history_mod.holder_spans(title_history)
     roots, landless = landless_mod.convert(
-        roots, title_history, patricians=patricians, bookmark=bookmark
+        roots,
+        title_history,
+        patricians=patricians,
+        bookmark=bookmark,
+        living_holder=lambda t: title_history_mod.held_at(pre_spans, t, bookmark, characters),
     )
     flat = ck2read.flatten(roots)
     by_id = {t.id: t for t in flat}
@@ -349,7 +355,6 @@ def build(
                 f"(liege {fam.liege or 'none'}), kept commented"
             )
     live = frozenset(t for t in live if t not in dead)
-    characters = ck2read.read_character_index(ck2_mod / "history" / "characters")
     culture_groups = ck2read.read_culture_groups(ck2_mod / "common" / "cultures")
     # `name_list_{prefix}_{ck2 culture}`, NOT `name_list_{ck2 culture}`: the
     # `cultures` step is the owner of the id and prefixes it

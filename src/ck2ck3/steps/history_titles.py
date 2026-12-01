@@ -44,6 +44,7 @@ def run(ctx: Context) -> StepResult:
             dead_titles=data.dead_titles,
             spans=spans,
             kind_of=data.landless.kind_of,
+            bookmark=data.bookmark_date,
             prefix=prefix,
             capital_baronies=frozenset(
                 baronies[0]

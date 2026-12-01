@@ -23,6 +23,16 @@ e_pirates = {
 \\tlandless = yes
 \\tcolor = { 0 0 0 }
 }
+d_band = {
+\\tcolor = { 9 9 9 }
+\\tcapital = 100
+\\tmercenary = yes
+\\tculture = hadhar
+}
+d_deadband = {
+\\tcolor = { 8 8 8 }
+\\tmercenary = yes
+}
 d_order = {
 \\tcolor = { 5 5 5 }
 \\tholy_order = yes
@@ -52,12 +62,18 @@ def load(tmp_path: Path):
     roots = ck2read.read_landed_titles(path)
     (tmp_path / "b_baram.txt").write_text(BARAM, encoding="utf-8")
     (tmp_path / "d_order.txt").write_text(ORDER, encoding="utf-8")
+    (tmp_path / "d_band.txt").write_text(
+        '1300.1.1 = { holder = 7 liege = "d_luskan" law = succ_primogeniture }\n', encoding="utf-8")
+    (tmp_path / "d_deadband.txt").write_text("1300.1.1 = { holder = 8 }\n", encoding="utf-8")
     histories = {
+        "d_band": ck2read.read_title_history(tmp_path / "d_band.txt"),
+        "d_deadband": ck2read.read_title_history(tmp_path / "d_deadband.txt"),
         "b_baram": ck2read.read_title_history(tmp_path / "b_baram.txt"),
         "d_order": ck2read.read_title_history(tmp_path / "d_order.txt"),
     }
     return landless.convert(
-        roots, histories, patricians=frozenset({"b_baram", "b_orphan"}), bookmark=BOOKMARK
+        roots, histories, patricians=frozenset({"b_baram", "b_orphan"}), bookmark=BOOKMARK,
+        living_holder=lambda t: t == "d_band",
     ) + (histories,)
 
 
@@ -233,3 +249,58 @@ def test_mercenary_bands_list_every_flagged_title_with_its_culture(tmp_path):
     )
     bands = landless.mercenary_bands(ck2read.read_landed_titles(path))
     assert bands == [("d_a", "hadhar"), ("d_b", None)]
+
+
+def test_mercenary_band_with_a_holder_becomes_a_camp_and_the_rest_are_dropped(tmp_path):
+    roots, result, histories = load(tmp_path)
+    ids = [r.id for r in roots]
+    assert "d_laamp_band" in ids and "d_band" not in ids and "d_deadband" not in ids
+    assert result.kind_of["d_laamp_band"] == landless.CAMP
+    assert result.renamed["d_laamp_band"] == "d_band"
+    assert result.camp_lieges["d_laamp_band"] == "d_luskan"
+    assert "d_deadband" in result.dropped and "d_deadband" not in histories
+    assert "d_laamp_band" in histories
+
+
+def test_camp_history_follows_vanillas_adventurer_shape(tmp_path):
+    _, result, histories = load(tmp_path)
+    government = {"d_laamp_band": tables.GovernmentChoice("landless_adventurer_government", "camp")}
+    cfg = _history_cfg(result.kind_of, government, histories)
+    chars = dict(cfg.characters)
+    chars["7"] = ck2read.Ck2CharacterStub("7", birth=Date(1250, 1, 1))
+    cfg = history.HistoryConfig(
+        government=government, characters=chars,
+        live_titles=cfg.live_titles | {"d_laamp_band"},
+        spans=history.holder_spans(histories), kind_of=result.kind_of, prefix="fae",
+        bookmark=BOOKMARK,
+    )
+    text = "\n".join(history.render({"d_laamp_band": histories["d_laamp_band"]}, cfg).files.values())
+    assert "government = landless_adventurer_government" in text
+    assert "succession_laws = { landless_adventurer_succession_law }" in text
+    assert "create_landless_adventurer_title_history_effect = yes" in text
+    assert "adventurer_creation_reason value = flag:historical" in text
+    assert "add_realm_law = camp_purpose_mercenaries" in text
+    assert "liege = 0" in text and "liege = d_luskan" not in text.replace("# CK2 liege = d_luskan", "")
+    parse(text)
+
+
+def test_camp_landed_title_is_a_laamp_duchy(tmp_path):
+    roots, result, _ = load(tmp_path)
+    cfg = landed.LandedConfig(
+        plan=PlacementPlan(mode="x"), county_of_province={100: "c_luskan"},
+        by_id=ck2read.index(roots), live_titles=frozenset({"d_laamp_band", "c_luskan"}),
+        dead_titles={}, name_list_of_culture={}, culture_groups={}, own_county={},
+        placeholder_capital="c_luskan", prefix="fae", label="T", kind_of=result.kind_of,
+    )
+    text = landed.render([r for r in roots if r.id == "d_laamp_band"], cfg).text
+    assert "d_laamp_band = {" in text and "type = title_type_landless_adventurer" in text
+
+
+def test_vacant_orders_get_faith_gated_types_that_never_fire_at_game_start():
+    vacant = [holy_orders.Vacant("d_mage_hunters", "selune")]
+    types = holy_orders.render_types([], "fae", vacant)
+    assert "fae_ho_mage_hunters_vacant = {" in types and "title = d_mage_hunters" in types
+    assert "faith = faith:selune" in types and "NOT = { has_variable = fae_ho_setup }" in types
+    effect = holy_orders.render_effect(ORDERS, "fae")
+    assert "name = fae_ho_setup days = 10" in effect
+    parse(types)

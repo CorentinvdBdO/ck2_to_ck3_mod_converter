@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..context import Context, StepResult
+from .religions import read_ck2_religions
 from ..titles import ck2read, history, landless, model
 from ..titles.text import slug, with_bom
 
@@ -110,11 +111,43 @@ def _scopes(data: model.TitleModel, county: str | None) -> tuple[str, ...]:
     return tuple(out)
 
 
+@dataclass(frozen=True)
+class Vacant:
+    """A CK2 order with no bookmark leader: a type a dynamic founding can pick."""
+
+    title: str
+    faith: str  # CK3 faith id (= CK2 religion id)
+
+
+#: variable the setup effect puts on every founder it uses, so a vacant (faith-gated)
+#: type never competes with the bookmark's own var-gated ones.
+SETUP_VAR = "{prefix}_ho_setup"
+
+
+def pick_vacant(
+    data: model.TitleModel, created: list[Order], faiths: set[str]
+) -> tuple[list[Vacant], list[tuple[str, str]]]:
+    """Every order title without a bookmark order gets a type gated on its CK2 faith."""
+    made = {o.title for o in created}
+    out: list[Vacant] = []
+    skipped: list[tuple[str, str]] = []
+    for title_id in sorted(data.landless.holy_orders - made):
+        title = data.by_id[title_id]
+        faith = str(title.keywords.get("religion") or "").strip('"')
+        if title_id not in data.live_titles:
+            skipped.append((title_id, "title is not live"))
+        elif faith not in faiths:
+            skipped.append((title_id, f"CK2 religion {faith or '(none)'} is not a converted faith"))
+        else:
+            out.append(Vacant(title_id, faith))
+    return out, skipped
+
+
 def var_name(prefix: str, title: str) -> str:
     return f"{prefix}_ho_{slug(title[2:], 'order')}"
 
 
-def render_types(orders: list[Order], prefix: str) -> str:
+def render_types(orders: list[Order], prefix: str, vacant: list[Vacant] = ()) -> str:
     lines = [
         "# One holy-order type per CK2 holy order held at the bookmark. `title` makes the",
         "# engine give the order this title; the trigger lets only the setup effect's",
@@ -134,6 +167,28 @@ def render_types(orders: list[Order], prefix: str) -> str:
             "\t}",
             "\tweight = {",
             "\t\tvalue = 100",
+            "\t}",
+            "}",
+            "",
+        ]
+    if vacant:
+        lines += [
+            "# CK2 orders with no leader at the bookmark: a dynamic founding in the order's CK2",
+            "# faith may pick them (`title` is ignored while the title is held), as vanilla's",
+            "# ho_christian_* types do. Not selectable at game start (the setup founder is tagged).",
+            "",
+        ]
+    for item in vacant:
+        lines += [
+            f"{prefix}_ho_{slug(item.title[2:], 'order')}_vacant = {{",
+            "\ttype = military",
+            "\tgovernment = holy_order_government",
+            f"\ttitle = {item.title}",
+            "\ttrigger = {",
+            f"\t\tscope:founder ?= {{ NOT = {{ has_variable = {SETUP_VAR.format(prefix=prefix)} }} faith = faith:{item.faith} }}",
+            "\t}",
+            "\tweight = {",
+            "\t\tvalue = 10",
             "\t}",
             "}",
             "",
@@ -170,6 +225,7 @@ def render_effect(orders: list[Order], prefix: str) -> str:
             f"\t\t{leader} = {{",
             "\t\t\tsave_scope_as = leader",
             f"\t\t\tset_variable = {{ name = {var} days = 10 }}",
+            f"\t\t\tset_variable = {{ name = {SETUP_VAR.format(prefix=prefix)} days = 10 }}",
             "\t\t}",
         ]
         for index, scope in enumerate(order.scopes):
@@ -263,9 +319,11 @@ def run(ctx: Context) -> StepResult:
     if not data.landless.holy_orders:
         return StepResult(summary="skipped: no holy_order titles", skipped=True)
     orders, skipped = pick_orders(data)
+    faiths = {r.id for g in read_ck2_religions(ctx.config.ck2_mod) for r in g.religions}
+    vacant, vacant_skipped = pick_vacant(data, orders, faiths)
     header = ctx.header("CK2 landed_titles holy_order = yes")
     files = {
-        f"common/holy_orders/{prefix}_holy_orders.txt": render_types(orders, prefix),
+        f"common/holy_orders/{prefix}_holy_orders.txt": render_types(orders, prefix, vacant),
         f"common/scripted_effects/{prefix}_holy_order_effects.txt": render_effect(orders, prefix),
         f"events/{prefix}_holy_order_events.txt": render_event(prefix),
         f"common/on_action/{prefix}_holy_order_on_actions.txt": render_on_action(prefix),
@@ -275,8 +333,10 @@ def run(ctx: Context) -> StepResult:
     return StepResult(
         summary=(
             f"{len(orders)} holy orders created at game start, "
-            f"{len(skipped)} skipped ({len(data.landless.holy_orders)} titles)"
+            f"{len(skipped)} not created, {len(vacant)} vacant types "
+            f"({len(data.landless.holy_orders)} titles)"
         ),
-        counts={"orders": len(orders), "skipped": len(skipped)},
-        warnings=[f"{t}: not created, {why}" for t, why in skipped],
+        counts={"orders": len(orders), "skipped": len(skipped), "vacant_types": len(vacant)},
+        warnings=[f"{t}: not created, {why}" for t, why in skipped]
+        + [f"{t}: no vacant type, {why}" for t, why in vacant_skipped],
     )

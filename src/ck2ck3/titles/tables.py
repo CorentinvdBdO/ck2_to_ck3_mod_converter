@@ -151,11 +151,12 @@ FLAG_GOVERNMENTS: tuple[tuple[str, str, str], ...] = (
     # and `monastic_holy_order_government` needs `primary_title.is_holy_order`.
     # Feudal here, the CK2 nature in the comment; lane holy-orders-121 creates
     # the real objects.
-    # No landed mercenary government exists in 1.21: `mercenary_government` is
-    # `cannot_be_vassal_or_liege` and companies are engine-spawned per culture
-    # (docs/step_landless_titles.md), so the title stays feudal and the band's
-    # *name* goes to its culture's `mercenary_names`.
-    ("mercenary", "feudal_government", "CK2 landed_titles mercenary = yes; no landed mercenary government exists in CK3 1.21, so feudal ({mod}); the band name feeds its culture's mercenary_names"),
+    # No landed mercenary government exists in 1.21 (`mercenary_government` is
+    # `cannot_be_vassal_or_liege`; companies are engine-spawned per culture), so
+    # a CK2 band with a living holder is a landless adventurer camp
+    # (`d_laamp_*`, docs/step_landless_titles.md); the band's name goes to its
+    # culture's `mercenary_names`. Bands with no holder are not emitted at all.
+    ("mercenary", "landless_adventurer_government", "CK2 landed_titles mercenary = yes; a mercenary adventurer camp in CK3 1.21 (law camp_purpose_mercenaries)"),
     ("holy_order", "holy_order_government", "CK2 landed_titles holy_order = yes; an engine-created CK3 holy order (steps.holy_orders), the government is never written to history"),
     (
         "pirate",

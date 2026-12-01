@@ -23,7 +23,7 @@ is testable with a fixture and runs before anything else reads the titles.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Mapping
+from typing import Callable, Mapping
 
 from ..pdx import Date
 from .ck2read import Ck2Title, Ck2TitleHistory, flatten
@@ -42,6 +42,8 @@ ADVENTURER_TYPE = "title_type_landless_adventurer"
 FAMILY = "merchant_family"
 ORDER = "holy_order"
 ADVENTURER = "adventurer"
+#: a CK2 mercenary band with a living holder at the bookmark: a CK3 adventurer camp.
+CAMP = "camp"
 
 
 @dataclass(frozen=True)
@@ -65,6 +67,10 @@ class Landless:
     families: dict[str, Family] = field(default_factory=dict)
     #: title id -> :data:`FAMILY` / :data:`ORDER` / :data:`ADVENTURER`.
     kind_of: dict[str, str] = field(default_factory=dict)
+    #: CK2 mercenary title -> why its definition was dropped (no living holder).
+    dropped: dict[str, str] = field(default_factory=dict)
+    #: CK2 mercenary camp -> the CK2 liege it had at the bookmark (camps have none).
+    camp_lieges: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     @property
@@ -132,6 +138,7 @@ def convert(
     *,
     patricians: frozenset[str],
     bookmark: Date,
+    living_holder: Callable[[str], bool] = lambda _title: False,
 ) -> tuple[list[Ck2Title], Landless]:
     """Re-type the organisation titles in place; histories are re-keyed too.
 
@@ -190,8 +197,26 @@ def convert(
             continue
         out.append(root)
 
+    kept: list[Ck2Title] = []
+    for root in out:
+        if not (root.flag("mercenary") and root.prefix == "d" and not root.children):
+            kept.append(root)
+            continue
+        old = root.id
+        if living_holder(old):
+            new = fresh(adventurer_id(old), old)
+            result.camp_lieges[new] = liege_of(histories.get(old), bookmark) or ""
+            rekey(old, new)
+            root.id = new
+            result.kind_of[new] = CAMP
+            kept.append(root)
+        else:
+            histories.pop(old, None)
+            result.dropped[old] = "CK2 mercenary band with no living holder at the bookmark"
+    out = kept
+
     for title in flatten(out):
-        if title.id in result.families:
+        if title.id in result.families or title.id in result.kind_of:
             continue
         if title.flag("holy_order"):
             result.kind_of[title.id] = ORDER

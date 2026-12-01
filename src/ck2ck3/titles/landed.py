@@ -85,6 +85,7 @@ TYPE_OF_KIND = {
     landless.FAMILY: landless.MERCHANT_TYPE,
     landless.ORDER: landless.HOLY_ORDER_TYPE,
     landless.ADVENTURER: landless.ADVENTURER_TYPE,
+    landless.CAMP: landless.ADVENTURER_TYPE,
 }
 
 #: CK2 files whose titles are titular organisations, not de jure land.
