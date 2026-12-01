@@ -220,6 +220,16 @@ def test_key_map_copy_mode_emits_both_keys(tmp_path, ck2_mod):
     assert plan.renamed == 1
 
 
+def test_key_map_drop_mode_emits_the_key_nowhere(tmp_path, ck2_mod):
+    """A deduped vanilla trait: its CK2 text is not emitted under any key."""
+    table = tmp_path / "keys.csv"
+    table.write_text("ck2_key,ck3_key,mode\nc_plain,trait_vanilla,drop\n")
+    ctx = make_context(tmp_path, ck2_mod)
+    plan = loc_step.build(ctx, LocConfig(languages=("english",), key_map=table))
+    entries = dict(plan.per_language["english"])["00_quirks"]
+    assert "c_plain" not in entries and "trait_vanilla" not in entries
+
+
 def test_key_map_takes_several_targets_for_one_key(tmp_path, ck2_mod):
     table = tmp_path / "keys.csv"
     table.write_text(

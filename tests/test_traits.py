@@ -16,6 +16,7 @@ from ck2ck3.traits import (
     collect_icons,
     convert_plan,
     load_tables,
+    loc_key_drops,
     loc_key_renames,
     trait_groups,
     unported,
@@ -445,12 +446,13 @@ def test_faerun_dedupe_and_classification(tables):
     plan = build_plan(FAERUN, tables)
     assert len(plan.traits) == 1417
     # 121 exact/exact_id + 28 nearest (16 former approx + 5 + 7 former drop)
+    # + 1: eunuch -> eunuch_1 (a vanilla row since 2026-12-01)
     # + 1: Faerûn's own `erudite`, now an exact-id dedupe because CK3 1.21
     # declares `erudite` (it replaced `scholar`); it was a ported trait on 1.19.
-    assert len(plan.renames) == 150
+    assert len(plan.renames) == 151
     assert len(plan.drops) == 0  # 7 until 2026-12-01: all became `nearest`
     assert len(plan.sexualities) == 1
-    assert len(plan.live()) == 399
+    assert len(plan.live()) == 398
     assert len(plan.commented()) == 867
     # no vanilla_traits.csv row is ever live: all 29 non-exact rows dedupe
     # or become a sexuality instead of being ported (rule 1)
@@ -476,14 +478,14 @@ def test_faerun_dedupe_and_classification(tables):
 def test_faerun_conversion_is_reparsable_and_complete(tables):
     plan = build_plan(FAERUN, tables)
     converted, converter = convert_plan(plan, tables, "fae_")
-    assert len(converted) == 399
+    assert len(converted) == 398
     assert sum(1 for c in converted if c.kind == "race_trait") == 117
     block = pdx.Block(multiline=True)
     for item in converted:
         block.append(pdx.Node(key=item.ck2_trait, value=item.block, blank_before=True))
     text = pdx.write(block)
     reparsed = pdx.parse(text)
-    assert len(reparsed.nodes()) == 399
+    assert len(reparsed.nodes()) == 398
     # every CK2 key that produced nothing left a comment behind
     assert converter.counts["field_comments"] > 0
     assert converter.counts["modifier_comments"] > 0
@@ -535,15 +537,21 @@ def test_loc_key_renames_cover_every_kept_trait(tables):
     # CK2 localises a trait bare, CK3 as trait_<id> (both `verified`).
     assert rows["creature_elf"] == "trait_creature_elf"
     assert rows["creature_elf_desc"] == "trait_creature_elf_desc"
-    # a deduped trait points at the CK3 id, `nearest` included
-    assert rows["brave"] == "trait_brave"
-    assert rows["detached_priest"] == "trait_education_learning_1"
-    assert rows["charitable"] == "trait_generous"
-    assert rows["harelip"] == "trait_beauty_bad_1"
-    assert rows["envious"] == "trait_greedy"  # a `drop` row until 2026-12-01
-    # a `sexuality` trait has no live CK3 trait to point loc at
+    # a deduped trait is vanilla's: no mod loc row points at it (2026-12-01),
+    # vanilla's own text wins ...
+    assert "brave" not in rows and "envious" not in rows and "erudite" not in rows
     assert "homosexual" not in rows
-    assert len(rows) == 2 * (len(plan.live()) + len(plan.rename_map))
+    assert len(rows) == 2 * len(plan.live())
+    # ... and every deduped CK2 key is listed in the drop table instead
+    drops = dict(loc_key_drops(plan))
+    assert drops["brave"] == "trait_brave"
+    assert drops["detached_priest"] == "trait_education_learning_1"
+    assert drops["charitable"] == "trait_generous"
+    assert drops["envious"] == "trait_greedy"  # a `drop` row until 2026-12-01
+    assert drops["scholar"] == "trait_erudite" and drops["erudite"] == "trait_erudite"
+    assert drops["eunuch"] == "trait_eunuch_1"
+    assert not set(drops) & set(rows)
+    assert len(drops) == 2 * len(plan.rename_map)
 
 
 # ------------------------------------------------------------------- step
@@ -561,8 +569,8 @@ def test_step_writes_both_files_and_the_icons(tmp_path):
     result = step.run(ctx)
 
     assert result.counts["ck2_traits"] == 1417
-    assert result.counts["ported"] == 399
-    assert result.counts["deduped"] == 150
+    assert result.counts["ported"] == 398
+    assert result.counts["deduped"] == 151
     assert result.counts["dropped"] == 0
     assert result.counts["sexuality"] == 1
     assert result.counts["commented"] == 867
@@ -571,7 +579,7 @@ def test_step_writes_both_files_and_the_icons(tmp_path):
     dead = tmp_path / "common/traits/fae_traits_unported.txt"
     assert live.exists() and dead.exists()
     doc = pdx.parse_file(live, encoding="utf-8")
-    assert len(doc.nodes()) == 399
+    assert len(doc.nodes()) == 398
     # the header lists the dedupes so a reader of the mod alone can see them
     head = live.read_text(encoding="utf-8")[:7000]
     assert "Deduped - NOT redefined here" in head
@@ -608,5 +616,5 @@ def test_step_dry_run_writes_nothing(tmp_path):
     config = Config.load(REPO / "addons" / "faerun" / "config.toml", out=tmp_path)
     ctx = Context(config, dry_run=True)
     result = step.run(ctx)
-    assert result.counts["ported"] == 399
+    assert result.counts["ported"] == 398
     assert list(tmp_path.iterdir()) == []

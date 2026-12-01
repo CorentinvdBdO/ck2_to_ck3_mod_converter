@@ -99,6 +99,8 @@ def test_the_committed_file_parses_as_a_key_map():
     from ck2ck3.steps.loc import read_key_map
 
     key_map = read_key_map(ROOT / "addons" / "faerun" / "overrides" / "loc_keys.csv")
-    # A trait loses its bare key; a title keeps its name and gains `_adj`.
-    assert key_map.keys_for("brave") == ("trait_brave",)
+    # A mod trait loses its bare key; a deduped vanilla trait emits nowhere
+    # (vanilla's text wins); a title keeps its name and gains `_adj`.
+    assert key_map.keys_for("creature_elf") == ("trait_creature_elf",)
+    assert key_map.keys_for("brave") == ()
     assert key_map.keys_for("c_waterdeep") == ("c_waterdeep", "c_waterdeep_adj")

@@ -41,6 +41,7 @@ dysentery,dysentery,exact_id,CK3 common/traits/00_traits.txt,CK2 vanilla trait o
 elusive_shadow,education_intrigue_4,exact,mappings/vanilla_traits.csv,CK2 intrigue education tier 4 of 4
 envious,greedy,nearest,mappings/vanilla_traits.csv,"CK2 envious vice (covetous, intrigue +2, liege_opinion -15); CK3 has no envy, greedy is the nearest covetous vice"
 erudite,erudite,exact_id,CK3 common/traits/00_traits.txt,CK2 vanilla trait outside 00_traits.txt whose id CK3 1.19 declares verbatim
+eunuch,eunuch_1,exact,mappings/vanilla_traits.csv,CK2 02_traits.txt eunuch; CK3 1.21 tiers it eunuch_1..3 (game/common/traits/trait_conversion.lookup:21 says eunuch = eunuch_1)
 excommunicated,excommunicated,exact,mappings/vanilla_traits.csv,same name and concept
 experimenter,logistician,nearest,mappings/vanilla_traits.csv,CK2 commander trait with only a small centre-of-line bonus; logistician is the nearest generic CK3 commander competence
 fair,beauty_good_3,exact,mappings/vanilla_traits.csv,"attraction matches exactly: CK2 sex_appeal_opinion 30 (00_traits.txt:884) = CK3 attraction_opinion 30 (00_traits.txt:7053). CK2 has one tier, CK3 three; beauty_good_1 matches the diplomacy 1 instead"

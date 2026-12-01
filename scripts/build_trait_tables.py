@@ -35,6 +35,7 @@ from ck2ck3.traits import (  # noqa: E402
     build_plan,
     convert_plan,
     load_tables,
+    loc_key_drops,
     loc_key_renames,
     trait_groups,
     unported,
@@ -107,6 +108,11 @@ def main(argv: list[str]) -> int:
         ROOT / "addons" / "faerun" / "mappings" / "loc_key_renames_traits.csv",
         ["ck2_key", "ck3_key"],
         [{"ck2_key": a, "ck3_key": b} for a, b in loc_key_renames(plan)],
+    )
+    write_csv(
+        ROOT / "addons" / "faerun" / "mappings" / "loc_key_renames_traits_vanilla.csv",
+        ["ck2_key", "ck3_key"],
+        [{"ck2_key": a, "ck3_key": b} for a, b in loc_key_drops(plan)],
     )
     write_csv(
         ROOT / "docs" / "evidence" / "traits_unported.csv",

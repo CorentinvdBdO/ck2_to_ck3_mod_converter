@@ -150,6 +150,10 @@ class KeyMap:
       ``religions`` lane's ``ADEPT -> ADEPT_plural``: CK3 needs both, and a
       rename would leave the title with no name at all.
 
+    * ``drop`` — the CK2 key is emitted **nowhere** (its target column names
+      the vanilla key whose own text wins). The ``traits`` lane's deduped
+      traits: never emit a localisation for a trait key vanilla defines.
+
     A CK2 key may carry several rows; the text is emitted under every target.
     """
 
@@ -157,9 +161,13 @@ class KeyMap:
     targets: dict[str, tuple[str, ...]] = field(default_factory=dict)
     #: ck2 keys that keep their own name as well (any row said ``copy``).
     keep_source: set[str] = field(default_factory=set)
+    #: ck2 keys that are emitted nowhere (mode ``drop``).
+    dropped: set[str] = field(default_factory=set)
 
     def keys_for(self, key: str) -> tuple[str, ...]:
         """Every CK3 key ``key``'s text goes to (``(key,)`` when unmapped)."""
+        if key in self.dropped:
+            return ()
         targets = self.targets.get(key)
         if not targets:
             return (key,)
@@ -173,7 +181,7 @@ class KeyMap:
 
 #: ``mode`` column values. Default is ``rename`` so the pre-existing
 #: two-column tables keep behaving as they did.
-KEY_MAP_MODES = ("rename", "copy")
+KEY_MAP_MODES = ("rename", "copy", "drop")
 
 
 def read_key_map(path: Path) -> KeyMap:
@@ -198,6 +206,9 @@ def read_key_map(path: Path) -> KeyMap:
                     f"{path}: {source} -> {target}: mode must be one of "
                     f"{', '.join(KEY_MAP_MODES)}, not {mode!r}"
                 )
+            if mode == "drop":
+                key_map.dropped.add(source)
+                continue
             if target != source:
                 existing = key_map.targets.get(source, ())
                 if target not in existing:

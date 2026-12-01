@@ -33,3 +33,10 @@ Branch `lane/traits-nearest` (from `lane/core-addon-split` 9f282e7). Design and 
 2. `eunuch` stays a ported Faerûn trait; 1.21's lookup maps old `eunuch` to `eunuch_1`. Left alone (mod-specific call).
 3. `scripts/apply_nearest_vanilla_traits.py` is a one-shot kept as the audit trail of the 7 chosen rows.
 4. pytest: remaining failures are not this lane's: 6-modifier `verify_ck3_keys` and 2 `test_step_religions` doctrine tests.
+
+## Follow-up (coordinator decisions, same branch)
+
+* `erudite`: Faerûn's own trait dedupes to vanilla `erudite` (kept).
+* `eunuch -> eunuch_1`: new `exact` row in the core `vanilla_traits.csv` (CK2 `02_traits.txt`; 113 rows, 84 exact). Traits step: 151 deduped, 398 ported. No ported `eunuch`, its missing icon/loc warnings are gone.
+* Loc: new key-map mode `drop` (`ck2ck3.steps.loc.KeyMap`); deduped traits' CK2 strings are emitted nowhere (302 keys, `loc_key_renames_traits_vanilla.csv`, `traits.loc_key_drops`); mod traits keep their rename (796 keys).
+* Re-verified: `check_trait_targets --mod` 0 misses; ck3-tiger vs base: no new-only finding; base-only now also lacks the 4 `duplicate-item` loc warnings and the eunuch icon/loc warnings (the earlier +3 `trait_erudite` warnings are gone).

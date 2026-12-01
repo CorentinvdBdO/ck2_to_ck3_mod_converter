@@ -287,14 +287,27 @@ def loc_key_renames(plan: Plan) -> list[tuple[str, str]]:
     `creature_human_desc`; `verified` in
     `Faerun/Faerun/localisation/traits_racial.csv:2`), CK3 under
     `trait_<id>` / `trait_<id>_desc` (`verified`
-    `game/localization/english/traits_l_english.yml:277`). Deduped traits get a
-    row too, pointing at the *CK3* trait, so the CK2 text still lands on the
-    trait the characters lane will reference.
+    `game/localization/english/traits_l_english.yml:277`). Only the traits the
+    mod itself defines (`plan.live()`) get a row: a deduped trait is vanilla's,
+    and vanilla's own text wins (`loc_key_drops`, decision 2026-12-01).
     """
+    return _loc_rows({name: name for name in plan.live()})
+
+
+def loc_key_drops(plan: Plan) -> list[tuple[str, str]]:
+    """CK2 loc key -> the vanilla CK3 key whose text wins, for every deduped trait.
+
+    The `loc` step emits these CK2 strings **nowhere** (key-map mode `drop`):
+    never emit a localisation for a trait key vanilla defines (decision
+    2026-12-01; two CK2 traits on one CK3 id was a `duplicate-item` warning,
+    and the mod text would override vanilla's).
+    """
+    return _loc_rows(dict(plan.rename_map))
+
+
+def _loc_rows(targets: dict[str, str]) -> list[tuple[str, str]]:
     rows: list[tuple[str, str]] = []
     seen: set[str] = set()
-    targets = {name: name for name in plan.live()}
-    targets.update(plan.rename_map)
     for ck2, ck3 in targets.items():
         for suffix in ("", "_desc"):
             key = f"{ck2}{suffix}"

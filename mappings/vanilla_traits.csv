@@ -1,9 +1,9 @@
-# CK2 vanilla traits (common/traits/00_traits.txt, 112 rows) -> CK3 1.21.
+# CK2 vanilla traits (common/traits/00_traits.txt + eunuch from 02_traits.txt, 113 rows) -> CK3 1.21.
 # `status` drives what the traits step does. User rule (docs/DECISIONS.md
 # 2026-12-01, superseding 2026-09-08): a CK2 vanilla trait with no exact CK3
 # equivalent maps to its NEAREST vanilla CK3 trait. No CK2 vanilla trait is
 # ever ported as a new trait. Full table and counts: docs/mapping_traits_nearest.md.
-#   exact     (83) - same concept, CK3 has it under the same or a close id:
+#   exact     (84) - same concept, CK3 has it under the same or a close id:
 #                    dedupe to the CK3 trait, do not redefine.
 #   nearest   (28) - no exact CK3 counterpart, one CK3 trait covers the closest
 #                    niche (16 renamed concepts that were `approx`, 5 earlier
@@ -48,6 +48,7 @@ duelist,lifestyle_blademaster,nearest,CK2 duelist -> CK3 blademaster lifestyle t
 dwarf,dwarf,exact,same name and concept
 elusive_shadow,education_intrigue_4,exact,CK2 intrigue education tier 4 of 4
 envious,greedy,nearest,"CK2 envious vice (covetous, intrigue +2, liege_opinion -15); CK3 has no envy, greedy is the nearest covetous vice"
+eunuch,eunuch_1,exact,"CK2 02_traits.txt eunuch; CK3 1.21 tiers it eunuch_1..3 (game/common/traits/trait_conversion.lookup:21 says eunuch = eunuch_1)"
 excommunicated,excommunicated,exact,same name and concept
 experimenter,logistician,nearest,"CK2 commander trait with only a small centre-of-line bonus; logistician is the nearest generic CK3 commander competence"
 fair,beauty_good_3,exact,"attraction matches exactly: CK2 sex_appeal_opinion 30 (00_traits.txt:884) = CK3 attraction_opinion 30 (00_traits.txt:7053). CK2 has one tier, CK3 three; beauty_good_1 matches the diplomacy 1 instead"

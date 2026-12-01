@@ -10,11 +10,11 @@ block of `game/common/traits/00_traits.txt` (311 ids), by `scripts/check_trait_t
 
 ## Rule
 
-`mappings/vanilla_traits.csv` `status` (112 rows):
+`mappings/vanilla_traits.csv` `status` (113 rows: the 112 of CK2 `00_traits.txt` plus `eunuch` from `02_traits.txt`):
 
 | status | rows | action |
 |---|---|---|
-| `exact` | 83 | same concept: dedupe to the CK3 id |
+| `exact` | 84 | same concept: dedupe to the CK3 id |
 | `nearest` | 28 | no exact CK3 trait: dedupe to the chosen nearest one, one-line rationale per row |
 | `sexuality` | 1 | `homosexual`: not a trait in CK3, the character gets `sexuality = homosexual` |
 | `drop` | 0 | still supported by the code (`# CK2 trait x: no CK3 counterpart`), no row uses it |
@@ -29,7 +29,7 @@ History: CLAUDE.md said `approx`/`none` were ported as new traits (policy of 202
 first entry). The code had stopped doing that on 2026-09-08 (second entry); only the invariant
 paragraph was stale. What 2026-12-01 changed in behaviour is the seven former `drop` rows.
 
-Forced by CK3 1.21, not by the decision: `scholar -> erudite` (`exact`; 1.21 removed `scholar`,
+Forced by CK3 1.21, not by the decision: `eunuch -> eunuch_1` (new `exact` row; 1.21's own `trait_conversion.lookup:21`; no ported eunuch remains), `scholar -> erudite` (`exact`; 1.21 removed `scholar`,
 `game/common/traits/trait_conversion.lookup:22` says `scholar = erudite`), and
 `mappings/trait_fields.csv`'s `faith_modifier` row is `none` (absent from every 1.21 trait).
 
@@ -41,9 +41,10 @@ One rename map (`ck2ck3.traits.Plan.rename_map`, in `ctx.data["traits"]["renames
 * **characters**: `trait = x` in `history/characters` becomes the CK3 id (`port.tables`, `port.characters`);
 * **events / decisions / on_actions**: `trait = X`, `has_trait`, `add_trait`, `remove_trait` and the
   bare `<trait> = yes/no` shorthand (`steps.decisions.convert_block`);
-* **localisation**: `loc_key_renames_traits.csv` points the CK2 text at `trait_<ck3 id>`. Two CK2
-  traits on one CK3 id is a ck3-tiger `duplicate-item` *warning* on the loc key, as it already was
-  for `typhus`.
+* **localisation**: vanilla text wins. A deduped trait's CK2 strings are emitted nowhere (`loc` key-map
+  mode `drop`, table `loc_key_renames_traits_vanilla.csv`, 302 keys); only mod-defined traits get a
+  `trait_<id>` rename (`loc_key_renames_traits.csv`, 796 keys). Never emit a localisation for a trait
+  key vanilla defines. This removed the `duplicate-item` warnings two CK2 traits on one CK3 id caused.
 
 Conflicts (`ck2ck3.traits.conflicts`, `docs/step_traits.md` rule 3, read from CK3's own
 `opposites`/`group`/`level`): two CK2 traits landing on one CK3 trait, on opposites, or on two
