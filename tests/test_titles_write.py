@@ -382,7 +382,9 @@ def test_a_holder_before_its_birth_warns(title_history):
 def test_ck2_law_lines_become_one_succession_laws_block(title_history):
     text = title_history.files["history/titles/fae_kingdoms.txt"]
     laws = parse(text)["k_waterdeep"]["26.1.2"]["succession_laws"].list_values()
-    assert set(laws) == {"single_heir_succession_law", "equal_law"}
+    # k_waterdeep is tribal in this fixture: CK3 1.21 tribals cannot hold
+    # single_heir (tables.TRIBAL_LAW_SUBSTITUTES)
+    assert set(laws) == {"confederate_partition_succession_law", "equal_law"}
 
 
 def test_government_is_synthesised_at_the_first_holder(title_history):

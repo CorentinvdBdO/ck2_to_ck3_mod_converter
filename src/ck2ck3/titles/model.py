@@ -188,6 +188,29 @@ def _explicit_governments(
     return out
 
 
+def capital_county_of(
+    title: Ck2Title,
+    *,
+    county_of_province: dict[int, str],
+    own_county: dict[str, str],
+    live: frozenset[str],
+) -> str | None:
+    """The county a title's capital is in (a county's own id; ``None`` for a barony)."""
+    if title.prefix == "b":
+        return None
+    if title.prefix == "c":
+        return title.id
+    county = own_county.get(title.id)
+    if title.capital:
+        try:
+            candidate = county_of_province.get(int(title.capital))
+        except ValueError:
+            candidate = None
+        if candidate in live:
+            county = candidate
+    return county
+
+
 def capital_holding_of(
     title: Ck2Title,
     *,
@@ -203,18 +226,9 @@ def capital_holding_of(
     barony is the first *placed* barony of the county, the same one
     ``history_titles`` treats as the county capital.
     """
-    if title.prefix == "b":
-        return None
-    county: str | None = title.id if title.prefix == "c" else None
-    if county is None:
-        county = own_county.get(title.id)
-        if title.capital:
-            try:
-                candidate = county_of_province.get(int(title.capital))
-            except ValueError:
-                candidate = None
-            if candidate in live:
-                county = candidate
+    county = capital_county_of(
+        title, county_of_province=county_of_province, own_county=own_county, live=live
+    )
     baronies = plan.by_county.get(county or "") or []
     placement = plan.by_barony.get(baronies[0]) if baronies else None
     if placement is None or not placement.holding:
@@ -245,6 +259,7 @@ def build(
     province_id_map: Path,
     government_map_csv: Path,
     holder_government_csv: Path | None = None,
+    ecclesiastical_religions_csv: Path | None = None,
     bookmark_date: str,
     barony_set_csv: Path | None = None,
     prefix: str,
@@ -309,6 +324,11 @@ def build(
     holder_rules = (
         tables.load_holder_rules(holder_government_csv) if holder_government_csv else []
     )
+    ecclesiastical = (
+        tables.load_ecclesiastical_religions(ecclesiastical_religions_csv)
+        if ecclesiastical_religions_csv
+        else frozenset()
+    )
     explicit = _explicit_governments(title_history, bookmark)
     own = own_counties(roots, live)
     group_of_culture = {
@@ -316,15 +336,23 @@ def build(
     }
     spans = title_history_mod.holder_spans(title_history)
 
-    def holder_facts(title_id: str) -> tables.HolderFacts | None:
-        holder = holder_at_bookmark(spans, title_id, bookmark)
+    def holder_facts(title: Ck2Title) -> tables.HolderFacts | None:
+        """Culture and religion of the holder at the bookmark; a holder who
+        states none (or no holder) takes the capital province's."""
+        holder = holder_at_bookmark(spans, title.id, bookmark)
         stub = characters.get(holder) if holder else None
-        if stub is None:
+        county = capital_county_of(
+            title, county_of_province=county_of_province, own_county=own, live=live
+        )
+        province = county_history.get(county or "")
+        culture = (stub.culture if stub else None) or (province.culture if province else None)
+        religion = (stub.religion if stub else None) or (province.religion if province else None)
+        if culture is None and religion is None:
             return None
         return tables.HolderFacts(
-            culture=stub.culture,
-            culture_group=group_of_culture.get(stub.culture or ""),
-            religion=stub.religion,
+            culture=culture,
+            culture_group=group_of_culture.get(culture or ""),
+            religion=religion,
         )
 
     government = {
@@ -342,8 +370,9 @@ def build(
                 own_county=own,
                 live=live,
             ),
-            holder=holder_facts(title.id),
+            holder=holder_facts(title),
             holder_rules=holder_rules,
+            ecclesiastical_religions=ecclesiastical,
         )
         for title in flat
         if title.id in live
@@ -403,6 +432,7 @@ def load(ctx: Any) -> TitleModel:
         province_id_map=ctx.config.state_dir / "province_id_map.csv",
         government_map_csv=layers.path("mappings/government_map.csv"),
         holder_government_csv=layers.path("overrides/holder_government.csv"),
+        ecclesiastical_religions_csv=layers.path("overrides/ecclesiastical_religions.csv"),
         bookmark_date=ctx.config.bookmark_date,
         barony_set_csv=ctx.config.state_dir / "barony_set.csv",
         prefix=ctx.config.prefix,

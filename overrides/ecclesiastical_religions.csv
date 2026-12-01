@@ -1,0 +1,21 @@
+# CK2 religions whose theocratic titles take ecclesiastical_government, not theocracy_government.
+# 1.21 vanilla pairs ecclesiastical with a faith that has special_doctrine_is_christian_faith
+# (has_clerical_regions) and not doctrine_theocracy_lay_clergy: faith.faith_theocratic_goverment_type,
+# common/scripted_rules/01_grant_title_rules.txt:45; pam_saint_triggers.txt:79. These are the 14
+# CK2 vanilla `christian` group religions (CK2 common/religions/00_religions.txt). A mod's own
+# Christian-style churches are rows of its add-on's overrides/ecclesiastical_religions.csv.
+ck2_religion,note
+catholic,CK2 vanilla christian group
+cathar,CK2 vanilla christian group
+fraticelli,CK2 vanilla christian group
+waldensian,CK2 vanilla christian group
+lollard,CK2 vanilla christian group
+orthodox,CK2 vanilla christian group
+miaphysite,CK2 vanilla christian group
+monophysite,CK2 vanilla christian group
+bogomilist,CK2 vanilla christian group
+monothelite,CK2 vanilla christian group
+iconoclast,CK2 vanilla christian group
+paulician,CK2 vanilla christian group
+nestorian,CK2 vanilla christian group
+messalian,CK2 vanilla christian group
