@@ -173,6 +173,7 @@ files Atlantis / Elder Kings 2 / Godherja override at all.
 | `events/story_cycles/peasant_affair` | shadow | 1 | 1 |  | 0 | n/a (1.21) | Same as `murders_at_court`. |
 | `common/trade/county_potential_trade_goods` | shadow | 1 | 1 |  | 13 953 | n/a (1.21) | New folder: one file assigning every vanilla county to trade goods. Empty = no county has a potential good yet (economy lane generates them). Its keys are trade-good ids declared in `trade_good_types`, so it is exempt from the caller check. |
 | `common/holy_orders` | shadow | 3 | 3 |  | 463 | n/a (1.21) | New folder: engine-created holy orders (`ho_` titles, leaders, capitals). |
+| `common/roads/road_types` | shadow | 2 | 2 |  | 0 | n/a (1.21) | New folder: roads as province-id lists up to 13362. Read at game start; ids past our 3704 provinces crash the engine (`docs/evidence/game_load_2026-12-01.md`). Carries no title reference, so no scan listed it. |
 | `common/religion/faith_types` | replace_path | 2 | 0 |  | 68 | n/a (1.21) | Faiths moved here in 1.21. The `religions` step fills the folder (lane `religion-121-layout` owns what it emits and the `replace_paths` entry), so vanilla leaves entirely. |
 | `common/religion/rite_types` | keep | 4 | 0 |  | 19 | n/a (1.21) | One dirty file. Shadowing it blanked 449 rite ids that faiths, `pam_effects` and custom loc name; a dangling title in a kept script only logs. |
 | `history/faiths` | replace_path | 17 | 0 |  | 1 | n/a (1.21) | Faith history; the `religions` step writes the history of the faiths it creates (lane `religion-121-layout`). |

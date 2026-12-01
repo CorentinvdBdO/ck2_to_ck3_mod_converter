@@ -84,3 +84,4 @@ common/religion/rite_types,keep,"New in 1.21: 19 vanilla title references in one
 history/faiths,replace_path,"New in 1.21: faith history (created, main_rite, religious_head, known/permitted/prohibited). Names vanilla faiths and one vanilla title. Our religions step writes the history of the faiths it creates (lane religion-121-layout), so vanilla leaves entirely."
 history/titles/ce3,replace_path,"replace_path of history/titles is not recursive: this 1.21 subfolder (Chapters of Eurasia, 202 vanilla title references) kept loading. Found by the 1.21 folder scan."
 history/characters/han,replace_path,"replace_path of history/characters is not recursive: this subfolder (37 references to vanilla characters, the Han families) kept loading."
+common/roads/road_types,shadow,"New in 1.21: roads are province-id lists (up to id 13362) read at game start. Ids past our province count crash the engine. Empty = no roads."
