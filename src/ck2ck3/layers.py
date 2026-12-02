@@ -55,6 +55,9 @@ KEY_COLUMNS: dict[str, tuple[str, ...]] = {
     "mappings/opinion_modifier_map.csv": ("ck2_modifier_key", "scope"),
     "overrides/holder_government.csv": ("ck2_field", "ck2_value"),
     "overrides/ecclesiastical_religions.csv": ("ck2_religion",),
+    "mappings/trade_good_by_terrain.csv": ("terrain", "trade_good"),
+    "mappings/province_size_distribution.csv": ("province_size",),
+    "overrides/county_trade_goods.csv": ("county", "trade_good"),
 }
 
 _addons: tuple[Path, ...] = ()
