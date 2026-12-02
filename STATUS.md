@@ -1,28 +1,16 @@
 # STATUS — ck2_to_ck3_mod_converter
 
 Rewritten by `/status` and `/ship`. Overwrite, never append.
-Updated: 2026-12-01 by Claude session (coordinator)
+Updated: 2026-12-02 by Claude session (coordinator)
 
 ## Lanes in flight
 | lane | branch | owner | done when | state | checks |
 |---|---|---|---|---|---|
-| ck3-121-integration | lane/ck3-121-integration (stacks decisions-2026-12 → core-addon-split → traits-nearest → ck3-121-survey → religion-121-layout + ck3-121-loadfix) | coordinator | 1.21 mod reaches In Game, tests green | **done, awaiting `/ship`**: In Game ~36 s, 108 tests 0 failed, 240 s soak alive (`docs/evidence/game_load_2026-12-01.md`) | `ci/checks.sh` green |
-| governments-121 | lane/governments-121 | worker | theocracy/republic/merchant/adventurer modelled; no DLC fallback (user 2026-12-01) | **done, awaiting `/ship`**: 5 -> 107 theocracies, `check_governments.py` MISSES 0 (`docs/evidence/HANDOFF_governments_121.md`) | `ci/checks.sh` green |
-| landless-titles-121 | lane/landless-titles-121 (on governments-121) | worker | holy orders, mercenary names, merchant families, d_laamp_pirates | **done, awaiting `/ship`**: 9 orders created in game, 161 families, 108/0 tests (`docs/evidence/HANDOFF_landless_titles_121.md`) | `ci/checks.sh` green |
-| economy-districts / tiger-121 | — | — | `docs/ck3_121_migration.md` | planned | — |
+| (none) | | | | | |
 
-1.21 load crash root cause (`verified`): vanilla `common/roads/road_types` names province ids up to 13362; shadowed by tc_template (0118959).
-Open from build 22 error.log: 7,825 `Missing loc for name` (fae_* names), 44.6k in-game script errors, 11,120 title_links.
+Landed 2026-12-02 on `main` (one stacked merge of lane/ruler-capital-121): decisions-2026-12, core-addon-split, traits-nearest, ck3-121-survey, religion-121-layout, ck3-121-loadfix, ck3-121-integration, governments-121, landless-titles-121, economy-districts-121, religion-doctrines-121, character-name-loc, int-121-b, tc-vanilla-refs-121, ruler-capital-121. Checks on merged main: 1512 passed, governments/doctrines/economy MISSES 0. Output build 29 merged + pushed (c974210). claudespace `lane/canary-gate` merged (11801a6, local).
 
-Shipped 2026-09-08 (playtest-2 fixes, build 3): naked-fix (portrait_modifiers keep), traits-remap (removed CK2 vanilla traits mapped to CK3 traits: 400 live, 142 deduped, 7 dropped, 1 sexuality), map-paint-seeds (CK2 port-slot seeds, demoted 163→152; terrain paint TGA pair), map-heightmap-detail (212→44,390 levels, coast invariants clamped), events-provenance (13,457 ids classified, bridge table 56 %), research-dna (`docs/research_dna_races.md`). Mod build 483d1d8: **ck3-tiger fatal 0 / error 58; headless -test In Game in 54 s, 172/173 tests** (`claudespace/docs/evidence/tests_faerun_ck2_to_ck3_converted_2026-09-08_224531.md`).
-
-Shipped 2026-09-08 (playtest-1 fixes): tc_template (blank-TC shadows, 271 files), map locators/camera/table/flatmap/foliage, ported removed traits (429), placeholder traditions (392 cultures), bookmark positions, launcher path (claudespace), map-fidelity research. Build 2980004: **In Game, 172/173 tests**.
-
-Shipped 2026-09-08 (game-load): province_mapping entry, test_default bookmark, impassable wasteland, no null land holders, dynasty_houses/credit_portraits shadows, immortal trait, landed-only employers, no employer on rulers. **The generated mod reaches In Game at 1357 headless; 166/173 scripted tests pass.**
-
-Shipped 2026-09-07/08 (all on `main`, pushed): project-kickoff, mappings, mappings-world, foundation, map-physical, traits, localisation, cultures-religions, characters, baronies, titles-history, integration (A+B), dynasty-houses/credit-portraits shadows.
-
-**Correction 2026-12-02:** every "108 tests, 0 failed" claim for builds 22-27 (rows above, `HANDOFF_*_121.md`) is unproven: the canary never fired, so the scripted tests did not run. In Game, soaks, `MISSES: 0` and error.log counts stand. Fixed by the `00_pool_repopulation_character_templates.txt` shadow (c018cfc); `claudespace` `lane/canary-gate` (604d812) makes `ck3_test.sh` exit 6 on a silent canary. Merge order: canary-gate first.
+Next: `title_links` 11.1k (landless vanilla-title layer), `coat_of_arms_utilities` 6.2k (dynasties without founder), portrait renderer lane (`ck3_fantasy_assets` `lane/portrait-renderer`, unmerged), trade goods hand-pinning before a playable release.
 
 ## Repos
 | repo | path | base | origin | state |
