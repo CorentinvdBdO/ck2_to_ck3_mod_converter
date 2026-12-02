@@ -3,7 +3,8 @@
 
 Writes <out>/probe_<label>/ for each place: ours (Faerun canvas, z = 6784 - y)
 and vanilla controls (z from docs/evidence/terrain_fidelity_121/vanilla_windows.csv,
-canvas px = heightmap px / 2). Realm colour wash off, close zoom, so terrain
+canvas px = heightmap px / 2). Realm colour wash off (START/FULLY zoom step 33/34 = beyond every close zoom; a START of 0, used until
+lane terrain-fidelity-2, turns the wash ON: vanilla Orleans came out blue, Thay red), close zoom, so terrain
 paint and relief show. Load via claudespace/scripts/ck3_probe_shots.sh.
 """
 import csv, sys
@@ -26,7 +27,7 @@ def write(label, x, z):
     cp.write_probe(d, x, z, ZOOM)
     f = d / "common/defines/graphic/zzz_camera_probe_graphics.txt"
     t = f.read_text(encoding="utf-8-sig").replace(
-        f"\tSTART_ZOOM_STEP = {ZOOM}\n", f"\tSTART_ZOOM_STEP = {ZOOM}\n\tREALM_COLOR_MAP_START_ZOOM_STEP = 0\n")
+        f"\tSTART_ZOOM_STEP = {ZOOM}\n", f"\tSTART_ZOOM_STEP = {ZOOM}\n\tREALM_COLOR_MAP_START_ZOOM_STEP = 33\n\tREALM_COLOR_MAP_FULLY_ZOOM_STEP = 34\n")
     f.write_text(t, encoding="utf-8-sig")
     if SUMMER and not label.startswith("van_"):
         src = Path(SUMMER) / "common/bookmarks/bookmarks/fae_bookmarks.txt"

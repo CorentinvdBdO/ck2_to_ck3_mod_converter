@@ -359,6 +359,12 @@ def build_measured_table(
     return out
 
 
+#: `materials.settings` ordinals 0-5 (`drought` .. `debug`) are dynamic effect layers, not terrain art
+#: (CLAUDE.md invariant). vanilla's measured `other` family on `mountains`/`desert_mountains` names
+#: `debug` (ordinal 5): shipped as 1.5 % of Faerun's texels, an olive-yellow patch (lane terrain-fidelity-2).
+FIRST_TERRAIN_ORDINAL = 6
+
+
 def family_material_ordinal_table(
     class_names: Sequence[str],
     family_table: dict[tuple[str, str], str],
@@ -384,7 +390,7 @@ def family_material_ordinal_table(
         for fam, fam_code in CATEGORY_CODE.items():
             mat = family_table.get((key, fam))
             o = ordinals.get(mat) if mat else None
-            if o is None:
+            if o is None or o < FIRST_TERRAIN_ORDINAL:
                 if missing is not None:
                     missing.add((key, fam))
                 o = default_o
