@@ -58,14 +58,13 @@ CK2_TO_CK3_HOLDING: dict[str, str] = {
 #: CK2 holding types that are **not** baronies in CK3. They were built on top
 #: of an existing holding slot in CK2 (a fort or a hospital occupies a barony
 #: slot but has no lord), and CK3 models the equivalents as buildings or
-#: special buildings, not as baronies. Listed in
-#: ``docs/evidence/nonbarony_holdings.csv`` so the submod can turn them into
-#: special buildings later.
+#: districts (1.21), not as baronies. Listed in
+#: ``docs/evidence/nonbarony_holdings.csv`` (Faerun has none).
 NON_BARONY_HOLDINGS: dict[str, str] = {
-    "fort": "CK2 fort: no CK3 holding tier; model as a special building",
-    "hospital": "CK2 hospital: no CK3 holding tier; model as a building",
-    "trade_post": "CK2 trade post: CK3 has no republic trade posts",
-    "family_palace": "CK2 family palace: CK3 has no Indian family palaces",
+    "fort": "CK2 fort: no CK3 holding tier; model as a district building",
+    "hospital": "CK2 hospital: no CK3 holding tier; model as a district building",
+    "trade_post": "CK2 trade post: CK3 1.21 trade posts are a district (trade_post_location_district) with a character owner",
+    "family_palace": "CK2 family palace: no CK3 1.21 equivalent",
 }
 
 #: every CK2 holding type, barony or not
