@@ -24,7 +24,8 @@ exec flock /tmp/claude-1000/ck3.lock bash -c '
   uv run ck2ck3 --config "$CFG" --steps "$STEPS" || exit 1
   bad=0
   for s in check_economy_121 check_religion_doctrines check_governments; do
-    uv run python -W ignore scripts/$s.py 2>&1 | tee /dev/stderr | grep -q "^MISSES: 0$" || { echo "FAIL $s"; bad=1; }
+    o=$(uv run python -W ignore scripts/$s.py 2>&1); echo "$o" | tail -3
+    echo "$o" | grep -q "^MISSES: 0$" || { echo "FAIL $s"; bad=1; }
   done
   uv run scripts/check_ck3_loc.py "$MOD" || bad=1
   uv run scripts/build_loc_key_map.py --check || bad=1

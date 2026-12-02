@@ -1,0 +1,5 @@
+soak mod=faerun_ck2_to_ck3_converted extra=none secs=240 marker=REACHED alive=yes canary=silent ingame=[07:49:08] crash=
++ echo 'soak rc=0'
+soak rc=0
++ '[' 0 -eq 0 ']'
++ exit 0
