@@ -1153,6 +1153,20 @@ def run(cfg: MapConfig, sink: Sink, *, skip_images: bool = False) -> dict:
             paint_format = cfg.terrain_paint_format
             paint_scale = cfg.terrain_paint_scale
             index_out, intensity_out = paint.index, paint.intensity
+            if cfg.terrain_paint_soften_sigma_px > 0:
+                from . import paint_soften
+
+                log(
+                    "softening paint patch edges "
+                    f"(sigma {cfg.terrain_paint_soften_sigma_px} px, ck2ck3.map.paint_soften)"
+                )
+                index_out, intensity_out = paint_soften.soften(
+                    index_out,
+                    intensity_out,
+                    sigma=cfg.terrain_paint_soften_sigma_px,
+                    quantize=max(1, int(cfg.terrain_paint_quantize)),
+                )
+                report["paint_soften_sigma_px"] = cfg.terrain_paint_soften_sigma_px
             if paint_scale != 1.0:
                 index_out = terrain_paint.downsample_index(index_out, paint_scale)
                 intensity_out = terrain_paint.downsample_intensity(

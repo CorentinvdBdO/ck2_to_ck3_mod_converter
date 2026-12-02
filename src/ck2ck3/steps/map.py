@@ -452,6 +452,7 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
         terrain_paint_variation_patch_c_px=float(raw.get("terrain_paint_variation_patch_c_px", 8.0)),
         terrain_paint_variation_tilt=float(raw.get("terrain_paint_variation_tilt", 0.20)),
         terrain_paint_variation_accent_weight=float(raw.get("terrain_paint_variation_accent_weight", 0.08)),
+        terrain_paint_soften_sigma_px=float(raw.get("terrain_paint_soften_sigma_px", 1.5)),
         terrain_paint_max_shift_source_px=float(
             raw.get("terrain_paint_max_shift_source_px", 1.0)
         ),
