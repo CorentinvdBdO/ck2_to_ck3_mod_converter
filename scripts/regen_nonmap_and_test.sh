@@ -28,7 +28,8 @@ exec flock /tmp/claude-1000/ck3.lock bash -c '
   uv run ck2ck3 --config "$CFG" --out "$MOD" --steps "$STEPS" || exit 1
   bad=0
   for s in check_economy_121 check_religion_doctrines check_governments; do
-    o=$(uv run python -W ignore scripts/$s.py 2>&1); echo "$o" | tail -3
+    extra=""; [ "$s" = check_economy_121 ] && extra="$MOD"   # it reads a mod dir: the one we just built
+    o=$(uv run python -W ignore scripts/$s.py $extra 2>&1); echo "$o" | tail -3
     echo "$o" | grep -q "^MISSES: 0$" || { echo "FAIL $s"; bad=1; }
   done
   uv run scripts/check_ck3_loc.py "$MOD" || bad=1
