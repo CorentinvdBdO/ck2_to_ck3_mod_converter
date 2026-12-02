@@ -274,3 +274,8 @@ No `map_legacy` step was added. `src/map/convert_map.py` still reads
 silently no-ops (`docs/converter_code_assessment.md` §3); wrapping that in a
 step would have registered a step that cannot work. Lane `map-physical` owns
 `src/map/` and adds the real `map` step.
+
+## Regen helpers (integration lane `int-121-b`)
+
+- `scripts/clean_step_outputs.py --config <toml> --steps a,b [--list]` deletes (or lists) the `OUTPUTS` paths of the given steps in the output mod, so a regen leaves no file no step writes any more. Refuses `map` and `clean`.
+- `scripts/regen_nonmap_and_test.sh [--soak SECS] [--errlog DEST]` is the one regen + checks + `ck3_test.sh --headless` (+ `ck3_soak.sh`) pipeline, all under `flock /tmp/claude-1000/ck3.lock`. It replaces the lane scripts `regen_and_test_121.sh` and `regen_economy_121.sh`.
