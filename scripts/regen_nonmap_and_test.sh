@@ -16,7 +16,7 @@ for d in .. ../.. ../../..; do [ -x "$d/claudespace/scripts/ck3_test.sh" ] && { 
 export CS SOAK DEST
 export ERRLOG="$HOME/.local/share/Steam/steamapps/compatdata/1158310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Crusader Kings III/logs/error.log"
 export CFG=addons/faerun/config.toml
-export STEPS=descriptor,tc_template,dynasties,cultures,religions,titles,history_titles,bookmarks,traits,characters,loc,decisions,events,on_actions,holy_orders,economy,tests
+export STEPS=descriptor,tc_template,dynasties,cultures,religions,titles,history_titles,bookmarks,traits,races,characters,loc,decisions,events,on_actions,holy_orders,economy,tests
 exec flock /tmp/claude-1000/ck3.lock bash -c '
   set -x
   MOD="$CS/mods/faerun_ck2_to_ck3_converted"
