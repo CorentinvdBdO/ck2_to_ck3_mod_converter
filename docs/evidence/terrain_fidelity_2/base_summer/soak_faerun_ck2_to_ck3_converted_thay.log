@@ -1,0 +1,1 @@
+soak [thay] mod=faerun_ck2_to_ck3_converted extra=/tmp/claude-1000/tf2_probes_z1/probe_thay secs=170 marker=REACHED alive=yes canary=fired ingame=[17:37:39] crash=

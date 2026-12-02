@@ -1,0 +1,8 @@
+thay: faerun_tf2_build2_thay.png
+soak [thay] mod=faerun_tf2_build2 extra=/tmp/claude-1000/tf2_probes_f1/probe_thay secs=170 marker=REACHED alive=yes canary=fired ingame=[19:06:58] crash=
+spine: faerun_tf2_build2_spine.png
+soak [spine] mod=faerun_tf2_build2 extra=/tmp/claude-1000/tf2_probes_f1/probe_spine secs=170 marker=REACHED alive=yes canary=fired ingame=[19:10:44] crash=
+lowland: faerun_tf2_build2_lowland.png
+soak [lowland] mod=faerun_tf2_build2 extra=/tmp/claude-1000/tf2_probes_f1/probe_lowland secs=170 marker=REACHED alive=yes canary=fired ingame=[19:14:33] crash=
+lowland_z4: faerun_tf2_build2_lowland_z4.png
+soak [lowland_z4] mod=faerun_tf2_build2 extra=/tmp/claude-1000/tf2_probes_x/probe_lowland_z4 secs=170 marker=REACHED alive=yes canary=fired ingame=[19:18:16] crash=

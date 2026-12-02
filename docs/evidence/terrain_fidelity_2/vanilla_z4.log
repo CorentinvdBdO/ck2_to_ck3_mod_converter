@@ -1,0 +1,2 @@
+van_orleans: vanilla_probe_base_van_orleans.png
+soak [van_orleans] mod=vanilla_probe_base extra=/tmp/claude-1000/tf2_probes_a4/probe_van_orleans secs=170 marker=REACHED alive=yes canary=silent ingame=[18:50:31] crash=

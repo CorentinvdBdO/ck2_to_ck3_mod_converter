@@ -1,0 +1,6 @@
+van_orleans: vanilla_probe_base_van_orleans.png
+soak [van_orleans] mod=vanilla_probe_base extra=/tmp/claude-1000/tf2_probes_z1/probe_van_orleans secs=170 marker=REACHED alive=yes canary=silent ingame=[17:55:52] crash=
+van_alps: vanilla_probe_base_van_alps.png
+soak [van_alps] mod=vanilla_probe_base extra=/tmp/claude-1000/tf2_probes_z1/probe_van_alps secs=170 marker=REACHED alive=yes canary=silent ingame=[17:59:44] crash=
+van_caucasus: vanilla_probe_base_van_caucasus.png
+soak [van_caucasus] mod=vanilla_probe_base extra=/tmp/claude-1000/tf2_probes_z1/probe_van_caucasus secs=170 marker=REACHED alive=yes canary=silent ingame=[18:03:35] crash=
