@@ -712,9 +712,11 @@ min_share = 0.05
 # religion `_plural` shapes). Regenerate with scripts/build_loc_key_map.py,
 # which concatenates every mappings/loc_key_renames_*.csv.
 key_map = "overrides/loc_keys.csv"
-# 827 Faerûn keys shadow a vanilla CK3 string (mostly CK2 interface strings).
-# Keeping them is deliberate: a total conversion replaces the interface too.
-skip_vanilla_collisions = false
+# Faerûn keys that shadow a vanilla CK3 string (mostly CK2 interface strings) are
+# dropped, so vanilla's text wins (user decision 2026-12-02, docs/DECISIONS.md;
+# 1,611 `pdx_localize.cpp: Duplicate localization key` in build 27). The key
+# cache must be the installed CK3's: scripts/build_ck3_vanilla_loc_keys.py.
+skip_vanilla_collisions = true
 vanilla_keys = "docs/evidence/ck3_vanilla_loc_keys.txt"
 # "custom": a `[X.GetFoo]` that is no CK2 engine built-in becomes
 # `Custom('GetFoo')` (that is what it is in CK2) and is warned about.

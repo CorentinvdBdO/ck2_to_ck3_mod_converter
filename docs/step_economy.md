@@ -30,3 +30,9 @@ Dead 1.19 economy text removed: wonder comments naming `special_building_slot`, 
 - Holding districts are explicit although the engine may add them itself: harmless, and the game test is the proof.
 - Vanilla scripts 2-3 more districts per province (villages, military, resources); CK2 has no basis for them, so none are invented. Economy will be thinner than vanilla's start.
 - Interpolating between tech dates (CK2 may do so) would move levels by < 0.1 at 1357.
+
+## Placeholder status (user decision 2026-12-02, `docs/DECISIONS.md`)
+
+- The start economy is deliberately **thin** ("For now thin"): no invented districts, no buildings, CK2 supplies none.
+- **County trade goods are a placeholder, not a design.** They are a seeded draw from vanilla's own per-terrain shares; the user's words: *"Trade goods will need human intervention for an actual playable mod."* Before a playable release, hand-pin the counties that matter in `addons/faerun/overrides/county_trade_goods.csv` (columns `county,trade_good,note`; a pinned county gets exactly its rows and none of the draw).
+- Does the draw follow vanilla's per-terrain distribution? **Yes for the marginals, no for joint structure** (`verified`, `scripts/check_trade_good_distribution.py`, `docs/evidence/trade_good_distribution.md`): over 350 (terrain, good) cells the mean gap between our share of counties listing a good and vanilla's is 1.30 points (max 14.7, wetlands, 38 counties); mean goods per county is within 0.06-0.55 of vanilla's per terrain. Each good is an independent draw conditioned only on the capital barony's terrain, so vanilla's co-occurrence (which goods appear together) and any geography beyond terrain are not reproduced.
