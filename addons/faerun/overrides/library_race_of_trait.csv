@@ -1,0 +1,21 @@
+# CK2 race trait -> race-library id. A character's race: this table first, then its culture group
+# (library_race_of_culture_group.csv). refine_by_culture = yes: when the culture's race is in the same library group
+# (a creature_elf of a drow culture), the culture's more specific race wins. `docs/step_races.md`.
+ck2_trait,library_race,refine_by_culture,note
+creature_human,human_chondathan,no,human; DNA only when the culture is non-human
+creature_dwarf,dwarf,no,
+creature_half_dwarf,dwarf,no,approximation
+creature_elf,elf_moon,yes,moon elf unless the culture says otherwise
+creature_drow,elf_drow,no,
+creature_half_elf,half_elf,no,
+creature_gnome,gnome,no,
+creature_halfling,halfling,no,
+creature_orc,orc,no,
+creature_half_orc,half_orc,no,
+creature_goblin,orc,no,approximation
+creature_hobgoblin,orc,no,approximation
+creature_bugbear,orc,no,approximation
+creature_tiefling,tiefling,no,placeholder look
+creature_aasimar,tiefling,no,placeholder look
+creature_genasi,tiefling,no,placeholder look
+creature_dragonborn,tiefling,no,placeholder look

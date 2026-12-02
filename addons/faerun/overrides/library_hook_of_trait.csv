@@ -1,0 +1,8 @@
+# CK2 trait -> race-library portrait hook (`races/hooks.toml`): a trait-gated portrait modifier layered over race DNA.
+# The CK3 trait ids the hook is bound to are the ported traits of these CK2 traits. `docs/step_races.md`.
+ck2_trait,hook,note
+lich,lich,
+lich_baelnorn,lich,
+archlich,lich,
+vampire,vampire,
+vampire_spawn,vampire,
