@@ -1,0 +1,244 @@
++ MOD=/home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted
++ uv run scripts/clean_step_outputs.py --config addons/faerun/config.toml --steps descriptor,tc_template,dynasties,cultures,religions,titles,history_titles,bookmarks,traits,characters,loc,decisions,events,on_actions,holy_orders,economy,tests
+remove descriptor.mod
+remove credit_portraits.txt
+remove common/achievements
+remove common/coat_of_arms/dynamic_definitions
+remove common/culture/creation_names
+remove common/decisions/dlc_decisions
+remove common/great_projects/types
+remove common/legends/chronicles
+remove common/legends/legend_seeds
+remove common/on_action/story_cycles
+remove common/situation/catalysts
+remove common/situation/situations
+remove common/story_cycles
+remove common/struggle/catalysts
+remove common/struggle/struggles
+remove common/travel/point_of_interest_types
+remove common/tutorial_lesson_chains
+remove common/tutorial_lessons
+remove events/decisions_events
+remove events/story_cycles
+remove gfx/portraits/portrait_modifiers
+remove common/scripted_character_templates
+remove common/coat_of_arms/template_lists
+remove common/trade/county_potential_trade_goods
+remove common/holy_orders
+remove common/roads/road_types
+remove common/dynasties
+remove common/dynasty_houses
+remove localization/english/fae_dynasties_l_english.yml
+remove common/culture/pillars
+remove common/culture/cultures
+remove common/culture/name_lists
+remove common/ethnicities
+remove common/modifier_definition_formats/fae_culture_opinions.txt
+remove common/religion/religion_types
+remove common/religion/faith_types
+remove history/faiths
+remove common/religion/religion_family_types
+remove common/religion/holy_site_types
+remove common/modifier_definition_formats/fae_faith_opinions.txt
+remove common/landed_titles
+remove common/coat_of_arms/coat_of_arms
+remove history/titles
+remove history/provinces
+remove history/province_mapping
+remove common/bookmarks
+remove common/bookmark_portraits
+remove common/traits
+remove gfx/interface/icons/traits
+remove history/characters
+remove localization
+remove common/decisions
+remove events
+remove common/on_action
+remove common/scripted_effects/fae_holy_order_effects.txt
+remove tests
+56 paths
++ rm -f /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted/localization/english/fae_titles_l_english.yml
++ uv run ck2ck3 --config addons/faerun/config.toml --steps descriptor,tc_template,dynasties,cultures,religions,titles,history_titles,bookmarks,traits,characters,loc,decisions,events,on_actions,holy_orders,economy,tests
+loc key dynn_fae_109 collides with a vanilla key's MURMUR3A hash; renamed to dynn_fae_109_x
+loc key dynn_fae_1215 collides with a vanilla key's MURMUR3A hash; renamed to dynn_fae_1215_x
+CK2 dynasty 644 has no culture
+CK2 dynasty id 15817 is defined more than once; CK3 will see a duplicate fae_ id
+23 cultures have fewer than 2 dynasty names even after pooling their culture group, because CK2 defines no dynasty of that group: horse, cat, bear, hedgehog_culture, duck_culture, dog_culture, elephant_culture, dragon_culture, red_panda, lich, undead_creature, undead_human ... (+11). Each is one culture_name_lists.cpp:169, and CK3 has no name to mint a generated character's dynasty from. Needs human input (overrides), not a derivation
+gur_opinion is already declared by vanilla CK3; not re-declared (common/modifier_definition_formats is not a replace_path)
+mari_opinion is already declared by vanilla CK3; not re-declared (common/modifier_definition_formats is not a replace_path)
+religions: holy site laduguer -> c_barakuir dropped: the map step placed no barony in that county, so the titles step does not declare it
+traits: creature_outsider: CK2 icon gfx/traits/creature_outsider.tga is not a .dds; CK3 reads .dds only, no icon emitted (no format conversion in the converter)
+traits: creature_slaad: CK2 icon gfx/traits/creature_slaad.tga is not a .dds; CK3 reads .dds only, no icon emitted (no format conversion in the converter)
+traits: stasis_clone: CK2 icon gfx/traits/statis_clone.tga is not a .dds; CK3 reads .dds only, no icon emitted (no format conversion in the converter)
+traits: 168 CK2 trait icons copied unchanged at 24x24; CK3 1.19 vanilla trait icons are 120x120 (gfx/interface/icons/traits/brave.dds) - the submod must rescale
+integrity same-sex spouse: 8 - fae_200 (1-1000 Miscellaneous.txt) add_spouse fae_190; fae_403 (1-1000 Miscellaneous.txt) marry fae_402; fae_20847 (20001-23000 Cormyr.txt) add_spouse fae_20848; fae_2282 (2001-3000 Baldurs gate.txt) add_spouse fae_2281; fae_33274 (33001-35000 Amn.txt) add_spouse fae_33275 (+3 more)
+CK2 character has a blank name; mapped to a blank-text loc key (needs a human or an overrides row)
+key 'master_of_flame' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'logistics_expert' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'levy_coordinator' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'sapper' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_1' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_1_desc' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_2' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_2_desc' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_3_guardian' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_3_guardian_desc' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_3_champion' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_3_champion_desc' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_3_warden' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'armor_tier_3_warden_desc' defined in both 000_generalvanillaloc.csv and 000_shou_lung.csv; 000_shou_lung.csv wins
+key 'CB_NAME_SUCCESSION' defined in both 000_casus_belli_changes.csv and 00_casus_belli.csv; 00_casus_belli.csv wins
+key 'increase_council_power_war_desc' defined in both 000_shou_lung.csv and 00_casus_belli.csv; 00_casus_belli.csv wins
+key 'indian_subjugation_desc' defined in both 000_casus_belli_changes.csv and 00_casus_belli.csv; 00_casus_belli.csv wins
+key 'kingdom_adventure_desc' defined in both 000_shou_lung.csv and 00_casus_belli.csv; 00_casus_belli.csv wins
+key 'muslim_county_conquest_desc' defined in both 000_casus_belli_changes.csv and 00_casus_belli.csv; 00_casus_belli.csv wins
+key 'offmap_submission_desc' defined in both 000_shou_lung.csv and 00_casus_belli.csv; 00_casus_belli.csv wins
+...and 1245 more duplicate keys
+0000_titles.csv:6526: key 'd_twilit_land:adj' is not a legal CK3 key, skipped
+00_ui.csv:358: key 'Army Maintenance' is not a legal CK3 key, skipped
+00_ui.csv:1630: key 'Effect:' is not a legal CK3 key, skipped
+00_ui.csv:3769: key 'Not%authorized' is not a legal CK3 key, skipped
+00_ui.csv:5301: key 'Take Action' is not a legal CK3 key, skipped
+00_ui.csv:6118: key '§bCapital:' is not a legal CK3 key, skipped
+00_ui.csv:6119: key '§bCulture:' is not a legal CK3 key, skipped
+00_ui.csv:6120: key '§bManpower:' is not a legal CK3 key, skipped
+00_ui.csv:6121: key '§bMax Attrition:' is not a legal CK3 key, skipped
+00_ui.csv:6122: key '§bReligion:' is not a legal CK3 key, skipped
+00_ui.csv:6123: key '§bRevolt Risk:' is not a legal CK3 key, skipped
+00_ui.csv:6124: key '§bRP:' is not a legal CK3 key, skipped
+00_ui.csv:6125: key '§bSupply Limit:' is not a legal CK3 key, skipped
+00_ui.csv:6126: key '§bTax:' is not a legal CK3 key, skipped
+00_ui.csv:6127: key '§WOMENS' is not a legal CK3 key, skipped
+00_ui.csv:6128: key '§WProvinces' is not a legal CK3 key, skipped
+00_ui.csv:6129: key '§WReligion' is not a legal CK3 key, skipped
+00_ui.csv:6130: key '§WWorld Religions' is not a legal CK3 key, skipped
+HolyFury.csv:7482: key 'random_mythological_creature_jörmungandr' is not a legal CK3 key, skipped
+MonksAndMystics.csv:639: key 'String_seiðr' is not a legal CK3 key, skipped
+...and 3 more illegal keys
+no CK3 equivalent for [GetFromRelation] (1362 occurrences)
+no CK3 equivalent for [Root.Society.GetName] (527 occurrences)
+no CK3 equivalent for [relic_hunter.GetJobTitle] (222 occurrences)
+no CK3 equivalent for [Root.GetChancellorName] (178 occurrences)
+no CK3 equivalent for [Root.Guardian.GetFullName] (156 occurrences)
+no CK3 equivalent for [Root.PlotTarget.GetTitledName] (154 occurrences)
+no CK3 equivalent for [From.GetJobTitle] (139 occurrences)
+no CK3 equivalent for [shou_lung.Ruler.GetEmperorEmpress] (138 occurrences)
+no CK3 equivalent for [Root.GetMyChancellorName] (130 occurrences)
+no CK3 equivalent for [Root.GetLordSpiritualName] (127 occurrences)
+no CK3 equivalent for [From.Society.GetName] (127 occurrences)
+no CK3 equivalent for [From.OriginalOwner.GetTitledFirstName] (116 occurrences)
+no CK3 equivalent for [Player.Religion.GetPietyName] (116 occurrences)
+no CK3 equivalent for [GetRootFromInsult] (107 occurrences)
+no CK3 equivalent for [From.OriginalOwner.Culture.GetName] (105 occurrences)
+no CK3 equivalent for [Root.Offmap.GetFullName] (96 occurrences)
+no CK3 equivalent for [This.Founder.GetFirstNameWithNick] (91 occurrences)
+no CK3 equivalent for [Root.job_marshal.GetTitledFirstName] (90 occurrences)
+no CK3 equivalent for [From.GetBoyGirl] (90 occurrences)
+no CK3 equivalent for [Root.job_spymaster.GetTitledFirstName] (86 occurrences)
+...and 1227 more codes with no CK3 equivalent (full table: docs/evidence/ck2_loc_codes.csv)
+37067 codes need a saved scope in the converted event (168 distinct); see docs/loc_codes.md
+64803 references to a CK2 saved scope (2566 distinct) became visible markers, because nothing ports CK2's events and so nothing runs save_scope_as: CK3 answers an unresolvable scope with "pdx_data_localize.cpp: Data error in loc string '<key>'". Set [loc] named_scope = "reference" in the commit that ships the event port
+43558 CK2 customizable-localisation codes (4573 distinct) became visible markers, because nothing emits common/customizable_localization and a Custom() call to a name CK3 does not know is an error per evaluation. That count is the size of the port; set [loc] custom_loc = "call" in the commit that ships it
+ck2ck3 Faerun (CK2 conversion, raw) — writing to /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted
+  descriptor     descriptor.mod: 'Faerun (CK2 conversion, raw)' 0.1.0 for CK3 1.21.*, 17 replace_path [0.00s]
+  tc_template    tc_template: 241 empty shadows and 24 key-only stubs, 6 pruned and 1 rewritten files over 41 vanilla folders, 42 folders deliberately kept [0.03s]
+  dynasties      11952 dynasties in 3 files, 11951 name loc keys, 20 CK2 coats of arms dropped [1.66s]
+  cultures       67 culture groups -> 67 heritage + 67 language pillars; 419 cultures with 419 name lists; 37 placeholder ethnicities [1.74s]
+  religions      15 religion groups -> 15 families + 15 religions; 94 faiths with 469 holy sites over 254 counties [0.30s]
+  titles         7229 CK3 titles (64 e_, 267 k_, 903 d_, 2286 c_, 3709 b_), 11493 commented out, placement mode barony_set [2.70s]
+  history_titles 3364 title histories, 29 commented out, 3709 province blocks in 166 files [0.24s]
+  bookmarks      17 bookmarks, 82 characters (63 placed from the CK2 map, 19 on the fallback grid), default 1357.1.1 [0.06s]
+  traits         398 traits ported (117 race), 151 deduped to CK3 vanilla, 0 dropped (no CK3 counterpart), 1 became a CK3 sexuality, 867 commented out [0.27s]
+  characters     18124 characters in 80 files, 47107 dated blocks, 15838 CK2 entries commented out, 8 integrity problems [36.78s]
+  loc            localisation: 484 yml in 4 languages, 162756 english keys, 91.0% of 147711 text codes converted [2.74s]
+  decisions      3 decisions ported live, 393 below min_score (is_shown off, inspectable), 253 out-of-scope groups, 181 other skips, 37 files [0.33s]
+  events         158 events live, 1546 inert stubs, 58 skipped by scope, 110 files, 97 namespaces, 158 live events still orphaned (no on_actions lane run yet); top unmapped: character_event(1347), mother_even_if_dead(907), trait(892), true_father_even_if_dead(857), add_trait(670) [2.25s]
+  on_actions     1 live events wired from 13 mapped CK2 on_actions into 1 CK3 on_action targets (184 hookups skipped as comments); 157 live events still orphaned [0.20s]
+  holy_orders    11 holy orders created at game start, 9 not created, 9 vacant types (20 titles) [0.06s]
+  economy        2125 counties, 8349 county->good entries (0 pinned) [0.05s]
+  tests          108 scripted tests at 1357.1.1 (6 bookmark characters, 50/2725 title holders, 50/3709 provinces) -> tests/fae_generated_tests.txt [2.04s]
+1604 files written, 294 warnings
+run log: /home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/ruler-capital-121/docs/evidence/last_run.md
++ bad=0
++ for s in check_economy_121 check_religion_doctrines check_governments
+++ uv run python -W ignore scripts/check_economy_121.py
++ o='districts used: 4 types / 5198 uses; holdings 5; trade-good counties 2125
+MISSES: 0'
++ echo 'districts used: 4 types / 5198 uses; holdings 5; trade-good counties 2125
+MISSES: 0'
++ tail -3
+districts used: 4 types / 5198 uses; holdings 5; trade-good counties 2125
+MISSES: 0
++ echo 'districts used: 4 types / 5198 uses; holdings 5; trade-good counties 2125
+MISSES: 0'
++ grep -q '^MISSES: 0$'
++ for s in check_economy_121 check_religion_doctrines check_governments
+++ uv run python -W ignore scripts/check_religion_doctrines.py
++ o='part 1: 48 doctrines, 7 tenets, 19 ecclesiastical rows checked
+MISSES: 0'
++ echo 'part 1: 48 doctrines, 7 tenets, 19 ecclesiastical rows checked
+MISSES: 0'
++ tail -3
+part 1: 48 doctrines, 7 tenets, 19 ecclesiastical rows checked
+MISSES: 0
++ echo 'part 1: 48 doctrines, 7 tenets, 19 ecclesiastical rows checked
+MISSES: 0'
++ grep -q '^MISSES: 0$'
++ for s in check_economy_121 check_religion_doctrines check_governments
+++ uv run python -W ignore scripts/check_governments.py
++ o='checked: 21 governments, 7 holdings, 283 laws in /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
+MISSES: 0'
++ echo 'checked: 21 governments, 7 holdings, 283 laws in /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
+MISSES: 0'
++ tail -3
+checked: 21 governments, 7 holdings, 283 laws in /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
+MISSES: 0
++ echo 'checked: 21 governments, 7 holdings, 283 laws in /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
+MISSES: 0'
++ grep -q '^MISSES: 0$'
++ uv run scripts/check_ck3_loc.py /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted
+488 files under /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted/localization
+  english     125 files  176554 keys
+  french      121 files  162756 keys
+  german      121 files  162756 keys
+  spanish     121 files  162756 keys
+malformed lines: 0
++ uv run scripts/build_loc_key_map.py --check
+overrides/loc_keys.csv up to date (10401 rows)
+++ mktemp
++ tlog=/tmp/tmp.75ztOcjrUd
++ /home/cvdbdo/git/paradox/ck3/claudespace/scripts/ck3_test.sh faerun_ck2_to_ck3_converted --headless --no-vanilla-tests
++ tee /tmp/tmp.75ztOcjrUd
+started weston (--renderer=gl, pid 1634827) on :2, 1920x1080
+headless display :2 (ours, will be torn down)
+launched (wrapper pid 1634899); waiting for: Setting idler 'In Game'
+settling: waiting 30s of quiet on /scripted_tests\.cpp/
+settled after 39s (2 matching lines)
+=== summary ===
+marker    REACHED after ~45s
+display   :2 (headless weston)
+process   started=yes alive_now=yes
+errors    0 lines matching 'faerun_ck2_to_ck3_converted' / 59629 total in error.log
+warnings  0 lines in gui_warnings.log
+evidence  /home/cvdbdo/git/paradox/ck3/claudespace/docs/evidence/launch_faerun_ck2_to_ck3_converted_2026-12-02_085834.log
+stopped weston (pid 1634827, display :2)
+restored /home/cvdbdo/.local/share/Steam/steamapps/compatdata/1158310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Crusader Kings III/dlc_load.json
+tests     108 seen in files, 1 failed (filter '.')
+errors    0 error.log lines mentioning 'faerun_ck2_to_ck3_converted'
+launch    exit 0, evidence docs/evidence/launch_faerun_ck2_to_ck3_converted_2026-12-02_085834.log
+report    docs/evidence/tests_faerun_ck2_to_ck3_converted_2026-12-02_085834.md
+canary    fired (fae_canary_must_fail); 0 failure(s) besides it
++ rc=0
++ '[' 0 -eq 0 ']'
++ grep -q '^canary    fired.* 0 failure(s) besides it' /tmp/tmp.75ztOcjrUd
++ rm -f /tmp/tmp.75ztOcjrUd
++ '[' -n /tmp/claude-1000/errlog_rc.log ']'
++ cp '/home/cvdbdo/.local/share/Steam/steamapps/compatdata/1158310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Crusader Kings III/logs/error.log' /tmp/claude-1000/errlog_rc.log
++ '[' 120 -gt 0 ']'
++ '[' 0 -eq 0 ']'
++ /home/cvdbdo/git/paradox/ck3/claudespace/scripts/ck3_soak.sh faerun_ck2_to_ck3_converted --secs 120
+soak mod=faerun_ck2_to_ck3_converted extra=none secs=120 marker=REACHED alive=yes canary=fired ingame=[09:00:45] crash=
++ echo 'soak rc=0'
+soak rc=0
++ '[' 0 -eq 0 ']'
++ exit 0
