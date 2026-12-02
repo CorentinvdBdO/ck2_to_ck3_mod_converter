@@ -18,6 +18,9 @@ tags = ["Total Conversion", "Map", "Historical"]
 # CK3 start date of the generated bookmark. Faerûn's own start is 1357 DR;
 # open decision in docs/design_map.md §C.
 bookmark_date = "1357.1.1"
+# Summer day the default (test_default) bookmark starts on: the CK3 snow/autumn layer follows the date,
+# and a 2 January start hides terrain under snow and autumn-red trees (docs/DECISIONS.md 2026-12-02).
+test_start_date = "1357.7.15"
 # Vanilla folders the mod replaces rather than adds to. Seeded from Elder
 # Kings 2 (a working CK3 total conversion, verified 2026-09-07); each lane adds
 # the folders it takes over.

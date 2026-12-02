@@ -42,3 +42,8 @@ for l, (x, y) in OURS.items():
 rows = list(csv.DictReader(open("docs/evidence/terrain_fidelity_121/vanilla_windows.csv")))
 for r in rows:
     write("van_" + r["label"], int(r["x"]) / 2, int(r["z_look"]) / 2)
+# lane terrain-fidelity-2: temperate vanilla controls (province-px locator frame, z bottom-up):
+# Orleans = b_orleans building locator (France farmland/forest), Alps between b_chur and b_aosta,
+# Caucasus north of b_kutaisi.  Faerun's lowland is temperate, the old steppe control was not.
+for label, (x, z) in {"orleans": (1042, 3007), "alps": (1420, 2850), "caucasus": (3290, 2660)}.items():
+    write("van_" + label, x, z)

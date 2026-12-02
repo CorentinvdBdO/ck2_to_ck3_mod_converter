@@ -181,3 +181,22 @@ def test_county_positions_uses_the_city_slot_and_only_live_counties():
 @pytest.mark.parametrize("count", [0, 1, 2, 6, 40])
 def test_effective_min_distance_never_exceeds_the_floor(count):
     assert bookmarks.effective_min_distance(count) <= bookmarks.MIN_DISTANCE
+
+
+def test_test_start_date_moves_only_the_default_bookmark_into_summer():
+    ids = ["1", "2"]
+    bs = [_bookmark("bm_a", ["1"]), _bookmark("bm_b", ["2"])]
+    bs[1] = Ck2Bookmark(id="bm_b", date=Date(1400, 1, 1), characters=bs[1].characters)
+    res = bookmarks.render(
+        bs,
+        characters={i: Ck2CharacterStub(id=i, birth=Date(1320, 1, 1)) for i in ids},
+        live_titles=frozenset(f"c_{i}" for i in ids),
+        default_date="1357.1.1", prefix="fae", label="Faerun",
+        title_positions={}, test_start_date="1357.7.15",
+    )
+    text = _text(res)
+    assert text.count("start_date = 1357.7.15") == 1
+    assert "start_date = 1357.1.1" not in text and "start_date = 1400.1.1" in text
+    assert text.count("test_default = yes") == 1
+    assert "default_start_date = 1357.7.15" in res.files[
+        "common/bookmarks/groups/fae_bookmark_groups.txt"]

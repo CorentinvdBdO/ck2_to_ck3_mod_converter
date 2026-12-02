@@ -34,6 +34,7 @@ def run(ctx: Context) -> StepResult:
         characters=data.characters,
         live_titles=data.live_titles,
         default_date=ctx.config.bookmark_date,
+        test_start_date=ctx.config.test_start_date,
         government_map=data.government_map,
         prefix=prefix,
         label=ctx.config.short_name,

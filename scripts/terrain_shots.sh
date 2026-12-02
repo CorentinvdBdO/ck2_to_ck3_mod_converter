@@ -7,7 +7,7 @@
 # not up yet ("screenshot failed" on 2026-12-02): here the marker only counts if
 # debug.log is newer than the launch.
 set -uo pipefail
-OUT="${1:?out}"; MOD="${2:?mod}"; shift 2
+OUT="$(realpath -m "${1:?out}")"; MOD="${2:?mod}"; shift 2
 C=/home/cvdbdo/git/paradox/ck3/claudespace
 if [ -z "${TF_LOCKED:-}" ]; then TF_LOCKED=1 exec flock /tmp/claude-1000/ck3.lock "$0" "$OUT" "$MOD" "$@"; fi
 # shellcheck source=/dev/null

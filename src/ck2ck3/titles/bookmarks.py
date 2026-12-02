@@ -337,6 +337,7 @@ def render(
     group: str | None = None,
     label: str,
     title_positions: Mapping[str, tuple[float, float]] | None = None,
+    test_start_date: str = "",
 ) -> BookmarkResult:
     """Render the bookmark, group and shadow files.
 
@@ -345,6 +346,13 @@ def render(
     an argument rather than something read from a ``Context`` so ``render``
     stays a pure function of its inputs; the empty default sends every
     character to the fallback grid.
+
+    ``test_start_date`` (``[mod] test_start_date``, lane ``terrain-fidelity-2``,
+    ``docs/DECISIONS.md`` 2026-12-02) moves the default bookmark's start date
+    to a summer day of the same year: the CK3 snow/autumn layer is driven by
+    the date, and a 2 January start paints every plateau white and every tree
+    autumn-red, which hides the terrain a visual probe is there to judge.  The
+    history applied is still everything up to ``default_date``.
     """
     result = BookmarkResult()
     group = group or f"bm_group_{prefix}"
@@ -360,7 +368,7 @@ def render(
         groups.raw(line)
     groups.raw("")
     groups.line(0, f"{group} = {{")
-    groups.line(1, f"default_start_date = {default_date}")
+    groups.line(1, f"default_start_date = {test_start_date or default_date}")
     groups.line(0, "}")
     result.files[f"common/bookmarks/groups/{prefix}_bookmark_groups.txt"] = groups.text()
     result.loc[group] = label
@@ -413,7 +421,10 @@ def render(
         if bookmark.desc:
             result.renames.append((bookmark.desc.strip('"'), f"{bookmark.id}_desc"))
         out.line(0, f"{bookmark.id} = {{")
-        out.line(1, f"start_date = {stamp}")
+        out.line(
+            1,
+            f"start_date = {test_start_date if test_start_date and stamp == default_date else stamp}",
+        )
         out.line(1, "is_playable = yes")
         if stamp == default_date and not marked_default:
             # `-test` (and the scripted-test harness) starts the bookmark with
