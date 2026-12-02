@@ -41,3 +41,14 @@ def test_passes_zero_is_identity():
     h = _hill()
     out, st = carve_channels(h, np.ones(h.shape, bool), passes=0)
     assert (out == h).all() and st["carved_px"] == 0
+
+
+def test_pack_resample_is_a_tile_multiple_and_keeps_the_land_water_split():
+    from ck2ck3.map import build
+
+    h = np.full((256, 320), 20000, np.uint16)
+    h[:, :100] = 0  # sea
+    out = build.pack_resample(h, 0.75, 65)
+    assert out.shape == (192, 256) and out.dtype == np.uint16
+    assert (out[:, :60] == 0).all() and (out[:, 90:] == 20000).all()
+    assert build.pack_resample(h, 1.0, 65) is h

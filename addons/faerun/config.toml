@@ -569,6 +569,15 @@ curve = []
 # exactly what vanilla's own 2x sheet uses. Both reference TCs (1x heightmaps)
 # use 33. docs/step_map_heightmap.md §2e.
 tile_size = 65
+# The detail passes run at 2x, but the game draws NO terrain (every land pixel
+# looks like sea) from a packed heightmap of 16640x13568 (225.8 Mpx): vanilla's
+# own heights stretched to that size flood, to 16640x12288 (204.5 Mpx),
+# 16640x11136, 16640x9216 or 8320x6784 they render (lane terrain-fidelity-121,
+# in-game probes, docs/step_map_heightmap.md 2k). The engine maps the heightmap
+# by normalised UV, so the packed copy is area-resampled to 0.75x (12480x10176,
+# 173 Mpx, vanilla is 170) after the passes; the full-resolution array stays in
+# the sidecar. 1.0 = pack as built.
+pack_scale = 0.75
 # The engine never reads map_data/heightmap.png (only heightmap.heightmap's
 # packed_heightmap.png/indirection_heightmap.png pair -- CLAUDE.md invariant,
 # verified: heightmap.heightmap and every text file under game_files name

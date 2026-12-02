@@ -186,6 +186,16 @@ class HeightmapConfig:
     #: unchanged; `addons/faerun/config.toml` sets it `False` at
     #: `resolution_factor = 2` (docs/step_map_heightmap.md §2i).
     ship_heightmap_png: bool = True
+    #: Scale the heightmap by this factor *before packing* (1 = pack as built).
+    #: The detail passes run at `resolution_factor` x the canvas, but the game
+    #: renders **no terrain at all** from a packed heightmap past a size limit
+    #: (`verified` 2026-12-02, lane `terrain-fidelity-121`, docs/step_map_heightmap.md
+    #: 2k: vanilla's heights stretched to 16640x13568 flood every land
+    #: pixel; the same content at 16640x9216 or 8320x6784 renders). The engine
+    #: maps the heightmap by normalised UV, so any size works as long as it is a
+    #: multiple of `tile_size - 1`. The result is `round(h * pack_scale / stride)
+    #: * stride` per axis.
+    pack_scale: float = 1.0
 
 
 #: vanilla per-CK3-terrain high-frequency RMS (16-bit levels, land only),
@@ -1180,6 +1190,7 @@ def load(path: str | Path) -> MapConfig:
             curve=[(int(a), int(b)) for a, b in hm.get("curve", [])],
             tile_size=int(hm.get("tile_size", 33)),
             ship_heightmap_png=bool(hm.get("ship_heightmap_png", True)),
+            pack_scale=float(hm.get("pack_scale", 1.0)),
         ),
         # standalone TOML nests this as its own [heightmap_detail] table
         # (the CLI's [map] uses flat heightmap_detail* keys instead -- see
