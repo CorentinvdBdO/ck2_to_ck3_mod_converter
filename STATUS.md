@@ -11,6 +11,7 @@ Updated: 2026-12-02 by Claude session (coordinator)
 Landed 2026-12-02 on `main` (one stacked merge of lane/ruler-capital-121): decisions-2026-12, core-addon-split, traits-nearest, ck3-121-survey, religion-121-layout, ck3-121-loadfix, ck3-121-integration, governments-121, landless-titles-121, economy-districts-121, religion-doctrines-121, character-name-loc, int-121-b, tc-vanilla-refs-121, ruler-capital-121. Checks on merged main: 1512 passed, governments/doctrines/economy MISSES 0. Output build 29 merged + pushed (c974210). claudespace `lane/canary-gate` merged (11801a6, local).
 
 Next: `title_links` 11.1k (landless vanilla-title layer), `coat_of_arms_utilities` 6.2k (dynasties without founder), portrait renderer lane (`ck3_fantasy_assets` `lane/portrait-renderer`, unmerged), trade goods hand-pinning before a playable release.
+| race-wiring | lane/race-wiring | worker | step `races`: library ethnicities, per-character DNA, lich/vampire hook modifiers, in-game portraits | landed 2026-12-02: 3515 DNA entries, 17 ethnicities, hooks verified in game (library hook emitter patched: `mode = add` and `eye_accessory` morph are invalid in 1.21); game test canary fired; mod build 31; `docs/step_races.md`, `docs/evidence/HANDOFF_race_wiring.md` | green |
 | terrain-fidelity-121 | lane/terrain-fidelity-121 | worker | in-game before/after/vanilla sheets; wasteland audit; drainage + paint variation; build 30 | landed 2026-12-02: packed heightmap 0.75x (the 2x pair drew no terrain), canary fired / 0 other failures | green |
 
 ## Repos
