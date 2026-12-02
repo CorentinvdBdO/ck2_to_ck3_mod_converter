@@ -7,9 +7,10 @@ defined in one file and missing from the other.
 
 from __future__ import annotations
 
+from .. import layers
 from ..context import Context, StepResult
 from ..titles.text import with_bom
-from ..titles import history, model, provinces
+from ..titles import economy, history, model, provinces
 
 DESCRIPTION = "history/titles + history/provinces from CK2 history"
 
@@ -61,6 +62,16 @@ def run(ctx: Context) -> StepResult:
             dict(sorted(titles.loc.items())),
         )
 
+    tech = economy.read_economy_tech(ctx.ck2("history", "technology"))
+    levels = economy.county_levels(
+        tech, economy.ancestors_of_counties(data.roots), data.bookmark_date.year
+    )
+    sizes = economy.sizes_by_rank(
+        levels,
+        economy.size_distribution(
+            economy.read_table(layers.path("mappings/province_size_distribution.csv"))
+        ),
+    )
     provs = provinces.render(
         histories=data.county_history,
         counties=data.counties,
@@ -68,6 +79,8 @@ def run(ctx: Context) -> StepResult:
         plan=data.plan,
         prefix=prefix,
         label=ctx.config.short_name,
+        district_of_holding=economy.holding_districts(ctx.ck3_game),
+        size_of_county=sizes,
     )
     for rel, text in sorted(provs.files.items()):
         ctx.write_text(rel, with_bom(ctx.header("CK2 history/provinces") + text))

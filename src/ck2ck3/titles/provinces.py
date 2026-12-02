@@ -29,8 +29,8 @@ DATED_COMMENT_ONLY: dict[str, str] = {
     "capital": "CK2 moved the county capital; CK3 uses set_capital_county on the title",
     "name": "CK3 has no dated province name; the title carries the name",
     "remove_settlement": "converted to holding = none at the same date",
-    "build_wonder": "{mod} wonder; CK3 route is special_building_slot / special_building",
-    "build_wonder_upgrade": "{mod} wonder upgrade; CK3 route is a building level",
+    "build_wonder": "{mod} wonder; CK3 1.21 route is special_district_slot / a special district",
+    "build_wonder_upgrade": "{mod} wonder upgrade; CK3 1.21 route is a building level inside that district",
     "set_wonder_stage": "{mod} wonder stage; no CK3 equivalent",
     "set_wonder_damaged": "no CK3 equivalent",
     "destroy_wonder": "no CK3 equivalent",
@@ -51,7 +51,13 @@ HEADER = (
     "# (mappings/title_fields.csv, history/provinces terrain row) and the map step",
     "# already emits it. max_settlements is dropped: in CK3 the number of",
     "# baronies in a county IS the holding-slot count.",
-    "# {mod} writes no CK2 building history at all, so there is no buildings = { }.",
+    "# {mod} writes no CK2 building history at all, so there are no buildings.",
+    "# CK3 1.21 has no development: a holding's economy is its `districts` block.",
+    "# CK2 supplies only the holding type, so each holding gets the one district",
+    "# that type fixes (common/holdings primary_district), at level 1, and nothing",
+    "# else. province_size (only when > 1, the default) comes from the county's CK2",
+    "# economy technology at the bookmark, rank-matched to vanilla's own sizes.",
+    "# CK2 military/culture technology has no 1.21 province equivalent (docs/step_economy.md).",
 )
 
 
@@ -67,6 +73,27 @@ def _key(date: Date) -> tuple[int, int, int]:
     return (date.year, date.month, date.day)
 
 
+def holding_districts_block(holding: str, table: Mapping[str, str]) -> list[str]:
+    """The ``districts`` block a holding type fixes, as relative-indent lines.
+
+    Empty when ``table`` has no district for it (``none``, an unknown type)."""
+    district = table.get(holding)
+    if not district:
+        return []
+    return [
+        "districts = {",
+        "\tdistrict = {",
+        f"\t\ttype = {district}",
+        "\t}",
+        "}",
+    ]
+
+
+def _emit(out: Lines, indent: int, lines: list[str]) -> None:
+    for text in lines:
+        out.line(indent, text)
+
+
 def render_county(
     history: Ck2ProvinceHistory,
     baronies: list[str],
@@ -74,10 +101,13 @@ def render_county(
     *,
     out: Lines,
     label: str,
+    district_of_holding: Mapping[str, str] | None = None,
+    province_size: int = 1,
 ) -> tuple[int, list[str]]:
     """Append every placed barony of one CK2 county.  Returns (blocks, warnings)."""
     warnings: list[str] = []
     written = 0
+    districts = district_of_holding or {}
     culture_changes = [
         (d, k, v) for d, k, v in history.dated if k in ("culture", "religion")
     ]
@@ -107,6 +137,13 @@ def render_county(
                 out.line(1, "holding = none")
             else:
                 out.line(1, f"holding = {ck3}" + (f"\t# {note}" if note else ""))
+                if province_size > 1:
+                    out.line(
+                        1,
+                        f"province_size = {province_size}"
+                        f"\t# CK2 economy technology, rank-matched to vanilla",
+                    )
+                _emit(out, 1, holding_districts_block(ck3, districts))
         else:
             out.comment(
                 1,
@@ -119,6 +156,7 @@ def render_county(
         # b_x = ct_spelljammer_port); CK3 warns about a redefined field in one
         # block (ck3-tiger warning(duplicate-field)), so the last value wins.
         holding_at: dict[tuple[int, int, int], str] = {}
+        district_at: dict[tuple[int, int, int], list[str]] = {}
         for date, bid, holding in history.holding_changes:
             if bid != barony:
                 continue
@@ -131,11 +169,14 @@ def render_county(
             holding_at[_key(date)] = (
                 f"holding = {ck3}" + (f"\t# CK2 {holding}" if note else "")
             )
+            district_at[_key(date)] = holding_districts_block(ck3, districts)
         for date, name in removals:
             if name == barony:
                 holding_at[date] = "holding = none\t# CK2 remove_settlement"
+                district_at[date] = []
         for stamp, line in holding_at.items():
             dated.setdefault(stamp, []).append(line)
+            dated[stamp].extend(district_at.get(stamp, []))
         for date, key, value in culture_changes:
             dated.setdefault(_key(date), []).append(f"{key} = {value}")
         for stamp in sorted(dated):
@@ -163,6 +204,8 @@ def render(
     plan: PlacementPlan,
     prefix: str,
     label: str,
+    district_of_holding: Mapping[str, str] | None = None,
+    size_of_county: Mapping[str, int] | None = None,
 ) -> ProvinceResult:
     """Render every ``history/provinces`` file, grouped by de jure kingdom."""
     result = ProvinceResult()
@@ -184,7 +227,9 @@ def render(
         blocks = 0
         for county in sorted(county_ids):
             written, warnings = render_county(
-                histories[county], counties[county], plan, out=out, label=label
+                histories[county], counties[county], plan, out=out, label=label,
+                district_of_holding=district_of_holding,
+                province_size=(size_of_county or {}).get(county, 1),
             )
             blocks += written
             result.warnings.extend(warnings)
