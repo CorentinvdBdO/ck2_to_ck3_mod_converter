@@ -357,14 +357,17 @@ class CharacterPort:
             if key == "name" and isinstance(value, str) and not value.strip():
                 # 54 Faerûn characters have a blank name: 52 write `name = " "`
                 # (the Yikarians) and 2 write `name = ""`. CK3 *requires*
-                # `name`, so dropping it turns a tiger warning into a load
-                # error; the blank value is kept verbatim and flagged instead.
+                # `name` and a name is a loc key, so the blank gets one key
+                # whose text is a single space: it displays exactly as CK2 did,
+                # and `Missing loc for name ' '` goes away.
+                token = f"{self.prefix}_blank_name"
+                self.name_loc[token] = " "
                 self.report.warn(
-                    "CK2 character has a blank name; kept verbatim "
-                    "because CK3 requires the field (needs a human or an "
-                    "overrides row)"
+                    "CK2 character has a blank name; mapped to a blank-text "
+                    "loc key (needs a human or an overrides row)"
                 )
                 self.report.counts["empty_names"] += 1
+                return Node(key=key, value=token)
             if key == "name" and isinstance(value, str) and value.strip():
                 # A CK3 `name` is a localisation key, not a display string
                 # (`Missing loc for name 'X' for character` x 7,830 in build 26).

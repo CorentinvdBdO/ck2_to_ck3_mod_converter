@@ -621,16 +621,17 @@ def test_empty_character_name_is_kept_but_flagged(tables: Tables) -> None:
     """CK3 *requires* `name`, so dropping it would be a load error, not a fix.
     54 Faerûn characters have a blank name (2 of them `name = ""`)."""
     out, port = convert('1 = { name = "" }', tables)
-    assert 'name = ""' in out
+    assert "name = fae_blank_name" in out
+    assert port.name_loc == {"fae_blank_name": " "}
     assert port.report.counts["empty_names"] == 1
     assert any("blank name" in w for w in port.report.warnings)
 
 
-def test_space_only_character_name_is_kept_verbatim(tables: Tables) -> None:
+def test_space_only_character_name_gets_the_blank_key(tables: Tables) -> None:
     """The 52 Yikarians write `name = " "`, not `name = ""`; both are blank and
     both are kept, because CK3 requires the field either way."""
     out, port = convert('1 = { name = " " }', tables)
-    assert 'name = " "' in out
+    assert "name = fae_blank_name" in out
     assert port.report.counts["empty_names"] == 1
     assert any("blank name" in w for w in port.report.warnings)
 
