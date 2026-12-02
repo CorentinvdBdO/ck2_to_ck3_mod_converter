@@ -1,0 +1,27 @@
+CK2 province 2314 dropped (1 source pixels)
+CK2 province 2316 dropped (1 source pixels)
+CK2 province 2698 dropped (0 source pixels)
+75599 county pixels were unreachable from any seed (a detached piece of the county); attached to the nearest barony
+rivers: 18 of 350 sources did not survive (they fall on a pixel the province map says is water)
+rivers: 23 of 308 merges did not survive (they fall on a pixel the province map says is water)
+relief_paint: 1 (class, family) pairs have no measured material; fell back to the class's own configured primary
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-2/src/ck2ck3/__main__.py", line 6, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-2/src/ck2ck3/cli.py", line 91, in main
+    ctx, runs = run_steps(config, names, dry_run=args.dry_run, logger=logger)
+                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-2/src/ck2ck3/runner.py", line 47, in run_steps
+    raw = module.run(ctx)
+  File "/home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-2/src/ck2ck3/steps/map.py", line 66, in run
+    report = map_build.run(cfg, sink, skip_images=_skip_images(ctx))
+  File "/home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-2/src/ck2ck3/map/build.py", line 1245, in run
+    centroids = _centroids(ck3_raster, ids)
+  File "/home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-2/src/ck2ck3/map/build.py", line 1865, in _centroids
+    counts = np.bincount(flat, minlength=n).astype(np.float64)
+             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+ValueError: 'list' argument must have no negative elements
+ck2ck3 Faerun (CK2 conversion, raw) — writing to /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted

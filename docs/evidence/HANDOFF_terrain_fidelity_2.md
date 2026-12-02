@@ -18,3 +18,5 @@ Branch `lane/terrain-fidelity-2`; generated mod on `build32-terrain-fidelity-2` 
 - Thay's plateau interior is dark purple under trees at every build: realm red plus dense tree meshes in shadow; not isolated further (shadow-tint probe dropped).
 - Paint soften sigma is a taste call (1.5); 3-4 smooths more at more rows.
 - `heightmap.png` still not shipped; vanilla Orleans z1 control predates the probe-define fix (wash is vanilla's, so unaffected).
+- One of four full runs died in `map` (`build._centroids`: `ValueError: 'list' argument must have no negative elements`) with no code change between it and the passing rerun (`full_run_final2.log` vs `final3.log`); cause not found, `assumed` a flake in a seeded step. Rerun if it recurs.
+- Final mod: `build34-terrain-fidelity-2` (from mod main 1e67f9a); In Game reached, canary fired, no crash (`final_mod.log`).
