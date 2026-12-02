@@ -633,3 +633,22 @@ def test_space_only_character_name_is_kept_verbatim(tables: Tables) -> None:
     assert 'name = " "' in out
     assert port.report.counts["empty_names"] == 1
     assert any("blank name" in w for w in port.report.warnings)
+
+
+# -- names are loc keys ----------------------------------------------------
+def test_name_becomes_ascii_loc_key_with_literal_recorded(tables: Tables) -> None:
+    out, port = convert('7 = { name = "Björn Zu\'Gorna" }', tables)
+    assert "name = Bjorn_Zu'Gorna" in out
+    assert port.name_loc == {"Bjorn_Zu'Gorna": "Björn Zu'Gorna"}
+
+
+def test_name_reuses_culture_token_and_breaks_collisions(tables: Tables) -> None:
+    doc = parse('1 = { name = Aki } 2 = { name = "Áki" }')
+    port = CharacterPort(
+        tables=tables, prefix="fae", label="Faerun", name_tokens={"Aki": "Aki"}
+    )
+    out = write(
+        Block(entries=[port.convert_character(n) for n in doc.entries if isinstance(n, Node)])
+    )
+    assert "name = Aki\n" in out and "name = Aki_\n" in out
+    assert port.name_loc["Aki_"] == "\u00c1ki"

@@ -51,7 +51,13 @@ def run(ctx: Context) -> StepResult:
         label=ctx.config.short_name,
         landed=ctx.data.get("titles", {}).get("landed"),
         conflicts=conflicts,
+        name_tokens=dict(ctx.data.get("cultures", {}).get("name_loc", {})),
     )
+    if "cultures" not in ctx.data:
+        ctx.warn(
+            "no name-list tokens from step `cultures`: character name tokens "
+            "may collide with name-list tokens (run `cultures` first)"
+        )
     if port.landed is None:
         ctx.warn("no titles hand-off (run history_titles first): every employer kept")
 
@@ -106,6 +112,7 @@ def run(ctx: Context) -> StepResult:
 
     ctx.data["characters"] = {
         "id_map": dict(port.id_map),
+        "name_loc": dict(port.name_loc),
         "integrity": {k: int(v) for k, v in result.counts.items()},
     }
 

@@ -334,6 +334,8 @@ def run(ctx: Context) -> StepResult:
     name_loc: dict[str, str] = dict(
         ctx.data.get("cultures", {}).get("name_loc", {})
     )
+    # Character `name =` values are loc keys too (step `characters`).
+    name_loc.update(ctx.data.get("characters", {}).get("name_loc", {}))
     if not name_loc:
         ctx.warn(
             "no name-list tokens from step `cultures` in this pass; "
