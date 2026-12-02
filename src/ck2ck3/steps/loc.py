@@ -29,7 +29,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .. import ck2mod, loc_codes
+from .. import ck2mod, ids, loc_codes
 from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
@@ -347,6 +347,20 @@ def run(ctx: Context) -> StepResult:
     # vanilla; our own spelling of the 26 that differ (`Bjorn` -> "Bjoern")
     # is not worth a duplicate-key error per language.
     name_loc = {k: v for k, v in name_loc.items() if k not in plan.vanilla_keys}
+    # A name list needs its own display key (`culture_name_lists.cpp:174 Missing
+    # loc for name_list_fae_X`, 5 in build 27): CK2 names the culture in a CSV
+    # row keyed by the culture id, and five Faerun cultures (the monster ones)
+    # have no row. Fall back to the CK2 id spelled out ("undead_dwarf" ->
+    # "Undead Dwarf"); a CK2 row, when there is one, always wins.
+    defined = {k for _stem, entries in plan.per_language.get("english", ()) for k in entries}
+    fallback = {}
+    for culture_id in sorted(ctx.data.get("cultures", {}).get("cultures", {})):
+        key = ids.name_list_id(ctx.config.prefix, culture_id)
+        if key not in defined and key not in name_loc and key not in plan.vanilla_keys:
+            fallback[key] = culture_id.replace("_", " ").title()
+    name_loc.update(fallback)
+    if fallback:
+        ctx.info(f"{len(fallback)} name-list display keys from the culture id: {', '.join(fallback)}")
     if not name_loc:
         ctx.warn(
             "no name-list tokens from step `cultures` in this pass; "

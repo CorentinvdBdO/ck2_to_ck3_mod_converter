@@ -414,3 +414,17 @@ def test_character_names_join_name_file_and_vanilla_tokens_are_skipped(tmp_path,
     loc_step.run(ctx)
     path = ctx.config.out / "localization" / "english" / "tst_names_l_english.yml"
     assert read_yml(path) == {"Clever_Hans": "Clever Hans", "Zzygarn": "Zzygarn"}
+
+
+def test_a_culture_with_no_ck2_row_gets_a_name_list_display_key(tmp_path, ck2_mod):
+    """Five Faerun monster cultures have no CK2 loc row: `Missing loc for name_list_fae_X`."""
+    ctx = make_context(tmp_path, ck2_mod)
+    ctx.data["cultures"] = {
+        "name_loc": {"Ari": "Ari"},
+        "cultures": {"undead_dwarf": "g", "wight": "g"},
+    }
+    loc_step.run(ctx)
+    path = ctx.config.out / "localization" / "english" / "tst_names_l_english.yml"
+    got = read_yml(path)
+    assert got["name_list_tst_undead_dwarf"] == "Undead Dwarf"
+    assert got["name_list_tst_wight"] == "Wight"
