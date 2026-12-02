@@ -415,6 +415,12 @@ def apply(
         ridged = _class_field(
             terrain_code, terrain_keys, cfg.ridged_classes, 1.0, 0.0, cfg.gain_blur_px,
         ) > 0.5
+        if cfg.channels_classes == "others":
+            ridged = ~ridged
+        elif cfg.channels_classes == "all":
+            ridged = np.ones_like(ridged)
+        elif cfg.channels_classes != "ridged":
+            raise ValueError(f"channels_classes {cfg.channels_classes!r}: ridged|others|all")
         out, channel_diag = channels.carve_channels(
             out, land,
             acc_iterations=max(3, round(cfg.channels_acc_iterations * scale)),

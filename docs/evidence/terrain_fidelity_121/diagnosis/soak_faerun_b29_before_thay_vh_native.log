@@ -1,0 +1,1 @@
+soak [thay_vh_native] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_vn/probe_thay_vh_native secs=170 marker=REACHED alive=yes canary=fired ingame=[15:42:22] crash=

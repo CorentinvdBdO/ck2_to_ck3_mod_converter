@@ -33,11 +33,12 @@ def stats(h, inner, ridged, cut, km):
     share = ch.sum() / max(1, inner.sum())
     sel = inner if ridged is None else binary_erosion(ridged, iterations=4)
     rs = (ch & sel).sum() / max(1, sel.sum())
+    oth = None if ridged is None else (ch & inner & ~ridged).sum() / max(1, (inner & ~ridged).sum())
     chs = ch & sel
     vu = M.valley_v_or_u(h, chs, sel)["median_width_ratio"]
     k = P.gradient_shape(h, sel, km)["grad_kurtosis"]
     d = (uniform_filter(h, 15) - h)
-    return share, rs, vu, k, float(np.median(d[chs])) if chs.any() else float("nan")
+    return share, rs, vu, k, (float(np.median(d[chs])) if chs.any() else float("nan")), (oth if oth is not None else float("nan"))
 
 ap = argparse.ArgumentParser(); ap.add_argument("mods", nargs="+"); ap.add_argument("--csv")
 a = ap.parse_args()
@@ -51,7 +52,14 @@ vm = np.nanmean(np.array(vs, dtype=float), 0)
 rows.append(("vanilla", "3 mountain windows", *[round(float(x), 4) for x in vm]))
 for spec in a.mods:
     label, mod = spec.split("=", 1)
-    h, _ = decode_packed(Path(mod) / "map_data"); h = np.asarray(h)
+    # the sidecar holds the pass's own full-resolution array (the shipped packed pair is
+    # area-resampled by [map.heightmap] pack_scale and lossy per tile)
+    side = Path(str(mod).rstrip("/") + ".sidecar") / "map_data" / "heightmap.png"
+    if side.exists():
+        h = M.load16(side).astype(np.uint16)
+        print(label, "full-resolution sidecar", h.shape)
+    else:
+        h, _ = decode_packed(Path(mod) / "map_data"); h = np.asarray(h)
     for region in ("thay", "spine"):
         y0, x0, y1, x1 = REGIONS[region]; f = 2; pad = 900
         ys = slice(max(0, y0*f - pad), y1*f + pad); xs = slice(max(0, x0*f - pad), x1*f + pad)
@@ -65,4 +73,4 @@ for spec in a.mods:
 print(rows[0])
 if a.csv:
     with open(a.csv, "w", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["map", "region", "drainage_share", "drainage_share_ridged_classes", "valley_vu_ratio", "grad_kurtosis", "channel_depth_median_levels"]); w.writerows(rows)
+        w = csv.writer(fh); w.writerow(["map", "region", "drainage_share", "drainage_share_ridged_classes", "valley_vu_ratio", "grad_kurtosis", "channel_depth_median_levels", "drainage_share_other_classes"]); w.writerows(rows)

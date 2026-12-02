@@ -1,0 +1,2 @@
+thay_vanillaheights: faerun_b29_before_thay_vanillaheights.png
+soak [thay_vanillaheights] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_vh/probe_thay_vanillaheights secs=170 marker=REACHED alive=yes canary=fired ingame=[15:28:52] crash=

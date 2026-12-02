@@ -1,0 +1,14 @@
+CK2 province 2314 dropped (1 source pixels)
+CK2 province 2316 dropped (1 source pixels)
+CK2 province 2698 dropped (0 source pixels)
+75599 county pixels were unreachable from any seed (a detached piece of the county); attached to the nearest barony
+rivers: 18 of 350 sources did not survive (they fall on a pixel the province map says is water)
+rivers: 23 of 308 merges did not survive (they fall on a pixel the province map says is water)
+adjacency 1691->1686 (major_river): CK2 gives no Through province and CK3 requires one; row dropped
+adjacency 1690->1686 (major_river): CK2 gives no Through province and CK3 requires one; row dropped
+adjacency 1687->1686 (major_river): CK2 gives no Through province and CK3 requires one; row dropped
+adjacency 1690->1687 (major_river): CK2 gives no Through province and CK3 requires one; row dropped
+ck2ck3 Faerun (CK2 conversion, raw) — writing to /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted
+  map            map 8320x6784 at scale 1.9543 (2.9 -> 1.4839 km/px): 4280 provinces, 3709 baronies in 2125 counties, 148 demoted, 3 lost; organic province borders sigma 0.6 source px, relief warp 5846492 px, 450235 px changed id (max 1.414 / p95 1.0 canvas px, bound 1.9543); heightmap detail cliff_aware/eroded/vanilla_curve, fill>=0.1 c/km, slope ceiling 0.5 steps, slope gate 1.0 steps (erodes 46% of land), ridged seed on 24% of land, channels carved 27608860 px (mean cut 29.5 levels), source bound 2.0x hf over 6 px hit on 2.488 % of land, 0.033 % of land on the clamp floor; lake_to_land 5 CK2 provinces (5 marsh, 0 land); river_valleys 6 CK2 river provinces carved (42176 px, depth 300.0); relief paint: 7073353 land px (26.7 %) primary material changed by relief bin, 7844756 px eligible (29.6 % of land) [681.51s]
+58 files written, 10 warnings
+run log: /home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter/wt/terrain-fidelity-121/docs/evidence/last_run.md

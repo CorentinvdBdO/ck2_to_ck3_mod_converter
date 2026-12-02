@@ -1,0 +1,4 @@
+label,x,y_topdown,z_look,mean_level,std_level,canvas_h
+mountains,6208,1728,7488,21028,3314,9216
+plateau,5312,1216,8000,10380,717,9216
+lowland,7744,3008,6208,6018,268,9216

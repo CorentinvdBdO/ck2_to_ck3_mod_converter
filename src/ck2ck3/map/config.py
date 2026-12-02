@@ -390,6 +390,10 @@ class HeightmapDetailConfig:
     channels_depth_levels: float = 120.0
     channels_width_sigma_px: float = 1.0
     channels_passes: int = 2
+    #: where pass 4b cuts: "others" = every land class NOT in `ridged_classes`
+    #: (the ridged classes already hold 1.17x vanilla's channel share without it,
+    #: the flat classes 0.3-0.5x), "ridged", or "all"
+    channels_classes: str = "others"
     channels_acc_iterations: int = 12
     #: pass 2 (§2g): the crest exponent of ``(1 - |noise|) ** sharpness``.
     #: 1 is a plain crease; higher sharpens the crest and flattens the valley.
@@ -544,6 +548,7 @@ def heightmap_detail_config(raw: dict) -> HeightmapDetailConfig:
         channels_depth_levels=float(raw.get("heightmap_detail_channels_depth_levels", d.channels_depth_levels)),
         channels_width_sigma_px=float(raw.get("heightmap_detail_channels_width_sigma_px", d.channels_width_sigma_px)),
         channels_passes=int(raw.get("heightmap_detail_channels_passes", d.channels_passes)),
+        channels_classes=str(raw.get("heightmap_detail_channels_classes", d.channels_classes)),
         channels_acc_iterations=int(raw.get("heightmap_detail_channels_acc_iterations", d.channels_acc_iterations)),
         ridged_sharpness=float(
             raw.get("heightmap_detail_ridged_sharpness", d.ridged_sharpness)
@@ -661,6 +666,7 @@ def _heightmap_detail_from_table(hmd: dict) -> HeightmapDetailConfig:
         channels_depth_levels=float(hmd.get("channels_depth_levels", d.channels_depth_levels)),
         channels_width_sigma_px=float(hmd.get("channels_width_sigma_px", d.channels_width_sigma_px)),
         channels_passes=int(hmd.get("channels_passes", d.channels_passes)),
+        channels_classes=str(hmd.get("channels_classes", d.channels_classes)),
         channels_acc_iterations=int(hmd.get("channels_acc_iterations", d.channels_acc_iterations)),
         ridged_sharpness=float(hmd.get("ridged_sharpness", d.ridged_sharpness)),
         ridged_diffusion_scale=float(
