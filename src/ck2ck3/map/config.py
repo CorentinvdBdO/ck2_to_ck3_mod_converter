@@ -920,6 +920,17 @@ class MapConfig:
     #: hoped for) in `paint_edges.build_soft_blend`: an out-of-bound pixel
     #: reverts to CK2's own class. 0 disables the check.
     terrain_paint_max_shift_source_px: float = 1.0
+    #: lane `terrain-fidelity-121` (docs/step_map_paint.md section 11): vary the
+    #: material mix inside a class interior with three seeded level fields
+    #: (`ck2ck3.map.paint_variation`); the variant pool is
+    #: `terrain_paint_variants_csv`. Needs `terrain_paint_soft_edges`.
+    terrain_paint_variation: bool = True
+    terrain_paint_variants_csv: Path = Path("mappings/terrain_paint_variants.csv")
+    terrain_paint_variation_patch_a_px: float = 16.0
+    terrain_paint_variation_patch_b_px: float = 24.0
+    terrain_paint_variation_patch_c_px: float = 8.0
+    terrain_paint_variation_tilt: float = 0.20
+    terrain_paint_variation_accent_weight: float = 0.08
     #: lane `relief-paint`: within each pixel's CK2 class, stochastically
     #: sample a material FAMILY (grass/forest/rock/scree-snow/soil) from
     #: vanilla's own measured mix for that pixel's (slope, curvature,
@@ -1228,6 +1239,15 @@ def load(path: str | Path) -> MapConfig:
         terrain_paint_max_shift_source_px=float(
             raw.get("terrain_paint_max_shift_source_px", 1.0)
         ),
+        terrain_paint_variation=bool(raw.get("terrain_paint_variation", True)),
+        terrain_paint_variants_csv=Path(
+            str(raw.get("terrain_paint_variants_csv", "mappings/terrain_paint_variants.csv"))
+        ),
+        terrain_paint_variation_patch_a_px=float(raw.get("terrain_paint_variation_patch_a_px", 16.0)),
+        terrain_paint_variation_patch_b_px=float(raw.get("terrain_paint_variation_patch_b_px", 24.0)),
+        terrain_paint_variation_patch_c_px=float(raw.get("terrain_paint_variation_patch_c_px", 8.0)),
+        terrain_paint_variation_tilt=float(raw.get("terrain_paint_variation_tilt", 0.20)),
+        terrain_paint_variation_accent_weight=float(raw.get("terrain_paint_variation_accent_weight", 0.08)),
         relief_paint=bool(raw.get("relief_paint", True)),
         relief_paint_csv=Path(
             str(raw.get("relief_paint_csv", "mappings/relief_paint.csv"))

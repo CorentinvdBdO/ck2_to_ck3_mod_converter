@@ -51,6 +51,8 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
+from . import paint_variation
+
 #: Fallback interior mix when a row of ``mappings/terrain_paint.csv`` names no
 #: weights.  Measured against vanilla's own interior bake (see
 #: ``docs/evidence/paint_edges/vanilla_blend_measurements.md``); two-material
@@ -351,6 +353,8 @@ def build_soft_blend(
     max_shift_px: float | None = None,
     land_mask: np.ndarray | None = None,
     chunk_rows: int = 1024,
+    variants: dict[str, list[str]] | None = None,
+    variation: paint_variation.VariationSpec | None = None,
     warn: Callable[[str], None] = lambda _m: None,
 ) -> SoftBlend:
     """The `detail_index`/`detail_intensity` pair with soft, relief-aware edges.
@@ -387,7 +391,34 @@ def build_soft_blend(
             "materials.settings this run read; ordinal 0 used"
         )
 
+    # ---- spatial variation of the mix (docs/step_map_paint.md section 11) -- #
+    vtab = None
+    if variation is not None and variants:
+        pools: list[list[int]] = []
+        for i, key in enumerate(class_names):
+            base = {int(o) for o in mix_ord[i]}
+            pools.append(
+                [ordinals[m] for m in variants.get(key, ()) if m in ordinals
+                 and ordinals[m] not in base and ordinals[m] > 5]
+            )
+        vtab = paint_variation.class_tables(mix_ord, mix_w, pools, variation)
+
     h, w = codes.shape
+    if vtab is not None:
+        lvl_a = paint_variation.level_field(
+            (h, w), variation.patch_a_px, paint_variation.LEVELS_A, variation.seed)
+        lvl_b = paint_variation.level_field(
+            (h, w), variation.patch_b_px, paint_variation.LEVELS_B, variation.seed + 1)
+        lvl_c = paint_variation.level_field(
+            (h, w), variation.patch_c_px, paint_variation.LEVELS_C, variation.seed + 2)
+        if land_mask is not None:
+            # water is never sampled by the renderer: keep it one constant
+            # quadruple so the RLE layers do not pay for it
+            wet = ~land_mask
+            lvl_a[wet] = 0
+            lvl_b[wet] = paint_variation.LEVELS_B // 2
+            lvl_c[wet] = 0
+            del wet
     cls_hard = cls_of_code[codes]
     cls = warp_apply(cls_hard, warp[0], warp[1]) if warp is not None else cls_hard
 
@@ -441,9 +472,17 @@ def build_soft_blend(
         w1 = best1_w[y0:y1].reshape(-1).astype(np.float32)
         w2 = best2_w[y0:y1].reshape(-1).astype(np.float32)
         share = w1 / np.maximum(w1 + w2, 1e-9)
-        cand_o = np.concatenate([mix_ord[c1], mix_ord[c2]], axis=1)
+        if vtab is not None:
+            la = lvl_a[y0:y1].reshape(-1)
+            lb = lvl_b[y0:y1].reshape(-1)
+            lc = lvl_c[y0:y1].reshape(-1)
+            o1, v1 = vtab[0][c1, la, lb, lc], vtab[1][c1, la, lb, lc]
+            o2, v2 = vtab[0][c2, la, lb, lc], vtab[1][c2, la, lb, lc]
+        else:
+            o1, v1, o2, v2 = mix_ord[c1], mix_w[c1], mix_ord[c2], mix_w[c2]
+        cand_o = np.concatenate([o1, o2], axis=1)
         cand_w = np.concatenate(
-            [mix_w[c1] * share[:, None], mix_w[c2] * (1.0 - share)[:, None]], axis=1
+            [v1 * share[:, None], v2 * (1.0 - share)[:, None]], axis=1
         )
         # a material both classes name is one material, not two channels
         for i in range(MAX_CHANNELS):

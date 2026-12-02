@@ -53,6 +53,7 @@ from . import (
     terrain,
     terrain_history,
     paint_edges,
+    paint_variation,
     terrain_paint,
     tree_scatter,
     water,
@@ -1017,6 +1018,24 @@ def run(cfg: MapConfig, sink: Sink, *, skip_images: bool = False) -> dict:
                         canvas.factor * cfg.terrain_paint_max_shift_source_px
                     ),
                     land_mask=~water_mask,
+                    variants=(
+                        paint_variation.read_variants(
+                            _repo_path(cfg, cfg.terrain_paint_variants_csv)
+                        )
+                        if cfg.terrain_paint_variation
+                        else None
+                    ),
+                    variation=(
+                        paint_variation.VariationSpec(
+                            patch_a_px=cfg.terrain_paint_variation_patch_a_px,
+                            patch_b_px=cfg.terrain_paint_variation_patch_b_px,
+                            patch_c_px=cfg.terrain_paint_variation_patch_c_px,
+                            tilt=cfg.terrain_paint_variation_tilt,
+                            accent_weight=cfg.terrain_paint_variation_accent_weight,
+                        )
+                        if cfg.terrain_paint_variation
+                        else None
+                    ),
                     warn=sink.warn,
                 )
                 relief_index = soft.index
