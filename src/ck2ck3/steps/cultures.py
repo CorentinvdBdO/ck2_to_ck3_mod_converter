@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import ids, nametokens, overrides
+from .. import races as races_mod
 from ..context import Context, StepResult
 from ..pdx import Block, Color, Item, Node, parse_file
 from ..pdx.encoding import CK3_ENCODING
@@ -861,6 +862,16 @@ def run(ctx: Context) -> StepResult:
     ethnicity_of_group = overrides.read_map(
         ctx.config, "ethnicity_of_culture_group.csv", "ck2_culture_group", "ck3_ethnicity"
     )
+    # Race library (`ck2ck3.races`, `docs/step_races.md`): a group with a library race
+    # takes `<prefix>_<race>` (emitted by step `races`) over the table's vanilla/placeholder pick.
+    race_cfg = races_mod.read_config(ctx.config)
+    library_ethnicity: dict[str, str] = {}
+    if race_cfg.enabled:
+        library_ethnicity = {
+            group: races_mod.ethnicity_id(prefix, race)
+            for group, race in races_mod.load_tables(ctx.config).group_race.items()
+        }
+        ethnicity_of_group.update(library_ethnicity)
     gfx_map: dict[str, dict[str, str]] = {}
     for row in overrides.read_rows(ctx.config, "gfx_of_culture_group.csv"):
         key = (row.get("ck2_graphical_culture") or "").strip()
@@ -999,6 +1010,7 @@ def run(ctx: Context) -> StepResult:
             race
             for group in groups
             if (race := race_of_group.get(group.id, DEFAULT_RACE)) != "human"
+            and group.id not in library_ethnicity
         }
     )
     written.append(

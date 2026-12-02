@@ -1,0 +1,17 @@
+remove common/dna_data
+remove common/ethnicities/fae_races.txt
+remove gfx/portraits/trait_portrait_modifiers/fae_races.txt
+remove gfx/portraits/portrait_modifiers/fae_race_accessories.txt
+4 paths
+ck2ck3 Faerun (CK2 conversion, raw) — writing to /home/cvdbdo/git/paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted
+  races          3515 DNA entries, 17 library ethnicities, hooks ['lich', 'vampire']; approximate/placeholder in use: dwarf, elf_drow, elf_moon, elf_sun, elf_wood, gnome, half_elf, half_orc, halfling, orc, tiefling [3.58s]
+6 files written, 86 warnings
+race_b01: In Game after 42 s
+race_b01: race_b01.png (12 frames)
+race_b02: In Game after 43 s
+race_b02: race_b02.png (12 frames)
+race_b03: In Game after 42 s
+race_b03: race_b03.png (12 frames)
+race_b04: In Game after 45 s
+race_b04: race_b04.png (12 frames)
+rc=0

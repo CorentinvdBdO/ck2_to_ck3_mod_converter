@@ -1,0 +1,3 @@
+error.log of the passing regen+test run (2026-12-02 16:24), lines naming our race output:
+921
+    909 [E][dnamodifier.cpp:482]: Can't find accessory 'empty' in gene template all_beards, near file: gfx/portraits/portrait_modifiers/fae_race_accessories.txt line: N (fae_race_accessories)
