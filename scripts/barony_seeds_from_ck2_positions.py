@@ -13,7 +13,7 @@ capital location" and "Invalid port location for province" — so the other five
 are described here by their measured signature, not by a guessed name.
 
 Writes, for review only (nothing is wired into the converter):
-  overrides/barony_seeds_ck2positions.csv            candidate seeds
+  addons/faerun/overrides/barony_seeds_ck2positions.csv            candidate seeds
   docs/evidence/map_fidelity/ck2_slots.csv           per-slot signature
   docs/evidence/map_fidelity/county_slot_spread.csv  per-county geometry
   docs/evidence/map_fidelity/seed_shift.csv          per-barony move vs today
@@ -37,7 +37,7 @@ from ck2ck3.map.config import ScaleConfig, plan_canvas
 Image.MAX_IMAGE_PIXELS = None
 
 OUT = Path("docs/evidence/map_fidelity")
-SEED_OUT = Path("overrides/barony_seeds_ck2positions.csv")
+SEED_OUT = Path("addons/faerun/overrides/barony_seeds_ck2positions.csv")
 
 SLOT_NOTES = {
     0: "capital/city (named by the CK2 binary)",
@@ -168,7 +168,7 @@ def slot_signature(pos, topo, src_h, factor) -> list[dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun_map.toml")
+    ap.add_argument("--config", default="addons/faerun/config_map.toml")
     ap.add_argument("--mod-dir", default=None,
                     help="generated mod root; default = [output] mod_dir of the config")
     args = ap.parse_args()
@@ -192,9 +192,9 @@ def main() -> None:
               f"=slot0 {r['pct_equal_to_slot0']:>5}%  water {r['pct_on_water']:>5}%  "
               f"rot {r['pct_rotation_nonzero']:>5}%")
 
-    baronies = list(csv.DictReader(Path("docs/evidence/barony_set.csv").open()))
+    baronies = list(csv.DictReader(Path("build/fae/state/barony_set.csv").open()))
     keys, by_county, clab, pmap = label_maps(
-        mod_dir, Path("docs/evidence/province_id_map.csv"))
+        mod_dir, Path("build/fae/state/province_id_map.csv"))
     cidx = {k: i for i, k in enumerate(keys)}
     areas = np.bincount(clab[clab >= 0].ravel(), minlength=len(keys))
     cent = centroids(pmap)

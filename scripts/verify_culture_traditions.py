@@ -13,7 +13,7 @@ documentation file. A miss is a CK3 `error(missing-item)` and an empty slot in
 the culture screen, so this exits **1** on any miss and on any row that would
 exceed `DEFAULT_MAX_TRADITIONS`.
 
-    uv run scripts/verify_culture_traditions.py [--config configs/faerun.toml]
+    uv run scripts/verify_culture_traditions.py [--config addons/faerun/config.toml]
         [--out docs/evidence/culture_traditions_check.txt]
 """
 
@@ -60,7 +60,7 @@ def game_traditions(game: Path) -> dict[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     ap.add_argument("--out", default="docs/evidence/culture_traditions_check.txt")
     args = ap.parse_args()
     cfg = Config.load(Path(args.config))

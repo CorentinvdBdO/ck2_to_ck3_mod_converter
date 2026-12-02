@@ -34,7 +34,7 @@ STEPS = ["cultures", "religions"]
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 TOTALS = re.compile(r"^fatal: \d+, error: \d+")
 
-#: The `.mod` mirrors the `replace_paths` of `configs/faerun.toml` that this
+#: The `.mod` mirrors the `replace_paths` of `addons/faerun/config.toml` that this
 #: lane's outputs live under: a folder that is replaced cannot collide with
 #: vanilla, one that is not must not re-declare a vanilla key.
 REPLACE_PATHS = (
@@ -75,7 +75,7 @@ def classify(line: str) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     ap.add_argument("--keep", action="store_true", help="do not delete the mod folder")
     args = ap.parse_args()
 
@@ -132,7 +132,7 @@ def main() -> int:
         "regenerate: uv run scripts/validate_cultures_religions.py",
         "",
         "The mod under test holds ONLY this lane's outputs plus a minimal",
-        ".mod, with the replace_path list of configs/faerun.toml that covers",
+        ".mod, with the replace_path list of addons/faerun/config.toml that covers",
         "them. No landed_titles and no localization exist yet, so every",
         "cross-reference to a county and every faith loc key is expected to be",
         "reported: those belong to the titles and localisation lanes.",

@@ -30,7 +30,7 @@ DEFAULT_GAME = Path(
     "/home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game"
 )
 #: ``' key:0 "text"'`` — the shape every vanilla line has.
-KEY_RE = re.compile(r"^[ \t]+([A-Za-z0-9_.\-]+):\d")
+KEY_RE = re.compile(r"^[ \t]+([A-Za-z0-9_.\-]+):\d*[ \t]*\"")
 
 
 def main() -> int:

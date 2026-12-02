@@ -27,14 +27,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Mapping
 
+from .. import layers
+
 #: Repository root, so a table can be loaded without a Context.
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = layers.REPO_ROOT
 
 CHARACTER_EFFECTS = "mappings/character_effects.csv"
 DEATH_REASONS = "mappings/death_reasons.csv"
 NICKNAMES = "mappings/nicknames.csv"
 VANILLA_TRAITS = "mappings/vanilla_traits.csv"
-FAERUN_TRAITS = "docs/evidence/faerun_custom_traits.csv"
+#: Add-on table: which of the mod's own traits it keeps (absent in the core).
+MOD_TRAITS = "mappings/mod_trait_treatment.csv"
 TRAIT_ID_MAP = "mappings/trait_id_map.csv"
 TRAIT_KNOWN = "mappings/trait_ck2_to_ck3.csv"
 
@@ -169,7 +172,7 @@ class Tables:
         return self.trait_sexuality.get(ck2_trait)
 
 
-def _read(root: Path, rel: str) -> list[dict[str, str]]:
+def _read(root: Path | None, rel: str) -> list[dict[str, str]]:
     """One `mappings/` table, `#` comment lines skipped.
 
     A table may open with a comment block explaining its columns
@@ -177,15 +180,18 @@ def _read(root: Path, rel: str) -> list[dict[str, str]]:
     way), so every reader in the repo skips them - `ck2ck3.overrides._rows`
     and `ck2ck3.traits.tables._read` do the same.
     """
-    path = root / rel
+    path = root / rel if root is not None else layers.path(rel)
     with path.open(encoding="utf-8", newline="") as fh:
         lines = [line for line in fh if not line.lstrip().startswith("#")]
     return list(csv.DictReader(lines))
 
 
+def _exists(root: Path | None, rel: str) -> bool:
+    return (root / rel if root is not None else layers.path(rel)).exists()
+
+
 def load_tables(root: Path | None = None) -> Tables:
-    """Load every table from ``root`` (default: the repository root)."""
-    root = root or REPO_ROOT
+    """Load every table; ``root`` None = the layered core + add-on tables."""
     tables = Tables()
 
     for row in _read(root, CHARACTER_EFFECTS):
@@ -228,8 +234,8 @@ def load_tables(root: Path | None = None) -> Tables:
         tables.known_traits[ck2] = row["ck3_trait"]
         tables.trait_origin[ck2] = status
 
-    # Faerûn's own traits: the ones the mod ports keep their CK2 id.
-    for row in _read(root, FAERUN_TRAITS):
+    # The mod's own traits (add-on table): the ones it ports keep their CK2 id.
+    for row in _read(root, MOD_TRAITS) if _exists(root, MOD_TRAITS) else ():
         treatment = row["ck3_treatment"]
         if treatment not in ("port", "race_trait"):
             continue
@@ -240,8 +246,7 @@ def load_tables(root: Path | None = None) -> Tables:
 
     # The traits step's own output wins: it is the only table that knows what
     # the step wrote, including the traits it deduped by exact CK3 id match.
-    known = root / TRAIT_KNOWN
-    if known.exists():
+    if _exists(root, TRAIT_KNOWN):
         rows = _read(root, TRAIT_KNOWN)
         tables.adopt_traits_step(
             [r["ck2_trait"] for r in rows if r["decision"] != "rename"],
@@ -252,8 +257,7 @@ def load_tables(root: Path | None = None) -> Tables:
             },
         )
 
-    trait_map = root / TRAIT_ID_MAP
-    if trait_map.exists():
+    if _exists(root, TRAIT_ID_MAP):
         tables.trait_id_map_present = True
         for row in _read(root, TRAIT_ID_MAP):
             # `exact`/`exact_id`/`approx`/`nearest` are all dedupes now (no

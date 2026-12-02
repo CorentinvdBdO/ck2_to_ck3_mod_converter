@@ -38,7 +38,7 @@ OVERRIDES_HEADER = """\
 # (`scripts/measure_high_lakes.py`, `docs/step_map_heightmap.md` \xa72h iii).
 #
 # Columns:
-#   ck2_id  - the CK2 province numeric id (docs/evidence/province_id_map.csv
+#   ck2_id  - the CK2 province numeric id (build/fae/state/province_id_map.csv
 #             has the CK2<->CK3 mapping; lake_to_land_candidates.csv has the
 #             measurement every row here was proposed from)
 #   action  - marsh (CK3 terrain forced to `wetlands`, both gameplay and

@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from ck2ck3.traits import CK3_BASE_LIFE_EXPECTANCY  # noqa: E402
 
-OUT = ROOT / "overrides" / "race_lifespan.csv"
-CLASSIFIED = ROOT / "docs" / "evidence" / "faerun_custom_traits.csv"
+OUT = ROOT / "addons" / "faerun" / "overrides" / "race_lifespan.csv"
+CLASSIFIED = ROOT / "addons" / "faerun" / "mappings" / "mod_trait_treatment.csv"
 
 HEADER = f"""\
 # overrides/race_lifespan.csv - human input for the `traits` step.

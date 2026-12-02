@@ -42,7 +42,7 @@ from ck2ck3.decisions_vocab import TITLE_TAG_RE  # noqa: E402
 from ck3_vocab_ground_truth import ground_truth  # noqa: E402
 
 SURVEY = REPO / "docs" / "evidence" / "decisions_vocab_survey.csv"
-TRAIT_TABLE = REPO / "mappings" / "trait_ck2_to_ck3.csv"
+TRAIT_TABLE = REPO / "addons" / "faerun" / "mappings" / "trait_ck2_to_ck3.csv"
 
 # ---------------------------------------------------------------------------
 # Curated core. (ck2_key: (ck3_key_or_None, status, confidence, note))

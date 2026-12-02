@@ -25,7 +25,7 @@ BOOKMARK = re.compile(r"^(\w+)\s*=\s*\{", re.M)
 
 
 def main() -> int:
-    cfg = Config.load(sys.argv[1] if len(sys.argv) > 1 else "configs/faerun.toml")
+    cfg = Config.load(sys.argv[1] if len(sys.argv) > 1 else "addons/faerun/config.toml")
     root = Path(cfg.ck3_game) / "common" / "bookmarks" / "bookmarks"
     files = sorted(root.glob("*.txt"))
     if not files:

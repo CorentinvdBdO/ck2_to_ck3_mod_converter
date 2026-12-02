@@ -6,7 +6,7 @@ Usage:  uv run scripts/verify_barony_contract.py <out_mod_dir> [barony_set.csv]
 Checks, all against generated files (no library imports, so it also validates
 what actually landed on disk):
 
-1. `docs/evidence/barony_set.csv` starts with the contract columns
+1. `build/fae/state/barony_set.csv` starts with the contract columns
    `county,barony,holding,built_date,seed_source,pixels,status` and every
    `status` is one of `placed`, `demoted`, `override`.
 2. `map_data/definition.csv` has exactly one row per **placed** barony, and its
@@ -79,7 +79,7 @@ def main(argv: list[str]) -> int:
         return 2
     out = Path(argv[1])
     repo = Path(__file__).resolve().parent.parent
-    barony_set = Path(argv[2]) if len(argv) > 2 else repo / "docs/evidence/barony_set.csv"
+    barony_set = Path(argv[2]) if len(argv) > 2 else repo / "build/fae/state/barony_set.csv"
 
     problems: list[str] = []
 

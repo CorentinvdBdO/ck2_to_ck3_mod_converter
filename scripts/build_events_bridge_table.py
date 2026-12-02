@@ -15,7 +15,7 @@ applied to every `kept`/`modified` CK2 event id in the file, confidence
 `low` (a system match, not a verified per-event one) unless noted otherwise
 in `FILE_COUNTERPARTS`. This covers the 40 vanilla files with the most
 `kept`+`modified` events — 4760 of 8454 (56.3 %, `verified` via
-`scripts/events_provenance_summary.py` against `docs/evidence/events_provenance.csv`
+`scripts/events_provenance_summary.py` against `addons/faerun/mappings/events_provenance.csv`
 2026-09-08). The remaining 162 files are untouched; add a `FILE_COUNTERPARTS`
 row and re-run to extend.
 
@@ -320,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--evidence-csv",
         type=Path,
-        default=REPO / "docs" / "evidence" / "events_provenance.csv",
+        default=REPO / "addons" / "faerun" / "mappings" / "events_provenance.csv",
     )
     ap.add_argument(
         "--out", type=Path, default=REPO / "mappings" / "events_ck2_ck3_vanilla.csv"

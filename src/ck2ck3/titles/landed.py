@@ -20,6 +20,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from ..pdx import Block, write
+from . import landless
 from .ck2read import Ck2Title, flatten
 from .place import PlacementPlan
 from .text import Lines, rgb, slug, tail, valid_id
@@ -38,9 +39,9 @@ COMMENT_ONLY: dict[str, str] = {
     "controls_religion": "faith-side in CK3: religious_head = <title> on the faith",
     "pentarchy": "CK3 has one tenet_pentarchy on the faith, no title flag",
     "rebel": "CK3 rebels are common/factions, not a title flag",
-    "monster": "Faerun-custom playability flag; no CK3 analogue",
-    "planar": "Faerun-custom plane flag; no CK3 analogue",
-    "spectator": "Faerun-custom playability flag; no CK3 analogue",
+    "monster": "{mod}-custom playability flag; no CK3 analogue",
+    "planar": "{mod}-custom plane flag; no CK3 analogue",
+    "spectator": "{mod}-custom playability flag; no CK3 analogue",
     "purple_born_heirs": "CK3 models this with traditions/legitimacy, not a title key",
     "has_top_de_jure_capital": "CK2 title-creation bookkeeping; CK3 derives it",
     "top_de_jure_capital": "CK2 title-creation bookkeeping; CK3 derives it",
@@ -53,7 +54,7 @@ COMMENT_ONLY: dict[str, str] = {
     "monthly_income": "CK2 mercenary bookkeeping; no CK3 key",
     "extra_ai_eval_troops": "CK2 AI bookkeeping; no CK3 key",
     "creation_requires_capital": "port the trigger to can_create (lane events-decisions)",
-    "name_tier": "Faerun tier naming; CK3 route is common/flavorization",
+    "name_tier": "{mod} tier naming; CK3 route is common/flavorization",
 }
 
 #: CK2 keys that move to ``history/titles`` (the government derivation reads
@@ -79,6 +80,13 @@ LANDLESS_RECIPE: tuple[str, ...] = (
     "no_automatic_claims = yes",
     "destroy_if_invalid_heir = yes",
 )
+
+TYPE_OF_KIND = {
+    landless.FAMILY: landless.MERCHANT_TYPE,
+    landless.ORDER: landless.HOLY_ORDER_TYPE,
+    landless.ADVENTURER: landless.ADVENTURER_TYPE,
+    landless.CAMP: landless.ADVENTURER_TYPE,
+}
 
 #: CK2 files whose titles are titular organisations, not de jure land.
 TITULAR_FILES = frozenset(
@@ -131,7 +139,13 @@ class LandedConfig:
     own_county: Mapping[str, str]
     #: the county used as a placeholder capital for a landless title.
     placeholder_capital: str
-    prefix: str = "fae"
+    prefix: str
+    #: Mod name used in the file header comment (`[mod] short_name`).
+    label: str
+    #: title id -> ``landless.FAMILY`` / ``ORDER`` / ``ADVENTURER`` (lane
+    #: landless-titles-121); these take an explicit CK3 title type instead of
+    #: the generic landless recipe.
+    kind_of: Mapping[str, str] = field(default_factory=dict)
 
 
 def _flag(value: object) -> bool | None:
@@ -289,10 +303,19 @@ class _Renderer:
             out.line(indent, "}")
 
         landless_reason = self._landless_reason(title)
-        if landless_reason:
+        typed = TYPE_OF_KIND.get(self.cfg.kind_of.get(title.id, ""))
+        if typed:
+            out.comment(indent, landless_reason or "CK2 organisation title")
+            once(f"type = {typed}")
+        elif landless_reason:
             out.comment(indent, landless_reason)
             for line in LANDLESS_RECIPE:
                 once(line)
+        if typed and self.cfg.kind_of.get(title.id) != landless.ORDER:
+            # vanilla: c_merchant_* / d_laamp_* are never a primary title
+            out.line(indent, "ai_primary_priority = {")
+            out.line(indent + 1, "add = -1000")
+            out.line(indent, "}")
 
         if _flag(kw.get("short_name")):
             out.comment(
@@ -347,6 +370,7 @@ class _Renderer:
             if _flag(kw.get(key)):
                 out.comment(indent, f"CK2 {key} = yes -> {reason}")
         for key, reason in COMMENT_ONLY.items():
+            reason = reason.replace("{mod}", self.cfg.label)
             if key not in kw:
                 continue
             value = str(kw[key]).strip('"')
@@ -404,6 +428,9 @@ class _Renderer:
             return ""
 
     def _landless_reason(self, title: Ck2Title) -> str | None:
+        kind = self.cfg.kind_of.get(title.id)
+        if kind:
+            return f"CK2 {kind.replace('_', ' ')} -> landless CK3 title type (docs/step_landless_titles.md)"
         if _flag(title.keywords.get("landless")):
             return "CK2 landless = yes"
         if title.source in TITULAR_FILES and not title.children and title.prefix != "b":
@@ -421,7 +448,7 @@ def render(
     renderer = _Renderer(config)
     out = renderer.out
     out.raw(
-        "# Faerun de jure title tree, converted from CK2 common/landed_titles."
+        f"# {config.label} de jure title tree, converted from CK2 common/landed_titles."
     )
     out.raw("# Rules: mappings/title_fields.csv, docs/step_titles.md.")
     out.raw("# A commented `b_x = { }` is a barony CK2 never built or that lane")

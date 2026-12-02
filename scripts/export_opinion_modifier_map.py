@@ -15,7 +15,7 @@ pure readers and writes:
   **localisation** lane: the extra key shapes CK3 wants (a possessive, a plural)
   that CK2 stores only once.
 
-    uv run scripts/export_opinion_modifier_map.py [--config configs/faerun.toml]
+    uv run scripts/export_opinion_modifier_map.py [--config addons/faerun/config.toml]
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 warnings.simplefilter("ignore")
 
+from ck2ck3 import layers  # noqa: E402
 from ck2ck3.config import Config  # noqa: E402
 from ck2ck3.pdx import Block, Node, parse_file  # noqa: E402
 from ck2ck3.pdx.encoding import CK3_ENCODING  # noqa: E402
@@ -37,6 +38,8 @@ from ck2ck3.steps import cultures as cultures_step  # noqa: E402
 from ck2ck3.steps import religions as religions_step  # noqa: E402
 
 MAPPINGS = Path(__file__).resolve().parents[1] / "mappings"
+# Faerun run outputs belong to the add-on (docs/architecture_core_addon.md).
+ADDON_MAPPINGS = Path(__file__).resolve().parents[1] / "addons" / "faerun" / "mappings"
 
 
 def vanilla_modifier_formats(game: Path) -> set[str]:
@@ -57,7 +60,7 @@ def vanilla_modifier_formats(game: Path) -> set[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     args = ap.parse_args()
     cfg = Config.load(Path(args.config))
     prefix = cfg.prefix
@@ -81,7 +84,7 @@ def main() -> int:
         "CK2 dangling reference: Faerun defines no religion or culture of this "
         "name (CK2-base leftover or typo), so there is nothing to map"
     )
-    with (MAPPINGS / "modifiers.csv").open(encoding="utf-8", newline="") as handle:
+    with (layers.path("mappings/modifiers.csv")).open(encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
             ck2 = row["ck2_key"]
             ck3 = row["ck3_key"]
@@ -148,7 +151,7 @@ def main() -> int:
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(["ck2_modifier_key", "ck3_modifier_key", "scope", "status", "note"])
     writer.writerows(sorted(rows))
-    (MAPPINGS / "opinion_modifier_map.csv").write_text(
+    (ADDON_MAPPINGS / "opinion_modifier_map.csv").write_text(
         buffer.getvalue(), encoding="utf-8"
     )
     print(
@@ -203,7 +206,7 @@ def main() -> int:
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(["ck2_key", "ck3_key"])
     writer.writerows(unique)
-    (MAPPINGS / "loc_key_renames_cultures_religions.csv").write_text(
+    (ADDON_MAPPINGS / "loc_key_renames_cultures_religions.csv").write_text(
         buffer.getvalue(), encoding="utf-8"
     )
     print(f"loc_key_renames_cultures_religions.csv: {len(unique)} rows")

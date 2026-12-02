@@ -160,17 +160,17 @@ def test_a_duplicate_path_is_refused(tmp_path: Path) -> None:
 
 def _fake_game(root: Path) -> Path:
     game = root / "game"
-    (game / "common" / "landed_titles").mkdir(parents=True)
+    (game / "common" / "landed_titles").mkdir(parents=True, exist_ok=True)
     (game / "common" / "landed_titles" / "00.txt").write_text(
         "k_france = {\n\tc_paris = {\n\t\tb_paris = { province = 1 }\n\t}\n}\n",
         encoding="utf-8",
     )
-    (game / "common" / "decisions").mkdir(parents=True)
+    (game / "common" / "decisions").mkdir(parents=True, exist_ok=True)
     (game / "common" / "decisions" / "00_d.txt").write_text(
         "found_france = {\n\tis_shown = { title:k_france = { exists = yes } }\n}\n",
         encoding="utf-8",
     )
-    (game / "common" / "laws").mkdir(parents=True)
+    (game / "common" / "laws").mkdir(parents=True, exist_ok=True)
     (game / "common" / "laws" / "00_clean.txt").write_text(
         "some_law = { flag = yes }\n", encoding="utf-8"
     )
@@ -249,3 +249,81 @@ def test_a_row_that_selects_nothing_warns_instead_of_passing(
         tmp_path, [("common/gone_in_this_patch", "shadow", "stale")], monkeypatch
     )
     assert any("selected no vanilla file" in w for w in result.warnings)
+
+
+# -- block-level modes (lane tc-vanilla-refs-121) ---------------------------
+
+_LISTS = """\
+all = {
+	3 = basic_charge_01
+	special_selection = {
+		trigger = { scope:faith = faith:nestorian }
+		5 = cross_a
+	}
+	# special_selection = { trigger = { culture = x } }
+	special_selection = {
+		trigger = { dynasty ?= { dynasty_has_base_name = "dynn_Wang" } }
+		100 = seal.dds
+	}
+	special_selection = {
+		trigger = { coa_french_trigger = yes }
+		9 = fleur
+	}
+	2 = basic_ordinary_01
+}
+"""
+
+
+def test_prune_cuts_vanilla_branches_and_keeps_the_rest() -> None:
+    out, removed = tcshadow.prune_special_selections(_LISTS)
+    assert removed == 2
+    assert "nestorian" not in out and "fleur" not in out
+    assert "3 = basic_charge_01" in out and "2 = basic_ordinary_01" in out
+    assert "seal.dds" in out  # names no faith/culture, stays
+    assert "# special_selection" in out  # commented text is not a block
+    assert out.count("{") == out.count("}")
+
+
+def test_prune_mode_writes_a_pruned_copy(tmp_path, monkeypatch) -> None:
+    game = _fake_game(tmp_path)
+    lists = game / "common" / "coat_of_arms" / "template_lists"
+    lists.mkdir(parents=True)
+    (lists / "t.txt").write_text(_LISTS, encoding="utf-8")
+    out, result = _run(
+        tmp_path,
+        [("common/coat_of_arms/template_lists", "prune", "x")],
+        monkeypatch,
+    )
+    text = (out / "common/coat_of_arms/template_lists/t.txt").read_text(encoding="utf-8-sig")
+    assert "nestorian" not in text and "basic_charge_01" in text
+    assert result.counts["pruned"] == 1
+
+
+_TEMPLATE = """\
+pool_repopulate_local_flavor = {
+	age = { 25 45 }
+	faith = root.faith
+	random_culture = {
+		culture:ashkenazi = { trigger = { always = yes } }
+		root.culture = { trigger = { always = yes } }
+	}
+	dynasty = none
+	after_creation = {
+		random_list = {
+			10 = { }
+			5 = { change_current_weight = 25 }
+		}
+		if = { limit = { always = yes } set_character_faith = faith:rabbinic_faith }
+	}
+}
+other_template = { culture = root.culture }
+"""
+
+
+def test_local_flavor_rewrite_uses_root_culture_and_keeps_the_weight_roll() -> None:
+    out = tcshadow.rewrite_local_flavor(_TEMPLATE)
+    assert "ashkenazi" not in out and "rabbinic" not in out
+    assert "culture = root.culture" in out
+    assert "change_current_weight = 25" in out
+    assert "other_template = { culture = root.culture }" in out
+    assert out.count("{") == out.count("}")

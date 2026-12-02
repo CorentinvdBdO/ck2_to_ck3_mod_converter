@@ -206,7 +206,7 @@ def test_cli_config_builder_reads_the_key():
     `ck2ck3.map.build` entry point) but `ck2ck3.steps.map._map_config` --
     what the real `ck2ck3` CLI actually calls -- built `MapConfig` field by
     field and never read them, so `overrides/lake_to_land.csv` had no effect
-    on a real `uv run ck2ck3 --config configs/faerun.toml` run even though
+    on a real `uv run ck2ck3 --config addons/faerun/config.toml` run even though
     every unit test above passed. Every new `[map]` key gets this test
     (see `tests/test_map_terrain_history.py`, `tests/test_map_locators.py`).
     """
@@ -258,7 +258,7 @@ def test_faerun_config_enables_it():
     import tomllib
 
     repo = Path(__file__).resolve().parents[1]
-    raw = tomllib.loads((repo / "configs" / "faerun.toml").read_text())
+    raw = tomllib.loads((repo / "addons" / "faerun" / "config.toml").read_text())
     m = raw["map"]
     assert m.get("lake_to_land", True) is True
     csv_path = m.get("lake_to_land_csv", "overrides/lake_to_land.csv")

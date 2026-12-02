@@ -1,0 +1,14 @@
+# Faerun: the holders CK2 `theocratic_feudal_government_potential_trigger` keeps feudal
+# (Faerun/Faerun/common/scripted_triggers/00_government_triggers.txt:129-148, verified).
+# theocratic_group_potential_trigger excludes them from theocracy_government
+# (:363-372), so a temple capital held by one of them stays feudal_government.
+ck2_field,ck2_value,ck3_government,note
+religion,padhran,feudal_government,CK2 theocratic_feudal_government potential names religion padhran
+culture,strongheart,feudal_government,CK2 theocratic_feudal_government potential names culture strongheart
+culture,lightfoot,feudal_government,CK2 theocratic_feudal_government potential names culture lightfoot
+culture,ghostwise,feudal_government,CK2 theocratic_feudal_government potential names culture ghostwise
+culture,shu,feudal_government,CK2 theocratic_feudal_government potential names culture shu
+culture,khatin,feudal_government,CK2 theocratic_feudal_government potential names culture khatin
+culture,tabotan,feudal_government,CK2 theocratic_feudal_government potential names culture tabotan
+culture,gugari,feudal_government,CK2 theocratic_feudal_government potential names culture gugari
+culture,maviddi,feudal_government,CK2 theocratic_feudal_government potential names culture maviddi

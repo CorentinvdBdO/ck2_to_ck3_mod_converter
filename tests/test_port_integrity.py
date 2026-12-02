@@ -17,7 +17,7 @@ TABLES = load_tables()
 
 
 def facts_of(text: str) -> dict[str, CharacterFacts]:
-    port = CharacterPort(tables=TABLES)
+    port = CharacterPort(tables=TABLES, prefix="fae", label="Faerun")
     for entry in parse(text).entries:
         assert isinstance(entry, Node)
         port.convert_character(entry, source="fixture")

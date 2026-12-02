@@ -1,0 +1,1 @@
+soak mod=faerun_ck2_to_ck3_converted extra=none secs=240 marker=REACHED alive=yes canary=fired ingame=[08:25:17] crash=

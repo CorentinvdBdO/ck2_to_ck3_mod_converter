@@ -18,10 +18,18 @@ from pathlib import Path
 
 import pytest
 
+from ck2ck3 import layers
 from ck2ck3.map import holdings, terrain, terrain_history
 
 REPO = Path(__file__).resolve().parents[1]
-TABLE = REPO / "mappings" / "terrain_history_overrides.csv"
+class _Table:
+    """Resolved lazily: the add-on layer is configured per test (conftest)."""
+
+    def __fspath__(self):
+        return str(layers.path("mappings/terrain_history_overrides.csv"))
+
+
+TABLE = _Table()
 
 
 # --------------------------------------------------------------------------- #
@@ -358,7 +366,7 @@ def test_cli_config_builder_reads_the_key():
 
 
 def test_faerun_config_turns_it_on_and_names_the_table():
-    raw = tomllib.loads((REPO / "configs" / "faerun.toml").read_text())
+    raw = tomllib.loads((REPO / "addons" / "faerun" / "config.toml").read_text())
     m = raw["map"]
     assert m["province_terrain_history"] is True
     assert (REPO / m["terrain_history_csv"]).is_file()

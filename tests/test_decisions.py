@@ -155,6 +155,18 @@ def test_convert_block_limit_inside_effect_uses_trigger_table() -> None:
     assert limit_node.value.entries[0].value == "avaricious"
 
 
+def test_convert_block_modifier_inside_effect_uses_trigger_table() -> None:
+    """A `random_list` weight `modifier = { factor = 0 trait = x }` is a
+    trigger block too: `add_trait` there is ck3-tiger `error(wrong-use)`
+    (7 of them in the Emerald Enclave events once the former `drop` traits
+    became live, lane traits-nearest)."""
+    src = parse("10 = { modifier = { factor = 0 trait = greedy } add_gold = 10 }\n")
+    stats = step.ConvertStats()
+    out = step.convert_block(src, kind="effect", triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), stats=stats)
+    modifier = next(n for n in out.entries[0].value.entries if n.key == "modifier")
+    assert [n.key for n in modifier.value.entries] == ["factor", "has_trait"]
+
+
 def test_convert_block_structural_keys_pass_through() -> None:
     src = parse("AND = { age = 16 gold = 100 }\n")
     stats = step.ConvertStats()
@@ -179,8 +191,7 @@ def test_convert_decision_fully_mapped_scores_high() -> None:
     )
     converted = step.convert_decision(
         "my_dec", block, status="new", kind="decisions",
-        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6,
-    )
+        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6, prefix="fae")
     assert converted.score == 1.0
     keys = [n.key for n in converted.block.entries if isinstance(n, Node)]
     assert "is_shown" in keys and "is_valid" in keys and "effect" in keys
@@ -194,8 +205,7 @@ def test_convert_decision_partially_mapped() -> None:
     )
     converted = step.convert_decision(
         "my_dec", block, status="new", kind="decisions",
-        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6,
-    )
+        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.6, prefix="fae")
     assert 0 < converted.score < 1
     assert converted.mapped < converted.total
 
@@ -204,8 +214,7 @@ def test_convert_decision_below_threshold_is_an_inert_stub_with_draft() -> None:
     block = _decision_block("potential = { society = yes } effect = { add_gold = 50 }")
     converted = step.convert_decision(
         "my_dec", block, status="new", kind="decisions",
-        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.99,
-    )
+        triggers=TRIGGERS, effects=EFFECTS, traits=_traits(), min_score=0.99, prefix="fae")
     assert converted.score < 0.99
     is_shown = next(n for n in converted.block.entries if isinstance(n, Node) and n.key == "is_shown")
     assert is_shown.value.entries[0].key == "always"

@@ -27,9 +27,3 @@
 # whole canvas, is a *proposal* in docs/evidence/river_valleys_proposed.csv
 # -- add a row here yourself to accept one.
 ck2_id,action,reason
-2028,valley,"River Umber: measured 10.0 risers above the water level (7653.0 vs 4883), renders as a canyon in docs/evidence/thay_relief/"
-1983,valley,"Lower Rauthenflow River: measured 8.0 risers above the water level (7099.0 vs 4883), renders as a canyon in docs/evidence/thay_relief/"
-1978,valley,"River Murghol: measured 6.0 risers above the water level (6545.0 vs 4883), renders as a canyon in docs/evidence/thay_relief/"
-1984,valley,"Lower River Murghol: measured 6.0 risers above the water level (6545.0 vs 4883), renders as a canyon in docs/evidence/thay_relief/"
-1982,valley,"Upper Rauthenflow River: measured 4.0 risers above the water level (5991.0 vs 4883), renders as a canyon in docs/evidence/thay_relief/"
-2029,valley,"Lake Umber: measured 3.0 risers above the water level (5714.0 vs 4883), renders as a canyon in docs/evidence/thay_relief/"

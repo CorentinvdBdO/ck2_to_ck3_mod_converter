@@ -22,7 +22,7 @@ SAMPLE = """
 
 
 def convert(text: str = SAMPLE) -> tuple[str, DynastyPort]:
-    port = DynastyPort()
+    port = DynastyPort(prefix="fae")
     block = convert_dynasty_file(parse(text), port)
     return write(block), port
 
@@ -94,8 +94,8 @@ def test_non_dynasty_top_level_entry_is_commented() -> None:
 
 
 def test_output_name() -> None:
-    assert output_name("Faerun_Dynasties.txt") == "fae_faerun_dynasties.txt"
-    assert output_name("01_animal_dynasties.txt") == "fae_01_animal_dynasties.txt"
+    assert output_name("Faerun_Dynasties.txt", "fae") == "fae_faerun_dynasties.txt"
+    assert output_name("01_animal_dynasties.txt", "fae") == "fae_01_animal_dynasties.txt"
 
 
 def test_loc_keys_are_unique_per_dynasty() -> None:

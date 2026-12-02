@@ -28,12 +28,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import pdx
+from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..decisions_vocab import SCOPE_WORDS, TITLE_TAG_RE, VocabRow, read_vocab_csv
 from ..pdx import Block, Node, Item
 
-DESCRIPTION = "port Faerûn's character-scope CK2 decisions to CK3 1.19 syntax"
+DESCRIPTION = "port the mod's own character-scope CK2 decisions to CK3 syntax (needs the add-on's decisions provenance table)"
 OUTPUTS: tuple[str, ...] = ("common/decisions",)
 
 #: The only CK2 decision groups whose root scope is the character taking the
@@ -79,21 +80,23 @@ EFFECT_SECTIONS = ("effect",)
 
 @dataclass
 class DecisionsConfig:
-    provenance: Path = REPO_ROOT / "docs" / "evidence" / "decisions_provenance.csv"
+    #: Add-on table (the core ships none): which CK2 decisions are `new` /
+    #: `modified` against CK2 vanilla, from `scripts/events_provenance.py`.
+    provenance: Path = Path("mappings/decisions_provenance.csv")
     min_score: float = 1.0
     #: On by default again (2026-09-09 evening) since below-threshold
     #: decisions are inert stubs and the AI weight is always 0
     #: (docs/step_decisions.md §3b). `[decisions] enabled = false` skips the step.
     enabled: bool = True
     evidence: Path = REPO_ROOT / "docs" / "evidence" / "decisions_convertibility.csv"
-    triggers: Path = REPO_ROOT / "mappings" / "triggers.csv"
-    effects: Path = REPO_ROOT / "mappings" / "effects.csv"
+    triggers: Path = Path("mappings/triggers.csv")
+    effects: Path = Path("mappings/effects.csv")
 
     @classmethod
     def from_raw(cls, raw: dict) -> "DecisionsConfig":
         def _resolve(value: str | None, default: Path) -> Path:
             path = Path(value).expanduser() if value else default
-            return path if path.is_absolute() else REPO_ROOT / path
+            return layers.resolve_repo_path(path)
 
         return cls(
             provenance=_resolve(raw.get("provenance"), cls.provenance),
@@ -326,7 +329,7 @@ def convert_block(
             # picks the wrong table (`error(wrong-use)`, `verified` against
             # docs/evidence/tiger_events_decisions_2026-09-09.txt before this
             # fix: add_trait leaking into a trigger via effect->if->limit).
-            child_kind = "trigger" if lower in ("limit", "trigger") else kind
+            child_kind = "trigger" if lower in ("limit", "trigger", "modifier") else kind
             new_value = entry.value
             if isinstance(entry.value, Block):
                 new_value = convert_block(
@@ -471,6 +474,7 @@ def convert_decision(
     effects: dict[str, VocabRow],
     traits: TraitInfo,
     min_score: float,
+    prefix: str,
 ) -> ConvertedDecision:
     stats = ConvertStats()
     body = Block(multiline=True)
@@ -607,7 +611,7 @@ def convert_decision(
         if stats.total else "# convertibility: 1.00 (no trigger/effect keys)",
     ]
     if below:
-        header.append(f"# fae_unported = yes (below [decisions] min_score, score {score:.2f})")
+        header.append(f"# {prefix}_unported = yes (below [decisions] min_score, score {score:.2f})")
     body.entries and setattr(body.entries[0], "leading_comments", [*header, *body.entries[0].leading_comments])
     if not body.entries:
         body.end_comments = [*header, *body.end_comments]
@@ -633,6 +637,14 @@ def run(ctx: Context) -> StepResult:
         return StepResult(
             summary="skipped: [decisions] enabled = false (opt-in until the port is stable, docs/step_decisions.md §3b)",
             counts={"emitted": 0, "files": 0},
+        )
+    if not config.provenance.is_file():
+        return StepResult(
+            summary="skipped: no decisions provenance table "
+            f"({config.provenance}); an add-on supplies mappings/decisions_provenance.csv "
+            "(scripts/events_provenance.py)",
+            counts={"emitted": 0, "files": 0},
+            skipped=True,
         )
     triggers = read_vocab_csv(config.triggers)
     effects = read_vocab_csv(config.effects)
@@ -681,7 +693,7 @@ def run(ctx: Context) -> StepResult:
         converted = convert_decision(
             row.id, ck2_block, status=row.status, kind=row.kind,
             triggers=triggers, effects=effects, traits=traits,
-            min_score=config.min_score,
+            min_score=config.min_score, prefix=ctx.config.prefix,
         )
         below = converted.score < config.min_score
         counts["hidden" if below else "emitted"] += 1

@@ -2,8 +2,8 @@
 
 Lane `events-provenance`, README §5 steps 1–2 (writes no mod output — CSVs
 and this doc only). Companion evidence:
-`docs/evidence/events_provenance.csv`, `docs/evidence/decisions_provenance.csv`,
-`docs/evidence/on_actions_provenance.csv`, `mappings/events_ck2_ck3_vanilla.csv`.
+`addons/faerun/mappings/events_provenance.csv`, `addons/faerun/mappings/decisions_provenance.csv`,
+`addons/faerun/mappings/on_actions_provenance.csv`, `mappings/events_ck2_ck3_vanilla.csv`.
 Scripts: `scripts/events_provenance.py` (provenance pass, importable + unit
 tested), `scripts/events_provenance_summary.py` (the tables below, regenerate
 with `uv run scripts/events_provenance_summary.py`), `scripts/build_events_bridge_table.py`
@@ -210,7 +210,7 @@ kept/modified events.
 
 1. Bridge-table coverage stops at the top 40 vanilla files (56.3 %) —
    extend `FILE_COUNTERPARTS` for the next tier (top 100 files reaches 86.3 %,
-   `docs/evidence/events_provenance.csv` filtered to `kept`/`modified` by
+   `addons/faerun/mappings/events_provenance.csv` filtered to `kept`/`modified` by
    `vanilla_file`) before the events-port lane starts, or port opportunistically
    and backfill the bridge row per file as it is ported?
 2. `gbc_events.txt` (65 kept+modified events) has an unidentified CK2 DLC

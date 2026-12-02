@@ -127,6 +127,17 @@ def build_event_id_map(prefix: str, ck2_event_ids) -> dict[str, str]:
     return out
 
 
+def mercenary_company_key(prefix: str, title_id: str) -> str:
+    """Loc key of a CK2 mercenary band in a name list's ``mercenary_names``.
+
+    Owners: the `cultures` step (writes the name-list entry) and
+    ``scripts/build_loc_key_renames_mercenaries.py`` (the CK2 title text is
+    copied under this key). 1.21 vanilla spells them ``mercenary_company_<x>``.
+    """
+    stem = title_id.split("_", 1)[1] if "_" in title_id else title_id
+    return f"mercenary_company_{prefix}_{re.sub(r'[^a-z0-9_]', '_', stem.lower())}"
+
+
 def name_list_id(prefix: str, culture_id: str) -> str:
     """`common/culture/name_lists` key for a CK2 culture.
 

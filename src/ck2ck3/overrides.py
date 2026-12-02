@@ -6,7 +6,7 @@ those files so every step resolves them the same way and a missing table is a
 warning, never a crash.
 
 Location: `<repo root>/overrides/`, derived from the config file's path
-(`configs/faerun.toml` → repo root), so the CLI behaves the same from any
+(`addons/faerun/config.toml` → repo root), so the CLI behaves the same from any
 directory. Comment lines (`#`) and blank lines are skipped; the first
 non-comment line is the header.
 """
@@ -17,17 +17,13 @@ import csv
 from pathlib import Path
 from typing import Iterator
 
+from . import layers
 from .config import Config
 
 
-def overrides_dir(config: Config) -> Path:
-    """`<repo root>/overrides`, from the config file's own location."""
-    return config.path.resolve().parent.parent / "overrides"
-
-
 def read_rows(config: Config, name: str) -> list[dict[str, str]]:
-    """Every row of `overrides/<name>`, comments skipped. `[]` when absent."""
-    path = overrides_dir(config) / name
+    """Every row of `overrides/<name>` (layered), comments skipped. `[]` when absent."""
+    path = layers.path(f"overrides/{name}")
     if not path.is_file():
         return []
     return list(_rows(path))

@@ -175,7 +175,7 @@ def _transects(region, base, land, loaded, ys, xs) -> None:
 # mode ablate
 # --------------------------------------------------------------------------- #
 #: build 15's shipped configuration is the dataclass default except for the
-#: slope ceiling, which configs/faerun.toml sets to 0.5.
+#: slope ceiling, which addons/faerun/config.toml sets to 0.5.
 B15 = dict(erosion_slope_ceiling_steps=0.5)
 VARIANTS: dict[str, dict] = {
     "b15_default": dict(B15),

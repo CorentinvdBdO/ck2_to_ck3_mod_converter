@@ -95,7 +95,7 @@ CONFIG = """\
 name = "Test"
 prefix = "tst"
 version = "0.1.0"
-supported_version = "1.19.*"
+supported_version = "1.21.*"
 tags = []
 bookmark_date = "1357.1.1"
 replace_paths = ["tests"]
@@ -268,6 +268,9 @@ def test_the_whole_file_is_the_expected_grammar(tmp_path):
         '\t\t\tOR = {\n'
         '\t\t\t\tis_playable_character = no\n'
         '\t\t\t\thighest_held_title_tier < tier_county\n'
+        '\t\t\t\tis_landless_ruler = yes\n'
+        '\t\t\t\tprimary_title = { is_titular = yes }\n'
+        '\t\t\t\tNOT = { any_held_title = { tier = tier_county } }\n'
         '\t\t\t\tAND = {\n'
         '\t\t\t\t\tcapital_barony.holder = this\n'
         '\t\t\t\t\tcapital_barony = capital_county.capital_vassal\n'

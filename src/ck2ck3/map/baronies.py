@@ -11,7 +11,7 @@ The four steps, and the reason each exists:
    loses its lowest-priority holdings *before* any pixels are spent.  Priority
    is the CK2 ``landed_titles`` declaration order, capital first — CK2's own
    ordering, which puts the seat of the county at the top.  Demoted holdings
-   are not deleted: they go to ``docs/evidence/barony_set.csv`` with status
+   are not deleted: they go to ``build/fae/state/barony_set.csv`` with status
    ``demoted`` so the titles lane can emit them as commented-out baronies.
 2. **Seeds**, first match wins: ``overrides/barony_seeds.csv`` ->
    ``overrides/gazetteer.csv`` (matched on the CK2 localised barony name) ->
@@ -633,7 +633,7 @@ def _attach_orphans(
 def render_barony_set_csv(
     plan_: BaronyPlan, *, province_names: dict[int, str] | None = None
 ) -> str:
-    """``docs/evidence/barony_set.csv`` — the contract with the titles lane.
+    """``build/fae/state/barony_set.csv`` — the contract with the titles lane.
 
     The titles lane reads this to know which baronies exist as CK3 provinces
     (``placed``, ``override``) and which to emit as commented-out baronies

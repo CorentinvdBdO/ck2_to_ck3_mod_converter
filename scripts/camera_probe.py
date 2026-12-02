@@ -40,7 +40,7 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 
-#: CK3 province id, from docs/evidence/province_id_map.csv, of a representative
+#: CK3 province id, from build/fae/state/province_id_map.csv, of a representative
 #: barony for each named place this lane's evidence covers (module docstring
 #: of scripts/render_map_colour_evidence.py has the region boxes).
 PLACES: dict[str, tuple[int, int, int]] = {

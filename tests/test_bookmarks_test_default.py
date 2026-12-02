@@ -48,6 +48,7 @@ def _render(bookmarks_, positions):
         characters={i: Ck2CharacterStub(id=i, birth=Date(1320, 1, 1)) for i in ids},
         live_titles=frozenset(f"c_{i}" for i in ids),
         default_date="1357.1.1",
+        prefix="fae", label="Faerun",
         title_positions=positions,
     )
 

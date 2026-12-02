@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Survey Faerûn's `new` CK2 events: shapes, vocabulary, pictures, namespaces.
 
-Lane `events` (README §5 step 3). Reads `docs/evidence/events_provenance.csv`
+Lane `events` (README §5 step 3). Reads `addons/faerun/mappings/events_provenance.csv`
 (lane `events-provenance`, a fixed snapshot) and every Faerûn event file it
 names, and writes four evidence CSVs:
 
@@ -25,7 +25,7 @@ sys.path.insert(0, str(REPO / "src"))
 
 from ck2ck3.pdx import Block, Item, Node, parse_file  # noqa: E402
 
-PROVENANCE = REPO / "docs" / "evidence" / "events_provenance.csv"
+PROVENANCE = REPO / "addons" / "faerun" / "mappings" / "events_provenance.csv"
 CK2_MOD = REPO / "Faerun" / "Faerun"
 EVIDENCE = REPO / "docs" / "evidence"
 

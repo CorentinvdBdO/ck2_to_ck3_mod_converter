@@ -14,7 +14,7 @@ what does it guarantee stays true no matter what?
 2. **Detail synthesis**, optional, `[map] heightmap_detail = true`
    (`ck2ck3.map.heightmap_detail`) — a deterministic, seeded pass that adds
    vanilla-matched high-frequency detail on top of the rescale, without ever
-   moving a coastline or a sea pixel. Off by default; `configs/faerun.toml`
+   moving a coastline or a sea pixel. Off by default; `addons/faerun/config.toml`
    turns it on.
 
 Then the packed pair (`ck2ck3.map.packed_heightmap`,
@@ -25,7 +25,7 @@ Full method and the vanilla numbers this is matched against:
 `docs/map_fidelity.md` §1.2 (why the plain rescale is flat) and §4.2 (the
 prototype this module implements, Sword Coast evidence).
 
-Reproduce: `uv run ck2ck3 --config configs/faerun.toml --steps map`.
+Reproduce: `uv run ck2ck3 --config addons/faerun/config.toml --steps map`.
 Unit tests: `tests/test_map_heightmap.py` (the rescale),
 `tests/test_map_heightmap_detail.py` (the detail pass, synthetic islands).
 
@@ -738,7 +738,7 @@ Three things about it:
 | + fill from 0.10 c/km | 125 | 376 | 1.59 % | 0.00 % | 140 | 372 | 1.53 % |
 | **the shipped build, whole `map` run** | **136** | **392** | **1.78 %** | **0.00 %** | **140** | **393** | **1.73 %** |
 
-The last row is a real conversion (`configs/faerun.toml` at the new
+The last row is a real conversion (`addons/faerun/config.toml` at the new
 defaults), the rest are the ablation harness on the same canvas; the two
 agree to within the seed. The `map` step costs **142.8 s**, against build
 15's 143 s — the bound is two morphological filters and the gate one
@@ -1038,7 +1038,7 @@ used by `verify_heightmap_detail_invariants.py`'s exit code.
 **Verification method.** No new synthetic 1×-vs-2× fixture was added
 (`ci/checks.sh`'s own runtime budget does not have room for a second `map`
 step); instead `uv run pytest -m "not slow"` (1337 passed) plus a real
-`configs/faerun.toml` run at `resolution_factor = 2` is the check — every
+`addons/faerun/config.toml` run at `resolution_factor = 2` is the check — every
 `*_px` constant above is exercised on the real canvas, at the real 1.9543×
 oversample, with the real lake/valley overrides live. `docs/evidence/heightmap_2x/`
 carries the run log, sizes, timing/RSS and the spectrum/shape tables.
@@ -1113,7 +1113,7 @@ Elder Kings 2 nor Godherja was installed locally to check directly (both are
 1× heightmaps anyway, so the question does not arise for them at their
 shipped resolution); the vanilla-binary and `default.map` evidence above is
 what this decision rests on. `[map.heightmap] ship_heightmap_png` (default
-`true`, `configs/faerun.toml` sets it `false`) gates the write; set it `true`
+`true`, `addons/faerun/config.toml` sets it `false`) gates the write; set it `true`
 locally to run this repo's own evidence scripts (they read `heightmap.png`
 back for analysis, never the packed pair) against a generated mod.
 ---
@@ -1281,7 +1281,7 @@ trace is computed once, before the heightmap, and reused for both). At
 nearest-neighbour upsampled to the heightmap's own resolution first
 (`ck2ck3.map.build._nn_upsample`).
 
-## 5. Config (`[map]`, flat keys — see `configs/faerun.toml`)
+## 5. Config (`[map]`, flat keys — see `addons/faerun/config.toml`)
 
 | key | default | meaning |
 |---|---|---|
@@ -1319,8 +1319,8 @@ nearest-neighbour upsampled to the heightmap's own resolution first
 
 A `[map] heightmap_detail_*` sub-**table** of that name is not used — it
 would collide with the boolean flag, the same reason the `scale` keys are
-flat (see the comment in `configs/faerun.toml`). The standalone
-`ck2ck3.map.build` entry point (`configs/faerun_map.toml`) instead nests a
+flat (see the comment in `addons/faerun/config.toml`). The standalone
+`ck2ck3.map.build` entry point (`addons/faerun/config_map.toml`) instead nests a
 real `[heightmap_detail]` table, since it has no `[map]` wrapper to collide
 with.
 
@@ -1567,7 +1567,7 @@ step; a slope spread continuously over the source's own width reads well
 under it.
 
 **Measured** (`docs/evidence/thay_relief/wall_stats.csv`, `scripts/thay_wall_report.py`,
-a real `configs/faerun.toml` conversion, `verified`):
+a real `addons/faerun/config.toml` conversion, `verified`):
 
 | region | map | axis/diag k=2 | axis/diag k=5 | drop conc. p50 | p95 | max |
 |---|---|---|---|---|---|---|
@@ -1783,7 +1783,7 @@ overridden province is still in `sea_zones`/`lakes`/`river_provinces`.
 
 ### Whole-canvas regression
 
-One real `configs/faerun.toml` conversion, `map` step only
+One real `addons/faerun/config.toml` conversion, `map` step only
 (`docs/evidence/thay_relief_map_run.log`): **190.9 s** (heightmap detail
 67 s of it), against build 17's own recorded 142.8 s (§2f) — the
 `source_adaptive_gain` roughness field costs two whole-canvas morphological

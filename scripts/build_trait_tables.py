@@ -35,6 +35,7 @@ from ck2ck3.traits import (  # noqa: E402
     build_plan,
     convert_plan,
     load_tables,
+    loc_key_drops,
     loc_key_renames,
     trait_groups,
     unported,
@@ -73,21 +74,21 @@ def known_trait_rows(plan) -> list[dict[str, object]]:
 
 
 def main(argv: list[str]) -> int:
-    config = Config.load(ROOT / "configs" / "faerun.toml")
+    config = Config.load(ROOT / "addons" / "faerun" / "config.toml")
     mod = Path(argv[1]).resolve() if len(argv) > 1 else config.ck2_mod
     tables = load_tables(
         ck3_traits_file=config.ck3_game / "common" / "traits" / "00_traits.txt"
     )
     plan = build_plan(mod, tables)
-    converted, converter = convert_plan(plan, tables)
+    converted, converter = convert_plan(plan, tables, f"{config.prefix}_")
 
     write_csv(
-        ROOT / "mappings" / "trait_ck2_to_ck3.csv",
+        ROOT / "addons" / "faerun" / "mappings" / "trait_ck2_to_ck3.csv",
         ["ck2_trait", "ck3_trait", "decision"],
         known_trait_rows(plan),
     )
     write_csv(
-        ROOT / "mappings" / "trait_id_map.csv",
+        ROOT / "addons" / "faerun" / "mappings" / "trait_id_map.csv",
         ["ck2_trait", "ck3_trait", "status", "source", "note"],
         [
             {
@@ -104,9 +105,14 @@ def main(argv: list[str]) -> int:
         ],
     )
     write_csv(
-        ROOT / "mappings" / "loc_key_renames_traits.csv",
+        ROOT / "addons" / "faerun" / "mappings" / "loc_key_renames_traits.csv",
         ["ck2_key", "ck3_key"],
         [{"ck2_key": a, "ck3_key": b} for a, b in loc_key_renames(plan)],
+    )
+    write_csv(
+        ROOT / "addons" / "faerun" / "mappings" / "loc_key_renames_traits_vanilla.csv",
+        ["ck2_key", "ck3_key"],
+        [{"ck2_key": a, "ck3_key": b} for a, b in loc_key_drops(plan)],
     )
     write_csv(
         ROOT / "docs" / "evidence" / "traits_unported.csv",
@@ -117,7 +123,7 @@ def main(argv: list[str]) -> int:
         ],
     )
     live = {n: plan.traits[n] for n in plan.traits if n in set(plan.live())}
-    groups = trait_groups(live)
+    groups = trait_groups(live, f"{config.prefix}_")
     write_csv(
         ROOT / "docs" / "evidence" / "traits_groups.csv",
         ["ck2_trait", "ck3_group", "level"],

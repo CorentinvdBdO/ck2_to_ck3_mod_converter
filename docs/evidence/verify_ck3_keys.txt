@@ -1,8 +1,8 @@
 # verify_ck3_keys.py against /home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game
-# modifier keys declared in modifier_definition_formats/: 1950
-# distinct `key =` left-hand sides under common/: 72972
-# trait properties (from _traits.info + 00_traits.txt): 687
-# trait names in 00_traits.txt: 301
+# modifier keys declared in modifier_definition_formats/: 2838
+# distinct `key =` left-hand sides under common/: 100796
+# trait properties (from _traits.info + 00_traits.txt): 737
+# trait names in 00_traits.txt: 311
 
 
 modifiers.csv keys found only as a common/ assignment and not declared in modifier_definition_formats/ (4) - these are CK3 core modifiers/trait fields that need no declaration:

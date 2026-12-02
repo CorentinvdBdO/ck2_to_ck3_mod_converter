@@ -410,9 +410,10 @@ def _vanilla_region_stubs(
     (``geographical_region.txt:1896-1954``, "setting this up for vanilla
     replacement purposes").
 
-    ``generate_modifiers = yes`` is carried over for the eight vanilla regions
-    that have it, because vanilla's own traits and innovations reference the
-    ``<region>_development_growth_factor`` modifiers it mints.
+    ``generate_modifiers = yes`` is carried over for every vanilla region that has
+    it. CK3 1.21 removed development, so no vanilla region has it any more and the
+    ``<region>_development_growth_factor`` modifiers it used to mint are gone
+    (``verified`` 2026-12-02: 0 of the install's region files and 0 of its scripts).
     """
     missing = sorted(name for name in vanilla_names if name not in declared)
     if not missing:
@@ -425,7 +426,7 @@ def _vanilla_region_stubs(
         "# crashed the frontend on dlc_fp1_region_core_mainland_scandinavia",
         "# (verified 2026-09-08). Empty means 'no province of this map is in",
         "# it', which is the truth. generate_modifiers is kept where vanilla",
-        "# has it: its traits reference <region>_development_growth_factor.",
+        "# has it (none in 1.21: development is gone).",
         "",
     ]
     for name in missing:

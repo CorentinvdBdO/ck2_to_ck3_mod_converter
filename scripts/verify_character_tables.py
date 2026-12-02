@@ -28,9 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 warnings.simplefilter("ignore")
 
+from ck2ck3 import layers  # noqa: E402
 from ck2ck3.pdx import parse_file  # noqa: E402
 from ck2ck3.pdx.nodes import Node  # noqa: E402
 
+layers.configure([ROOT / "addons" / "faerun"])  # the mod these tables belong to
 CK2 = ROOT / "Faerun" / "Faerun"
 CK3 = Path("/home/cvdbdo/.local/share/Steam/steamapps/common/Crusader Kings III/game")
 
@@ -56,8 +58,9 @@ def ids_of(folder: Path) -> set[str]:
 
 
 def read(rel: str) -> list[dict[str, str]]:
-    with (ROOT / rel).open(encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+    """A layered table (core + add-on rows), comment lines skipped."""
+    with layers.path(rel).open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(l for l in fh if not l.lstrip().startswith("#")))
 
 
 def effect_exists(name: str) -> bool:

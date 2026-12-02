@@ -30,7 +30,7 @@ Usage::
 
 ``--before``/``--after`` are **mod roots** (the folder holding ``map_data``).
 ``--barony-set-before`` points at the other build's
-``docs/evidence/barony_set.csv`` when it is not next to the mod; without it
+``build/fae/state/barony_set.csv`` when it is not next to the mod; without it
 the barony comparison is skipped.
 """
 
@@ -242,7 +242,7 @@ def _plain_rescale_coast(
     )
     sh, sw = src_ids.shape
     h, w = land.shape
-    cfg = map_config.load(Path("configs/faerun_map.toml"))
+    cfg = map_config.load(Path("addons/faerun/config_map.toml"))
     canvas = map_config.plan_canvas(sw, sh, cfg.scale, (0, 0, sw, sh))
     if (canvas.height, canvas.width) != (h, w):
         return {"skipped": f"canvas {canvas.height}x{canvas.width} != map {h}x{w}"}
@@ -335,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--after", type=Path, required=True, help="mod root")
     ap.add_argument("--barony-set-before", type=Path)
     ap.add_argument("--barony-set-after", type=Path,
-                    default=Path("docs/evidence/barony_set.csv"))
+                    default=Path("build/fae/state/barony_set.csv"))
     ap.add_argument("--area-tolerance", type=float, default=0.20)
     ap.add_argument("--water-level", type=int, default=4883,
                     help="[map.heightmap] ck3_water_level of the after build")

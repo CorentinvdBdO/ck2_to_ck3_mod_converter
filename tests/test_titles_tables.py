@@ -49,7 +49,7 @@ def test_government_map_csv_loads_and_skips_the_flag_rows():
 
 def test_explicit_ck2_government_wins():
     mapping = tables.load_government_map(GOV_CSV)
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="k_x",
         keywords={"tribe": True},
         explicit_ck2="merchant_republic_government",
@@ -62,8 +62,8 @@ def test_explicit_ck2_government_wins():
 @pytest.mark.parametrize(
     "keywords,expected",
     [
-        ({"mercenary": True}, "feudal_government"),
-        ({"holy_order": True}, "feudal_government"),
+        ({"mercenary": True}, "landless_adventurer_government"),
+        ({"holy_order": True}, "holy_order_government"),
         ({"pirate": True}, "landless_adventurer_government"),
         ({"tribe": True}, "tribal_government"),
         ({"controls_religion": True}, "theocracy_government"),
@@ -73,7 +73,7 @@ def test_explicit_ck2_government_wins():
 )
 def test_government_from_the_title_flags(keywords, expected):
     assert (
-        tables.derive_government(title_id="k_x", keywords=keywords).government
+        tables.derive_government(mod="Faerun", title_id="k_x", keywords=keywords).government
         == expected
     )
 
@@ -81,14 +81,14 @@ def test_government_from_the_title_flags(keywords, expected):
 def test_flag_order_is_mercenary_before_tribe():
     # e_pirates sets pirate, landless, primary AND tribe; the specific flag has
     # to win over the generic tribal one.
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="e_pirates", keywords={"pirate": True, "tribe": True}
     )
     assert choice.government == "landless_adventurer_government"
 
 
 def test_a_republics_txt_title_is_a_republic():
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="b_baram", keywords={}, is_republic=True
     )
     assert choice.government == "republic_government"
@@ -96,7 +96,7 @@ def test_a_republics_txt_title_is_a_republic():
 
 
 def test_an_unmappable_ck2_government_falls_back_and_says_so():
-    choice = tables.derive_government(
+    choice = tables.derive_government(mod="Faerun", 
         title_id="k_x", keywords={}, explicit_ck2="nomadic_government"
     )
     assert choice.government == "feudal_government"
@@ -211,7 +211,12 @@ def test_history_never_names_an_engine_object_government():
     """mercenary/holy_order governments belong to engine-created companies and orders;
     a landed title carrying them crashed the first tick (docs/DECISIONS.md 2026-09-09)."""
     from ck2ck3.titles import tables
-    for _key, government, _why in tables.FLAG_GOVERNMENTS:
+    for key, government, _why in tables.FLAG_GOVERNMENTS:
+        # a holy order is engine-created (lane landless-titles-121): its
+        # government is derived but the history writer never emits it
+        if key == "holy_order":
+            assert government in tables.ENGINE_GOVERNMENTS
+            continue
         assert government in tables.HISTORY_GOVERNMENTS, government
     for ck3 in tables.load_government_map(GOV_CSV).values():
         assert ck3 in tables.HISTORY_GOVERNMENTS, ck3

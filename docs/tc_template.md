@@ -153,8 +153,8 @@ files Atlantis / Elder Kings 2 / Godherja override at all.
 | `gfx/portraits/portrait_modifiers/02_all_developer_characters.txt`, `02_all_historical_characters.txt` | shadow | 2 | 2 | 857 | 857 | 8/25/28 (replace_path: EK2) | Only these two files name vanilla characters in a way that matters. **Was `shadow_dirty` on the folder until 2026-09-08**: 01_clothes_base, 01_headgear_base, 01_beards_base, 00_custom_hair, 05_headgear_situational, 06_clothes_special and 99_special test `title:h_china` / `title:k_chrysanthemum_throne`, so they were emptied and every character was naked and bald in playtest 2. A dangling title in a portrait trigger is one error-log line; a missing base file undresses the world. Rule: load-bearing `gfx/` folders are `keep`, never `shadow_dirty`. |
 | `gfx/court_scene/scene_cultures` | keep | 1 | 0 | 18 | 18 | 2/1/1 | 00_default_cultures.txt is the culture-to-court-scene mechanic; was shadow_dirty, now keep (same lesson as portrait_modifiers). Its 18 dangling title triggers only log. |
 | `gfx/interface/illustrations/scripted_illustrations` | keep | 7 | 0 | 40 | 206 | 1/1/3 | ingame.txt defines character_view_bg and the in-game window illustrations; shadowing it blanked them. Was shadow_dirty, now keep; 40 dangling title triggers only log. |
-| `common/scripted_character_templates/00_mongol_templates.txt` | shadow | 1 | 1 |  | 74 | 1/41/39 | The only pool template that names vanilla titles and is not called by name from a file this mod keeps. 04_ep2_accolade_character_templates.txt also names one, but common/scripted_effects/00_accolades_scripted_effects.txt looks its 30 templates up by id (scripts/tc_check_shadow_callers.py), and a character template with no body cannot generate a character - so it stays. |
-| `common/coat_of_arms/template_lists` | keep | 6 | 0 | 7 | 7 | 0/4/5 | 3636 script errors, but all of class "scope:culture Failed context switch", not dangling titles; only 7 title references. Emptying color_lists/colored_emblem_lists would leave dynamic coat-of-arms generation with no palette. EK2 and Godherja both ship full replacements, never stubs. |
+| `common/scripted_character_templates/00_mongol_templates.txt` | neutralise (was shadow, 2026-12-01) | 1 | 1 |  | 74 | 1/41/39 | Names vanilla titles. Neutralised since lane `ck3-121-loadfix`: the 11 Mongol templates are called by name from the kept `00_mongol_invasion_effects.txt` (the only real orphaned callers `tc_check_shadow_callers` found on 1.21), so the keys stay with empty bodies. `04_ep2_accolade_character_templates.txt` stays live (the accolade effects look its 30 templates up by id). |
+| `common/coat_of_arms/template_lists` | prune (was keep) | 6 | 6 | 7 | 7 | 0/4/5 | Build 27: 28,948 faith, 7,604 rite and ~12,000 `scope:culture` script errors, nearly all from `special_selection` blocks testing `faith:nestorian`, `rite:coptic_rite`, culture groups, vanilla regions. Those blocks are cut, every unconditional palette/emblem entry stays (see Block-level modes). |
 | `common/scripted_triggers` | keep | 135 | 5 | 3450 | 874 | 10/79/82 | 3450 title_links, but 00_realm_laws/00_title_triggers/00_war_and_peace_triggers are core mechanics every kept file calls. Only the named DLC files above are shadowed; the rest need per-reference rewriting, not deletion. |
 | `common/scripted_effects` | keep | 166 | 14 | 3038 | 5147 | 22/86/94 | 3038 title_links; same reasoning as scripted_triggers. Only the named content files above are shadowed. |
 | `common/on_action` | keep | 65 | 0 | 614 | 880 | 10/44/39 | 614 title_links, 427 of them in game_start.txt. on_action is the hook table the whole game runs on; deleting an entry silently disables a mechanic. Needs rewriting, not shadowing. |
@@ -165,9 +165,83 @@ files Atlantis / Elder Kings 2 / Godherja override at all.
 | `common/customizable_localization` | keep | 149 | 0 | 360 | 2295 | 8/74/87 | 360 title_links, but the folder is read by vanilla localisation everywhere; deleting an entry turns a live string into a raw key. |
 | `common/factions` | keep | 6 | 0 | 21 | 21 | 0/7/5 | 21 title_links - factions are a core mechanic. |
 | `common/pool_character_selectors` | keep | 6 | 0 |  | 0 | 0/1/1 | 7959 script errors, none of them title_links: the class is "culture trigger [Failed context switch]" on a scope with no culture, which is a characters/cultures data problem, not vanilla map content. |
+| `common/scripted_character_templates/00_pool_repopulation_character_templates.txt` | rewrite | 1 | 1 |  | 0 | n/a | `pool_repopulate_local_flavor` drew culture from 1066 vanilla cultures gated by vanilla regions; none passed, so its pool characters had no culture and the clergy pool selectors and `00_pool_effects.txt` logged ~9,400 context-switch errors scoring them. Rewritten to `culture = root.culture`. |
 | `events` | keep | 32 | 0 | 131 | 270 | 10/22/21 | Every events/ folder except decisions_events and story_cycles is left live and listed in docs/evidence/vanilla_events_naming_titles.csv for the events lane; shadowing an event file whose on_action entry survives is worse than a dangling title (docs/output_bootstrap.md §4). |
 
-**Totals over the writing rows: 271 files written. Joining the whole generated tree against the log (`scripts/tc_error_log_classes.py --mod`) gives 8 823 of the 12 877 `title_links` errors (68.5 %) coming from a file this step now shadows or neutralises.**
+| `common/decisions/dlc_decisions/gdp` | shadow | 7 | 7 |  | 32 | n/a (1.21) | Silk and Silver decisions, 32 vanilla title references. Added with the 1.21 retarget. |
+| `common/decisions/dlc_decisions/pam` | shadow | 5 | 5 |  | 12 | n/a (1.21) | By God Alone decisions, 12 vanilla title references. Added with the 1.21 retarget. |
+| `events/story_cycles/murders_at_court` | shadow | 1 | 1 |  | 0 | n/a (1.21) | Subfolder of `events/story_cycles`; shadowing is per file, the parent row does not reach it. |
+| `events/story_cycles/peasant_affair` | shadow | 1 | 1 |  | 0 | n/a (1.21) | Same as `murders_at_court`. |
+| `common/trade/county_potential_trade_goods` | shadow | 1 | 1 |  | 13 953 | n/a (1.21) | New folder: one file assigning every vanilla county to trade goods. Empty = no county has a potential good yet (economy lane generates them). Its keys are trade-good ids declared in `trade_good_types`, so it is exempt from the caller check. |
+| `common/holy_orders` | shadow | 3 | 3 |  | 463 | n/a (1.21) | New folder: engine-created holy orders (`ho_` titles, leaders, capitals). |
+| `common/roads/road_types` | shadow | 2 | 2 |  | 0 | n/a (1.21) | New folder: roads as province-id lists up to 13362. Read at game start; ids past our 3704 provinces crash the engine (`docs/evidence/game_load_2026-12-01.md`). Carries no title reference, so no scan listed it. |
+| `common/religion/faith_types` | replace_path | 2 | 0 |  | 68 | n/a (1.21) | Faiths moved here in 1.21. The `religions` step fills the folder (lane `religion-121-layout` owns what it emits and the `replace_paths` entry), so vanilla leaves entirely. |
+| `common/religion/rite_types` | keep | 4 | 0 |  | 19 | n/a (1.21) | One dirty file. Shadowing it blanked 449 rite ids that faiths, `pam_effects` and custom loc name; a dangling title in a kept script only logs. |
+| `history/faiths` | replace_path | 17 | 0 |  | 1 | n/a (1.21) | Faith history; the `religions` step writes the history of the faiths it creates (lane `religion-121-layout`). |
+| `history/titles/ce3` | replace_path | 1 | 0 |  | 202 | n/a (1.21) | The parent `history/titles` is replaced but replace_path is not recursive, so this subfolder kept loading. Listed in the add-on config. |
+| `history/characters/han` | replace_path | 39 | 0 |  | 37 | n/a (1.21) | Same reason, 39 character files of Han families; listed in the add-on config. |
+
+**Totals over the writing rows (2026-12-02, `verified`, step summary on 1.21): 272 files written = 241 empty shadows + 24 key-only stubs + 6 pruned + 1 rewritten, over 41 folders; 42 folders kept (the 1.19 run wrote 271). Joining the whole generated tree against the log (`scripts/tc_error_log_classes.py --mod`) gave 8 823 of the 12 877 `title_links` errors (68.5 %) coming from a file this step shadows or neutralises (1.19 figure; on 1.21 `title_links` is 11,113 and unchanged by this lane).**
+
+## Block-level modes (lane `tc-vanilla-refs-121`, 2026-12-02)
+
+Build 27's `error.log` was 309,098 lines; 59,936 of them (`verified`, `scripts/error_log_by_source.py`)
+were vanilla script naming 1066/867 faiths, rites and cultures this map lacks. Ranked by source:
+
+| lines | source | decision |
+|---:|---|---|
+| 28,374 faith | `common/coat_of_arms/template_lists/coa_templates.txt` (`scope:faith = faith:nestorian`) | `prune` |
+| 7,601 rite | `common/scripted_triggers/00_coa_triggers.txt`, called only from the lists above | no edit: callers gone |
+| 7,408 culture | `template_lists/color_lists.txt`, `colored_emblem_lists.txt`, `coa_triggers` | `prune` |
+| 5,904 + 3,544 culture | `pool_character_selectors/00_clergy.txt`, `scripted_effects/00_pool_effects.txt` scoring cultureless pool characters | fixed at the cause (next row) |
+| 1,772 + 1,772 | `00_pool_repopulation_character_templates.txt` `pool_repopulate_local_flavor`: no culture passed | `rewrite` |
+| 622 faith left | `lifestyle_perks/00_intrigue_1_skulduggery_tree_perks.txt`, `pam_scripted_triggers.txt` | `keep` (small) |
+
+Two new modes, both in `ck2ck3.tcshadow`:
+
+- `prune` cuts every `special_selection` block whose text matches `faith|rite|culture|religion|title:|coa_*_trigger|geographical_region|has_coa_gfx|scope:`
+  and keeps the rest (the Chinese-seal and `dynasty_has_base_name` ones never log). `coa_templates.txt` goes 28,277 -> 1,736 bytes of comments-and-lists; the
+  unconditional `all = { ... }` lists and every palette remain, so dynamic heraldry still has colours. The 2026-09-08 `keep` reason ("emptying leaves no
+  palette") does not apply to a prune.
+- `rewrite` runs a registered block rewrite on one named file (`REWRITES`). Its one entry replaces `random_culture = {...}` with `culture = root.culture` (as the seven sibling templates do) and
+  keeps only the weight roll of `after_creation`.
+
+Not done, and why:
+
+- `pool_character_selectors` and `coat_of_arms/template_lists` were rejected earlier as "a characters/cultures data problem" and "needs a palette". Re-checked against 1.21: the pool errors
+  are the local-flavor template's cultureless characters, and the palette survives pruning. Both verdicts were wrong in the part that mattered.
+- `title_links` (11,113) stays: top sources `10_tgp_japan_triggers.txt` 2,966, `00_major_decisions_scripted_effects.txt` 847, `on_action/game_start.txt` 556 are script databases (`keep` by the 2026-09-09 crash).
+- `coat_of_arms_utilities.cpp` "Dynasty had no founder" (6,191) is a `dynasties` matter, not vanilla content.
+
+Result: `docs/evidence/error_classes_tc_vanilla_refs_121.md`. Hand-off: `docs/evidence/HANDOFF_tc_vanilla_refs_121.md`.
+
+## CK3 1.21 additions (lane `ck3-121-loadfix`, 2026-12-01)
+
+`verified` against the 1.21.0.3 install and a regenerated mod
+(`scripts/run_nonmap_steps.sh`): `scripts/survey_ck3_121.py` section 4 reports
+**0** vanilla files in shadowed folders the mod lacks (it was 44), and
+`scripts/tc_check_shadow_callers.py` reports **0** live callers. Eleven new rows
+sit at the end of the table (`n/a (1.21)` = the Atlantis/EK2/Godherja
+comparison predates 1.21 and was not re-run).
+
+- Four are plain shadows of folders 1.21 added or grew: DLC decisions `gdp` and
+  `pam`, two `events/story_cycles` subfolders. The step reads the install at run
+  time, so it picked the new files up without a code change; only the folder
+  rows were missing.
+- Two new folders name vanilla map objects and are shadowed: `common/holy_orders`
+  (463 title references) and `common/trade/county_potential_trade_goods` (13 953).
+- `common/religion/faith_types` and `history/faiths` are **replace_path rows**:
+  the `religions` step fills them. The step warns (`ctx.warn`) until the add-on
+  config lists them, which is lane `religion-121-layout`'s edit.
+- `history/titles/ce3` and `history/characters/han` are new 1.21 *subfolders* of
+  folders we already `replace_path`. Not recursive, so they kept loading; both are
+  now in `[mod] replace_paths`.
+- `common/religion/rite_types` is `keep`: the first try (`shadow_dirty`) blanked
+  449 rite ids that vanilla faiths, `pam_effects` and custom loc still name.
+- The 11 Mongol character templates were the only real orphaned callers
+  (called from the kept `00_mongol_invasion_effects.txt`); that file is now
+  `neutralise`. The checker's other 743 reported callers were replaced folders,
+  coat-of-arms rows and data folders (rules in the section at the end of this file).
 
 ## What is deliberately left live
 
@@ -214,10 +288,33 @@ generation` (`dynasties`).
 ## Commands
 
 ```
-uv run ck2ck3 --config configs/faerun.toml --steps tc_template
+uv run ck2ck3 --config addons/faerun/config.toml --steps tc_template
 uv run scripts/tc_scan_vanilla_refs.py [--atlantis DIR]   # docs/evidence/tc_template_folders.csv
 uv run scripts/tc_error_log_classes.py <error.log> --mod <mod dir>
 uv run scripts/tc_check_shadow_callers.py <mod dir>       # must report 0
 uv run scripts/tc_events_naming_titles.py --mod <mod dir>
 scripts/tc_tiger_before_after.sh <scratch dir>
 ```
+
+### What `tc_check_shadow_callers.py` counts as a caller (2026-12-01)
+
+Against 1.21 the first version reported 754 "live callers" over 781 blanked
+keys; after the rules below and the Mongol-template fix, **0** of 338 blanked
+keys in 29 callable shadowed files have a live caller (`verified` on a
+regenerated mod, final table). A caller does not count when:
+
+- its file sits in a folder the mod `replace_path`s (read from the mod's
+  `descriptor.mod`, direct parent only, as the engine does): the file is gone,
+  so it calls nothing (`common/bookmark_portraits` -> 52 challenge characters,
+  `history/characters` -> 360 dynasty houses);
+- it is a coat-of-arms entry (`common/coat_of_arms/coat_of_arms`): a CoA is a
+  database row keyed by the house id it decorates, it does not call the house
+  (576 of the false positives);
+- the blanked key belongs to a data folder, not a mechanic: `common/dynasty_houses`
+  and `common/bookmarks/challenge_characters` (looked up as `house:x`, null scope
+  when absent - the same class as a dangling title, which only logs), and the
+  root `credit_portraits.txt` (`left`/`right` are generic words);
+- the blanked file is `common/trade/county_potential_trade_goods`: an assignment
+  table whose keys are trade-good ids declared in `common/trade/trade_good_types`.
+
+The one genuine class was the 11 Mongol character templates (see the table).

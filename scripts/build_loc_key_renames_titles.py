@@ -44,6 +44,12 @@ def rows(data: model.TitleModel, prefix: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     for title in sorted(data.live_titles):
         out.append((title, f"{title}_adj"))
+        # lane landless-titles-121: a re-keyed title (b_x -> c_merchant_x,
+        # e_pirates -> d_laamp_pirates) keeps the CK2 text under its new key.
+        old = data.landless.renamed.get(title)
+        if old:
+            out.append((old, title))
+            out.append((old, f"{title}_adj"))
     for bookmark in data.bookmarks:
         if bookmark.name:
             out.append((bookmark.name.strip('"'), bookmark.id))
@@ -62,20 +68,22 @@ def rows(data: model.TitleModel, prefix: str) -> list[tuple[str, str]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(ROOT / "configs" / "faerun.toml"))
+    ap.add_argument("--config", default=str(ROOT / "addons" / "faerun" / "config.toml"))
     ap.add_argument(
-        "--out", default=str(ROOT / "mappings" / "loc_key_renames_titles.csv")
+        "--out",
+        default=str(ROOT / "addons" / "faerun" / "mappings" / "loc_key_renames_titles.csv"),
     )
     args = ap.parse_args()
     config = Config.load(args.config)
     data = model.build(
         ck2_mod=config.ck2_mod,
         definition_csv=config.out / "map_data" / "definition.csv",
-        province_id_map=ROOT / "docs" / "evidence" / "province_id_map.csv",
+        province_id_map=ROOT / "build" / "fae" / "state" / "province_id_map.csv",
         government_map_csv=ROOT / "mappings" / "government_map.csv",
         bookmark_date=config.bookmark_date,
-        barony_set_csv=ROOT / "docs" / "evidence" / "barony_set.csv",
+        barony_set_csv=ROOT / "build" / "fae" / "state" / "barony_set.csv",
         prefix=config.prefix,
+        label=config.short_name,
     )
     table = rows(data, config.prefix)
     path = Path(args.out)

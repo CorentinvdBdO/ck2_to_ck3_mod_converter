@@ -49,7 +49,7 @@ OUT = ROOT / "docs/evidence/heightmap_erosion"
 CK2_MAP = ROOT / "Faerun/Faerun/map"
 GAME = ROOT / "../claudespace/game_files"
 
-# canvas geometry and levels -- configs/faerun.toml [map] / [map.heightmap]
+# canvas geometry and levels -- addons/faerun/config.toml [map] / [map.heightmap]
 CANVAS_W, CANVAS_H = 8320, 6784
 SCALED_W, SCALED_H = 8005, 6504
 OFFSET_X, OFFSET_Y = 157, 140

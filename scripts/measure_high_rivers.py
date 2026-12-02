@@ -71,7 +71,7 @@ def main() -> None:
     ap.add_argument(
         "--mod", default="/home/cvdbdo/git/paradox/ck3/wt/_out/thay-relief"
     )
-    ap.add_argument("--id-map", default=str(ROOT / "docs/evidence/province_id_map.csv"))
+    ap.add_argument("--id-map", default=str(ROOT / "build/fae/state/province_id_map.csv"))
     ap.add_argument("--ring-px", type=int, default=DEFAULT_RING_PX)
     ap.add_argument("--min-risers", type=float, default=DEFAULT_MIN_RISERS)
     ap.add_argument("--out", default=str(ROOT / "docs/evidence/river_valley_candidates.csv"))

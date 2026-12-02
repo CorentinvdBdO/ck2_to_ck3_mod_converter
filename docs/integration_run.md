@@ -10,7 +10,7 @@ game.
 uv run scripts/build_trait_tables.py && uv run scripts/build_loc_key_map.py
 
 # 2. the whole conversion, 62 s, into ../claudespace/mods/faerun_ck2_to_ck3_converted
-nohup uv run ck2ck3 --config configs/faerun.toml \
+nohup uv run ck2ck3 --config addons/faerun/config.toml \
   > docs/evidence/full_run_$(date +%F).log 2>&1 &
 
 # 3. ck3-tiger over the result, then the committable extract of it
@@ -53,6 +53,15 @@ error counts each fix removed: **`docs/evidence/game_load_2026-09-08.md`**.
 Read it before touching the `map`, `cultures` or `loc` steps — six of its nine
 fixes are things ck3-tiger does not report.
 
+## Step-to-step state: run `map` once to un-skip tests
+
+`map` writes `barony_set.csv` and `province_id_map.csv` to `build/<prefix>/state/`
+(`build/fae/state/` for Faerûn; gitignored, `[paths] state` moves it), not to
+`docs/evidence/`. On a fresh checkout `uv run ck2ck3 --config addons/faerun/config.toml --steps map`
+(~10 min) builds it and un-skips 5 tests (`test_titles_write` Faerûn model x4,
+`test_step_religions` live counties and `test_faerun_run_counts`); without it they
+skip with the reason `not built`, they never assert a different count.
+
 ## Running from a git worktree — read this first
 
 `wt/<lane>/.venv` is a **symlink to the main checkout's venv**, and that venv
@@ -76,7 +85,7 @@ run was wrong.
 The fix, in a worktree, for **any** command that imports `ck2ck3`:
 
 ```sh
-PYTHONPATH=$PWD/src .venv/bin/python -m ck2ck3 --config configs/faerun.toml
+PYTHONPATH=$PWD/src .venv/bin/python -m ck2ck3 --config addons/faerun/config.toml
 ```
 
 The `.pth` is a plain path line, not an import hook, so `PYTHONPATH` takes
@@ -111,14 +120,14 @@ file (e.g. `scripts/check_ck2_locator_slots.py`) is already safe.
 | `docs/evidence/tiger_full_2026-09-08_summary.txt` | the committed extract: every error/fatal block, plus the by-kind counts. The raw report is gitignored |
 | `docs/evidence/characters_integrity.csv` | referential problems in `history/characters` (currently one class, 8 rows) |
 | `docs/evidence/characters_dropped_keys.csv` | every CK2 key the character port commented out, with the reason and a count |
-| `docs/evidence/barony_set.csv` | which counties got a barony — also read by `titles` and `religions` |
+| `build/fae/state/barony_set.csv` | which counties got a barony — also read by `titles` and `religions` |
 
 ## Running one step
 
 ```sh
-uv run ck2ck3 --config configs/faerun.toml --steps titles,history_titles
-uv run ck2ck3 --config configs/faerun.toml --steps tests        # cheap, 1.6 s
-uv run ck2ck3 --config configs/faerun.toml --dry-run            # writes nothing
+uv run ck2ck3 --config addons/faerun/config.toml --steps titles,history_titles
+uv run ck2ck3 --config addons/faerun/config.toml --steps tests        # cheap, 1.6 s
+uv run ck2ck3 --config addons/faerun/config.toml --dry-run            # writes nothing
 uv run ck2ck3 --list-steps
 ```
 
@@ -139,6 +148,6 @@ silently when the producer did not run in the same pass:
   alone it asserts whatever is on disk from the previous run. It skips
   outright, rather than writing an empty file, when there is no bookmark.
 
-`religions` reads `docs/evidence/barony_set.csv` (the `map` step's output) to
+`religions` reads `build/fae/state/barony_set.csv` (the `map` step's output) to
 avoid a holy site on a county `titles` will drop; with no such file it filters
 nothing.

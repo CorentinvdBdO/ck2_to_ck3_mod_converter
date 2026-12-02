@@ -120,7 +120,7 @@ def test_later_bookmarks_keep_their_holdings(history, tree):
 @pytest.fixture(scope="module")
 def report(tmp_path_factory):
     """Run the map step over the real mod, text files only, writing nothing."""
-    cfg_cli = Config.load(REPO / "configs" / "faerun.toml")
+    cfg_cli = Config.load(REPO / "addons" / "faerun" / "config.toml")
 
     class Ctx:
         config = cfg_cli

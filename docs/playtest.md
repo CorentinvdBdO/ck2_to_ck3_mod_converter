@@ -70,7 +70,7 @@ runs, not for playing).
 
 ```sh
 cd /home/cvdbdo/git/paradox/ck3/ck2_to_ck3_mod_converter
-uv run ck2ck3 --config configs/faerun.toml          # ~65 s, 13 steps, writes the mod folder
+uv run ck2ck3 --config addons/faerun/config.toml          # ~65 s, 13 steps, writes the mod folder
 scripts/validate_output_mod.sh "" docs/evidence/tiger_<tag>.txt   # ck3-tiger, must stay fatal 0
 cd ../claudespace && scripts/ck3_test.sh faerun_ck2_to_ck3_converted --headless   # In Game + 173 tests
 ```

@@ -10,7 +10,7 @@ wrong?
 gazetteer, the CK2 `positions.txt` city/port slots, or farthest-point sampling
 — and the county is then partitioned by multi-source geodesic Voronoi. A
 county too small for all its holdings demotes the last ones declared in
-`landed_titles`; they stay in `docs/evidence/barony_set.csv` for the
+`landed_titles`; they stay in `build/fae/state/barony_set.csv` for the
 `titles-history` lane to emit as commented-out baronies.
 
 Numbers below are the current (`[map] ck2_position_seeds = true`, lane
@@ -36,8 +36,8 @@ pre-lane value in parentheses for comparison.
 | run time, whole `map` step | **167–200 s** over four runs (128.4 s with `smooth_edges = false`, §10; the rest is the heightmap detail pass and the terrain paint) | `verified` 2026-09-12 |
 | two runs → identical `provinces.png` sha256 | yes | `verified` |
 
-Reproduce: `uv run ck2ck3 --config configs/faerun.toml --steps map`.
-Evidence: `docs/evidence/barony_set.csv`, `docs/evidence/province_id_map.csv`,
+Reproduce: `uv run ck2ck3 --config addons/faerun/config.toml --steps map`.
+Evidence: `build/fae/state/barony_set.csv`, `build/fae/state/province_id_map.csv`,
 `docs/evidence/nonbarony_holdings.csv`, `docs/evidence/baronies/index.md`.
 
 ---
@@ -96,7 +96,7 @@ tiny county.
 `min_barony_pixels = 400` is the vanilla figure — a 20×20 blob at 9216×4608 —
 and it needs **no rescaling here**, because this canvas is at vanilla's own
 km per pixel by construction (`docs/map_scale.md`). Left unset the code derives
-326 from the width ratio; `configs/faerun.toml` pins 400 and says why.
+326 from the width ratio; `addons/faerun/config.toml` pins 400 and says why.
 
 ## 3. Seeds — four sources, first match wins
 
@@ -226,10 +226,10 @@ Sea, lake, river, impassable and county-less land rows keep the uppercase slug
 of their CK2 province name, as before. Every value in column 5 gets a
 localisation entry, because ck3-tiger reads the column as a localisation key.
 
-`docs/evidence/barony_set.csv` is the second half of the contract: `status` is
+`build/fae/state/barony_set.csv` is the second half of the contract: `status` is
 `placed` (has a province), `override` (has a province, seeded by a human) or
 `demoted` (**no province** — emit it as a commented-out barony).
-`docs/evidence/province_id_map.csv` carries `barony`, `county` and `holding`
+`build/fae/state/province_id_map.csv` carries `barony`, `county` and `holding`
 columns beside every CK3 id.
 
 ## 6. What the rest of the pipeline had to learn
@@ -256,8 +256,8 @@ columns beside every CK3 id.
 
 ## 7. Config keys
 
-All under `[map.baronies]` in `configs/faerun.toml` (and `[baronies]` in
-`configs/faerun_map.toml` for the standalone entry point), except
+All under `[map.baronies]` in `addons/faerun/config.toml` (and `[baronies]` in
+`addons/faerun/config_map.toml` for the standalone entry point), except
 `ck2_position_seeds` itself, which is the documented top-level `[map]` flag
 (`[map.baronies] ck2_position_seeds` still works too — a value there wins,
 since `steps/map.py` merges it under the `[map]` default).
@@ -281,7 +281,7 @@ since `steps/map.py` merges it under the `[map]` default).
 
 ## 8. Override workflow (for a human, 10 steps)
 
-1. `uv run ck2ck3 --config configs/faerun.toml --steps map` — regenerate the
+1. `uv run ck2ck3 --config addons/faerun/config.toml --steps map` — regenerate the
    map. Read the counts in `docs/evidence/last_run.md`.
 2. `nohup uv run scripts/barony_review_sheets.py > docs/evidence/barony_sheets.log 2>&1 &`
    — one PNG per duchy that owns land in `docs/evidence/baronies/`, plus
@@ -318,13 +318,13 @@ since `steps/map.py` merges it under the `[map]` default).
   holdings to 4, though which two lose out shifted with the port-slot seeding
   (`b_castle_waterdeep`, `b_castle_ward`, `b_north_ward`, `b_the_plinth`
   placed; `b_sea_ward` and `b_trades_ward` demoted, `verified` in
-  `docs/evidence/barony_set.csv`) — the county is 2053 canvas pixels, so it
+  `build/fae/state/barony_set.csv`) — the county is 2053 canvas pixels, so it
   cannot carry six. That is the collapse `docs/design_map.md` §B.4 predicted
   for Baldur's Gate, arriving on its own. The names survive as comments;
   making them special buildings is submod work. The worst-hit counties are
   `c_menzoberranzan` (4 demoted), `c_undermountain` and `c_sargauth` (3 each)
   — the Underdark, where CK2 packs many holdings into one small cavern
-  province; `docs/evidence/barony_set.csv` has the current per-county list.
+  province; `build/fae/state/barony_set.csv` has the current per-county list.
 * **Non-contiguous baronies** where a county has a detached piece with no seed
   (§4).
 * **`positions.txt` seeds are per county, not per barony.** CK2 has no barony
@@ -426,7 +426,7 @@ needs, and the displacement statistics the run prints.
 
 **And `smooth_edges = false` is exactly the old code**: the control run
 (`scripts/make_province_edges_before_config.sh` →
-`configs/faerun_province_edges_before.toml`) produced a `provinces.png` whose
+`addons/faerun/config_province_edges_before.toml`) produced a `provinces.png` whose
 sha256 is **identical to build 15's shipped file**
 (`7d9a7f78e6f85fa74eda9a52aceaa0e97e62ab8c872e76b54997d5c668b0ef60`,
 `verified` 2026-09-12). The lane is one switch, and the switch is reversible.
@@ -488,7 +488,7 @@ the shelf ramp can start a pixel or two off the finished coast. See
 ### 10.4 What it cost the baronies
 
 Every one of the 3857 built holdings still exists in
-`docs/evidence/barony_set.csv` — **none was lost and none was added**. What
+`build/fae/state/barony_set.csv` — **none was lost and none was added**. What
 moved is the placed/demoted split:
 
 * **3705 → 3704 placed, 152 → 153 demoted.** 21 baronies changed status in
@@ -542,7 +542,7 @@ true.
 ### 10.7 Reproduce
 
 ```
-uv run ck2ck3 --config configs/faerun.toml --steps map --out <scratch>
+uv run ck2ck3 --config addons/faerun/config.toml --steps map --out <scratch>
 uv run scripts/province_edges_metrics.py \
     --map before=<build 15>/map_data --map after=<scratch>/map_data \
     --map vanilla=../claudespace/game_files/map_data \

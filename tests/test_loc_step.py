@@ -220,6 +220,16 @@ def test_key_map_copy_mode_emits_both_keys(tmp_path, ck2_mod):
     assert plan.renamed == 1
 
 
+def test_key_map_drop_mode_emits_the_key_nowhere(tmp_path, ck2_mod):
+    """A deduped vanilla trait: its CK2 text is not emitted under any key."""
+    table = tmp_path / "keys.csv"
+    table.write_text("ck2_key,ck3_key,mode\nc_plain,trait_vanilla,drop\n")
+    ctx = make_context(tmp_path, ck2_mod)
+    plan = loc_step.build(ctx, LocConfig(languages=("english",), key_map=table))
+    entries = dict(plan.per_language["english"])["00_quirks"]
+    assert "c_plain" not in entries and "trait_vanilla" not in entries
+
+
 def test_key_map_takes_several_targets_for_one_key(tmp_path, ck2_mod):
     table = tmp_path / "keys.csv"
     table.write_text(
@@ -391,3 +401,30 @@ def test_no_name_tokens_is_a_warning_not_a_silent_skip(tmp_path, ck2_mod):
     assert not (ctx.config.out / "localization" / "english" / "tst_names_l_english.yml").exists()
     assert any("name-list tokens" in w for w in ctx.warnings)
     assert result.counts["name_list_keys"] == 0
+
+
+def test_character_names_join_name_file_and_vanilla_tokens_are_skipped(tmp_path, ck2_mod):
+    """Character `name =` tokens are loc keys too; a token vanilla already
+    localises is defined once, by vanilla (Duplicate localization key x 4,247)."""
+    keys = tmp_path / "vanilla_keys.txt"
+    keys.write_text("# keys\nAri\n")
+    ctx = make_context(tmp_path, ck2_mod, loc_table=f'[loc]\nvanilla_keys = "{keys}"')
+    ctx.data["cultures"] = {"name_loc": {"Ari": "Ari", "Clever_Hans": "Clever Hans"}}
+    ctx.data["characters"] = {"name_loc": {"Zzygarn": "Zzygarn"}}
+    loc_step.run(ctx)
+    path = ctx.config.out / "localization" / "english" / "tst_names_l_english.yml"
+    assert read_yml(path) == {"Clever_Hans": "Clever Hans", "Zzygarn": "Zzygarn"}
+
+
+def test_a_culture_with_no_ck2_row_gets_a_name_list_display_key(tmp_path, ck2_mod):
+    """Five Faerun monster cultures have no CK2 loc row: `Missing loc for name_list_fae_X`."""
+    ctx = make_context(tmp_path, ck2_mod)
+    ctx.data["cultures"] = {
+        "name_loc": {"Ari": "Ari"},
+        "cultures": {"undead_dwarf": "g", "wight": "g"},
+    }
+    loc_step.run(ctx)
+    path = ctx.config.out / "localization" / "english" / "tst_names_l_english.yml"
+    got = read_yml(path)
+    assert got["name_list_tst_undead_dwarf"] == "Undead Dwarf"
+    assert got["name_list_tst_wight"] == "Wight"

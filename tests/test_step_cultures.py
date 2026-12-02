@@ -14,10 +14,11 @@ from ck2ck3.config import Config
 from ck2ck3.context import Context
 from ck2ck3.pdx import Block, Node, parse, parse_file, write
 from ck2ck3.pdx.encoding import CK3_ENCODING
+from ck2ck3 import steps as steps_pkg
 from ck2ck3.steps import cultures as step
 
 REPO = Path(__file__).resolve().parents[1]
-REFERENCE_CONFIG = REPO / "configs" / "faerun.toml"
+REFERENCE_CONFIG = REPO / "addons" / "faerun" / "config.toml"
 FAERUN = REPO / "Faerun" / "Faerun"
 
 FIXTURE = """
@@ -351,7 +352,7 @@ def test_name_list_of_a_bare_culture_is_just_the_names(groups):
 
 # -- ethnicities and opinion formats ----------------------------------------
 def test_placeholder_ethnicity_inherits_a_vanilla_one():
-    text = write(step.build_placeholder_ethnicities(["orc", "elf"]))
+    text = write(step.build_placeholder_ethnicities(["orc", "elf"], "fae"))
     assert "fae_placeholder_orc = {" in text
     assert f'template = "{step.PLACEHOLDER_ETHNICITY_BASE}"' in text
     assert "# TODO real ethnicity for race orc" in text
@@ -378,7 +379,7 @@ def test_outputs_match_what_the_step_writes(tmp_path: Path, groups):
     for path in result.written:
         rel = path.relative_to(tmp_path).as_posix()
         assert any(
-            rel == owned or rel.startswith(f"{owned}/") for owned in step.OUTPUTS
+            rel == owned or rel.startswith(f"{owned}/") for owned in steps_pkg.owned_outputs(step, config.prefix)
         ), rel
 
 
@@ -542,3 +543,16 @@ def test_no_dynasty_anywhere_in_the_group_invents_nothing(groups):
     keys, source = step.dynasty_names_for(groups[0].cultures[0], {})
     assert keys == []
     assert "CK2 defines no dynasty" in source
+
+
+def test_mercenary_bands_become_the_cultures_mercenary_names(groups):
+    """CK3 1.21 names engine-spawned companies from `mercenary_names` (lane landless-titles-121)."""
+    from ck2ck3 import ids
+    from ck2ck3.pdx import parse, write
+
+    keys = [ids.mercenary_company_key("fae", "d_black_talons")]
+    node = step.build_name_list("fae", groups[0].cultures[0], mercenary_keys=keys)
+    text = write(node.block)
+    assert 'name = "mercenary_company_fae_black_talons"' in text
+    parse(text)  # the anonymous { name = ... } entries re-parse
+    assert "mercenary_names" not in write(step.build_name_list("fae", groups[0].cultures[0]).block)

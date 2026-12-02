@@ -28,6 +28,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from ck2ck3 import layers  # noqa: E402
 from collect_ck2_modifier_keys import tokenize, walk  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -66,16 +68,20 @@ def trait_properties(game: Path) -> set[str]:
 
 
 def trait_names(game: Path) -> set[str]:
-    t = read(game / "common" / "traits" / "00_traits.txt")
-    return {k for p, k, v in walk(tokenize(t)) if len(p) == 0 and v is None}
+    names: set[str] = set()
+    for f in sorted((game / "common" / "traits").glob("*.txt")):  # 1.21: one file; later patches may split
+        names |= {k for p, k, v in walk(tokenize(read(f))) if len(p) == 0 and v is None}
+    return names
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", type=Path, default=GAME_DEFAULT)
-    ap.add_argument("--mappings", type=Path, default=REPO / "mappings")
+    ap.add_argument("--addon", type=Path, default=REPO / "addons" / "faerun",
+                    help="add-on layered over the core tables (default: %(default)s)")
     ap.add_argument("--out", type=Path, default=REPO / "docs" / "evidence" / "verify_ck3_keys.txt")
     args = ap.parse_args()
+    layers.configure([args.addon])
 
     if not (args.game / "common").is_dir():
         raise SystemExit(f"no CK3 game/common under {args.game}")
@@ -99,7 +105,7 @@ def main() -> None:
     usage_only: list[str] = []
 
     def check(csv_name: str, key_col: str, status_col: str | None, universe: set[str], label: str):
-        fp = args.mappings / csv_name
+        fp = layers.path(f"mappings/{csv_name}")
         n_ok = 0
         with fp.open(encoding="utf-8") as fh:
             # `mappings/*.csv` may open with a `#` header block explaining the

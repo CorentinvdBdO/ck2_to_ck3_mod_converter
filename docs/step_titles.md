@@ -42,7 +42,7 @@ lines from there.
 
 | | |
 |---|---|
-| CK2 titles read | 18799 — 65 e_, 267 k_, 979 d_, 2132 c_, 15356 b_ |
+| CK2 titles read | 18799 — 65 e_, 267 k_, 979 d_, 2132 c_, 15356 b_ (after lane `landless-titles-121`: 64 e_, 980 d_, +161 `c_merchant_*`) |
 | emitted as live CK3 titles | **5551** — 65 e_, 267 k_, 979 d_, 2120 c_, 2120 b_ |
 | emitted commented out | 13248 — 11530 unbuilt baronies, 1461 demoted, 161 patrician families, 12 counties, 84 sub-titles of those counties |
 | baronies placed on the map | 2120 (one per county; see *Barony placement*) |
@@ -73,8 +73,8 @@ The comment lists live in the code next to the writer that emits them:
 defined in `landed_titles` and missing from a history file. Three rules, and a
 dead title kills its subtree:
 
-1. a **patrician family** from `republics.txt` is a root-level `b_` title, and
-   CK3 forbids a barony outside a county — 161 titles;
+1. ~~a patrician family is a root-level `b_` title, dead~~ — since lane `landless-titles-121` the 161 families are `c_merchant_*` landless
+   counties, live (`docs/step_landless_titles.md` §3); rule 1 now kills none;
 2. a **barony with no CK3 province** cannot exist (`province = <id>` is
    mandatory) — 12991 titles;
 3. a **county with no live barony** cannot exist (a CK3 county needs at least
@@ -90,7 +90,7 @@ title and it is legal.
 `place.build_plan()` picks one of two modes automatically.
 
 - **`barony_set`** — lane `baronies` has published
-  `docs/evidence/barony_set.csv` (`county,barony,holding,built_date,seed_source,pixels,status`)
+  `build/fae/state/barony_set.csv` (`county,barony,holding,built_date,seed_source,pixels,status`)
   and `map_data/definition.csv` names its rows `b_<barony>`. Placed = rows with
   status `placed` or `override`; the province id is the `definition.csv` row of
   that name.
@@ -98,7 +98,7 @@ title and it is legal.
   CK2 province (i.e. per county) named after the CK2 province. One barony per
   county is placed — the **county capital**, i.e. the first barony in CK2
   `landed_titles` order that has a built holding at the bookmark date — and it
-  takes that county's province id from `docs/evidence/province_id_map.csv`.
+  takes that county's province id from `build/fae/state/province_id_map.csv`.
   CK2 has no explicit county-capital key (`capital` in `landed_titles` is a
   *province id*), so declaration order is the only signal.
 
@@ -118,21 +118,77 @@ by `tables.derive_government()` — first match wins:
 
 | # | input | CK3 government |
 |---|---|---|
-| 1 | CK2 `government = x` in `history/titles` | `government_map.csv` |
-| 2 | `mercenary = yes` | `feudal_government` (was `mercenary_government` until 2026-09-09: CK3 reserves it for engine-created companies; 136 landed mercenary duchies carrying it crashed the first tick in ~1 launch of 4) |
-| 3 | `holy_order = yes` | `feudal_government` (was `holy_order_government`, same reason; 19 landed orders) |
+| 1 | CK2 `government = x` in `history/titles` | `government_map.csv` (theocracy/republic rows ungated, no DLC fallback) |
+| 2 | `mercenary = yes` | `feudal_government` (see below: engine-object governments stay out of history) |
+| 3 | `holy_order = yes` | `holy_order_government`, derived but never written (engine-created order, `docs/step_landless_titles.md` §2) |
 | 4 | `pirate = yes` | `landless_adventurer_government` |
 | 5 | `tribe = yes` | `tribal_government` |
-| 6 | declared in `republics.txt` | `republic_government` |
+| 6 | (patrician family) | `tables.family_government`: `republic_government` under a republic liege, else `merchant_government` (150 / 11) |
 | 7 | `controls_religion` / `caliphate = yes` | `theocracy_government` |
-| 8 | nothing | `feudal_government` |
+| 8 | holder in `overrides/holder_government.csv` **and** temple capital | that row's government (Faerun: `feudal_government` for the `theocratic_feudal` cultures and `padhran`) |
+| 9 | county-or-higher title whose capital barony holds a temple | `theocracy_government`, or `ecclesiastical_government` when the holder's CK2 religion is in `overrides/ecclesiastical_religions.csv` (also applied to rows 1 and 7 when they yield a theocracy) |
+| 10 | county-or-higher title whose capital barony holds a tribal holding | `tribal_government` |
+| 11 | nothing | `feudal_government` |
+
+Rule 9 is CK2's own historical-start rule (`theocratic_government_potential_trigger`:
+`higher_tier_than = BARON` + `capital_holding = { holding_type = temple }`,
+Faerun `00_government_triggers.txt:377-390`) and CK3's (`theocracy_government.primary_holding
+= church_holding`, `02_theocratic_government_types.txt:11`). The capital barony is the
+first placed barony of the capital county (`model.capital_holding_of`); the holder
+is the CK2 holder of the title at the bookmark date. A barony never gets a derived
+government: vanilla writes one on 3 of its 7981 `government =` lines only (the 1.21 install),
+a baron's government follows his holding in game.
+
+**Ecclesiastical versus theocracy** (user decision 2026-12-01: Christian-analogue faiths get
+ecclesiastical). Both have the same faith gate (`theocratic_lay_clergy_trigger`); what pairs a faith
+with one is the engine's `faith.faith_theocratic_goverment_type`, which is the faith's (else its religion's)
+**`theocracy_government_type` field**, default `theocracy_government` (`_faith_types.info:11`,
+`00_christianity.txt:5`; corrected 2026-12-02, it was first read as the `special_doctrine_is_christian_faith`
+doctrine, which only carries `has_clerical_regions` and Christian syncretism - `docs/step_religion_doctrines.md`).
+Vanilla `history/titles` agrees: Christian
+bishoprics are ecclesiastical (124 counties), the two plain theocracies are Hindu temples (`c_gaya`,
+`c_rajrappa`). The pairing is data: core
+`overrides/ecclesiastical_religions.csv` lists the 14 CK2 vanilla `christian` religions; the Faerun add-on lists
+the religions whose clergy CK2 makes non-hereditary (`priests_can_inherit = no`: `the_path`, `chung_tao`,
+`nine_travelers`, `animist`, `animist_reformed`), which the `religions` step already turns into the Catholic-style
+`doctrine_clerical_succession_spiritual_appointment` (`scripts/derive_ecclesiastical_religions.py`). The holder's
+religion is the CK2 holder's at the bookmark, else the capital province's. Both governments carry
+`government_is_theocracy`, so `bishop_theocratic_succession_law` is valid on either.
+
+**Tribal rule** (user decision 2026-12-01): CK2 gives a tribal-capital title feudal only for want of a
+`tribe = yes` flag; CK3 `tribal_government.primary_holding = tribal_holding`
+(`00_government_types.txt:258`; valid: castle, temple_citadel). Result: **1030 tribal titles** (was 71): 959
+feudal titles with tribal capitals moved over. What a tribal ruler may hold in 1.21 (`verified`,
+`common/laws/00_succession_laws.txt`, `scripted_triggers/00_law_triggers.txt`): `partition_succession_law`
+(`:300` feudal/clan/Japanese only), `single_heir_succession_law_youngest` (`:455` "Non-tribals only"),
+`feudal_elective`/`princely_elective` (feudal/clan only), acclamation/appointment/kurultai (merit/Japan/nomad) are
+**not** available; `confederate_partition_succession_law`, `tribal_elective_succession_law` and
+`gaelic_elective_succession_law` are. So `tables.TRIBAL_LAW_SUBSTITUTES` rewrites a tribal title's order law to
+`confederate_partition_succession_law` and its elective law to `tribal_elective_succession_law`, with a comment
+(1,149 substitutions in build 24: 540 gavelkind, 225 primogeniture, 187 nomadic elective, 82 eldership, ...). This
+also fixes the 71 earlier tribal titles, which carried feudal laws. Nomad (`nomadic_tribal_government`) explicit
+titles outrank the tribal rule; a nomad-region title with no explicit government is now tribal, not feudal.
+
+**Engine-object governments stay out of history** (`tables.ENGINE_GOVERNMENTS`):
+`mercenary_government`, `holy_order_government`, `monastic_holy_order_government`. Revisited
+on 1.21 (lane `governments-121`) and kept: vanilla `history/titles` uses none (0 hits), all three
+carry the flag `cannot_be_vassal_or_liege` (`00_government_types.txt:436,478,519`) which a
+landed duchy with a liege cannot satisfy, and the monastic one is gated on
+`primary_title.is_holy_order`. The 1.19 crash on landed mercenary duchies was later pinned on
+the flavorization shadow, not these governments, so the reason that stands is the vanilla-usage
+one. The real objects are `common/mercenary_companies` / `common/holy_orders` (lane
+`holy-orders-121`).
 
 Rows 2-5 are ordered specific-before-generic on purpose: `e_pirates` sets
 `pirate`, `landless`, `primary` **and** `tribe`, and the pirate flag has to
 win. The reason is written into the file as a comment above the title's
 history, so the derivation is auditable per title.
 
-Result over Faerûn (2026-09-09): 5451 feudal (incl. 136 CK2 mercenary companies and 20 CK2 orders, flagged in comments), 71 tribal, 20 nomad, 5 theocracy, 2 republic, 1 landless adventurer. `tables.HISTORY_GOVERNMENTS` is the allowed set; a test refuses any other id.
+Result over Faerûn (build 24, `docs/evidence/governments_check_2026-12-01.txt`): 2010 feudal
+(was 3071; 11 temple capitals stay feudal through `holder_government.csv`), **101 theocracy + 6
+ecclesiastical** (was 5), **1030 tribal** (was 71), 20 nomad, 2 republic, 1 landless adventurer. `tables.HISTORY_GOVERNMENTS` is the allowed set (18 ids).
+`scripts/check_governments.py --mod <dir>` checks every theocracy/republic title's capital
+holding against its government's `primary_holding` + `valid_holdings`: 0 mismatches.
 
 ### Succession laws
 
@@ -152,7 +208,9 @@ Lossy on purpose:
   `single_heir_succession_law` (primogeniture).
 - CK3 has no **Turkish succession**; `confederate_partition_succession_law` is
   the nearest.
-- CK3 has no **patrician** succession; `city_succession_law` is the nearest.
+- CK3 has no **patrician** succession; `republican_elective_succession_law` is the nearest, on a republic
+  only (`city_succession_law` is barony-only in 1.21: `can_keep` needs `highest_held_title_tier <
+  tier_county`, `00_succession_laws.txt:1056`); any other government gets `feudal_elective_succession_law`.
 - The Faerûn "chosen by the order" laws (`succ_magic_wizard`,
   `succ_divine_cleric`, `succ_yikaria`, `succ_wychlaran`, `succ_magister`,
   `succ_bahamut`, …) map to `bishop_theocratic_succession_law`, but that only

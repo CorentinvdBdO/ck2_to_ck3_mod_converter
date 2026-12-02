@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from ck2ck3 import layers
+
 from ck2ck3.port.characters import WRAPPED_FORMS, VALUE_REASONS
 from ck2ck3.port.tables import (
     CHARACTER_EFFECTS,
@@ -134,10 +136,12 @@ def test_the_known_set_comes_from_the_traits_step_output() -> None:
     # entry, docs/DECISIONS.md): no CK2 trait is ever redefined.
     assert tables.trait("wroth") == "wrathful"
     assert tables.trait("harelip") == "beauty_bad_1"
-    # `drop`/`sexuality` never enter the known-trait set at all.
-    assert tables.trait("cavalry_leader") is None
+    # 2026-12-01: the seven former `drop` rows are `nearest` now; `sexuality`
+    # alone stays out of the known-trait set.
+    assert tables.trait("cavalry_leader") == "open_terrain_expert"
+    assert tables.trait("scholar") == "erudite"  # CK3 1.21 removed `scholar`
     assert tables.trait("homosexual") is None
-    assert tables.trait_drop_note("cavalry_leader")
+    assert tables.trait_drop_note("cavalry_leader") is None
     assert tables.trait_sexuality_value("homosexual") == "homosexual"
 
 
@@ -149,16 +153,20 @@ def test_approx_and_nearest_rows_of_trait_id_map_are_applied_as_renames() -> Non
     """
     import csv
 
-    from ck2ck3.port.tables import REPO_ROOT, TRAIT_ID_MAP
+    from ck2ck3 import layers
+    from ck2ck3.port.tables import TRAIT_ID_MAP
 
-    with (REPO_ROOT / TRAIT_ID_MAP).open(encoding="utf-8") as fh:
+    with layers.path(TRAIT_ID_MAP).open(encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    approx = {r["ck2_trait"] for r in rows if r["status"] == "approx"}
+    # 2026-12-01: `approx` no longer exists as a status; every loose match is
+    # `nearest` (28 rows in `mappings/vanilla_traits.csv`).
+    assert not [r for r in rows if r["status"] in ("approx", "none")]
+    nearest = {r["ck2_trait"] for r in rows if r["status"] == "nearest"}
     excluded = {r["ck2_trait"] for r in rows if r["status"] in ("drop", "sexuality")}
-    assert approx, "no approx pairs: run scripts/build_trait_tables.py"
-    assert excluded, "no drop/sexuality pairs: run scripts/build_trait_tables.py"
+    assert len(nearest) == 28, "run scripts/build_trait_tables.py"
+    assert excluded == {"homosexual"}, "run scripts/build_trait_tables.py"
     tables = load_tables()
-    assert approx <= set(tables.trait_id_map)
+    assert nearest <= set(tables.trait_id_map)
     assert not excluded & set(tables.trait_id_map)
     assert {r["ck2_trait"] for r in rows} - excluded == set(tables.trait_id_map)
 
@@ -174,24 +182,23 @@ def test_fallback_set_is_read_when_the_traits_output_is_absent(tmp_path) -> None
         tables_mod.DEATH_REASONS,
         tables_mod.NICKNAMES,
         tables_mod.VANILLA_TRAITS,
-        tables_mod.FAERUN_TRAITS,
+        tables_mod.MOD_TRAITS,
     ):
         dest = tmp_path / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(tables_mod.REPO_ROOT / rel, dest)
+        shutil.copy(layers.path(rel), dest)
     tables = load_tables(tmp_path)
     assert not tables.traits_authoritative
     assert set(tables.trait_origin.values()) == {
         "exact",
-        "approx",
         "nearest",
         "faerun",
         "race",
     }
-    # `status = drop`/`sexuality` never enter the known-trait set; they are
-    # only in `trait_drop_reason`/`trait_sexuality` (docs/step_traits.md rule 2).
-    assert tables.trait("cavalry_leader") is None
-    assert tables.trait_drop_note("cavalry_leader")
+    # `status = sexuality` never enters the known-trait set; it is only in
+    # `trait_sexuality` (docs/step_traits.md rule 2). No row is `drop` now.
+    assert tables.trait("cavalry_leader") == "open_terrain_expert"
+    assert tables.trait_drop_note("cavalry_leader") is None
     assert tables.trait("homosexual") is None
     assert tables.trait_sexuality_value("homosexual") == "homosexual"
     assert tables.trait("wroth") == "wrathful"

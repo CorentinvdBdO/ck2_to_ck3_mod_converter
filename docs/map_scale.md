@@ -246,7 +246,7 @@ Full histogram: `docs/evidence/ck2_sea_level.md`.
 ### The transfer curve
 
 Piecewise-linear, pinned at three points: `0 → 0`, `95 → 4883`, `255 → 49205`.
-Extra control points can be added in `configs/faerun_map.toml`
+Extra control points can be added in `addons/faerun/config_map.toml`
 (`heightmap.curve`) to compress mountains; it is empty by default because a
 straight line keeps relative altitudes honest and there is no evidence yet that
 Faerûn's mountains need squashing.

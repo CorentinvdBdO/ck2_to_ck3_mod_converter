@@ -8,7 +8,6 @@ the CK2 mod.
 from .conflicts import TraitConflicts, read_trait_conflicts
 from .convert import (
     CK3_BASE_LIFE_EXPECTANCY,
-    GROUP_PREFIX,
     Converted,
     Rename,
     TraitConverter,
@@ -23,6 +22,7 @@ from .port import (
     build_plan,
     collect_icons,
     convert_plan,
+    loc_key_drops,
     loc_key_renames,
     read_ck2_traits,
     unported,
@@ -33,7 +33,6 @@ __all__ = [
     "CK3_BASE_LIFE_EXPECTANCY",
     "CK3_ICON_DIR",
     "Converted",
-    "GROUP_PREFIX",
     "Mapping",
     "Plan",
     "RaceLifespan",
@@ -47,6 +46,7 @@ __all__ = [
     "collect_icons",
     "convert_plan",
     "load_tables",
+    "loc_key_drops",
     "loc_key_renames",
     "opposites_cliques",
     "read_ck2_traits",

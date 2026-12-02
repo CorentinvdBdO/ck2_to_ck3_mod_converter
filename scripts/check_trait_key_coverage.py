@@ -10,7 +10,7 @@ trait and the block they sit in.
 Exit code 0 when every key is covered, 1 otherwise.
 
 Usage: `uv run scripts/check_trait_key_coverage.py [ck2_mod_dir]`
-(default: the `[paths] ck2_mod` of `configs/faerun.toml`).
+(default: the `[paths] ck2_mod` of `addons/faerun/config.toml`).
 """
 
 from __future__ import annotations
@@ -28,14 +28,14 @@ from ck2ck3.traits.convert import TraitConverter, UnmappedKey, trait_groups  # n
 
 
 def main(argv: list[str]) -> int:
-    config = Config.load(ROOT / "configs" / "faerun.toml")
+    config = Config.load(ROOT / "addons" / "faerun" / "config.toml")
     mod = Path(argv[1]).resolve() if len(argv) > 1 else config.ck2_mod
     tables = load_tables(
         ck3_traits_file=config.ck3_game / "common" / "traits" / "00_traits.txt"
     )
     plan = build_plan(mod, tables)
     live = set(plan.live())
-    groups = trait_groups({n: plan.traits[n] for n in plan.traits if n in live})
+    groups = trait_groups({n: plan.traits[n] for n in plan.traits if n in live}, f"{config.prefix}_")
 
     missing: dict[str, list[str]] = defaultdict(list)
     for name in plan.traits:

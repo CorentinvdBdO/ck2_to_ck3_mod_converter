@@ -2,7 +2,8 @@
 
 The doctrine tests are the point of this file: every branch of
 `decide_doctrines` is a row of `mappings/religion_fields.csv`, and a faith that
-misses one of the 23 mandatory doctrine groups does not load.
+misses one of the 27 mandatory doctrine groups (1.21: 23 + usury, monasticism,
+sacraments, preservation) does not load. Layout is 1.21 (`docs/formats_religion_121.md`).
 """
 
 from __future__ import annotations
@@ -15,10 +16,11 @@ from ck2ck3.config import Config
 from ck2ck3.context import Context
 from ck2ck3.pdx import Block, Node, parse, parse_file, write
 from ck2ck3.pdx.encoding import CK3_ENCODING
+from ck2ck3 import steps as steps_pkg
 from ck2ck3.steps import religions as step
 
 REPO = Path(__file__).resolve().parents[1]
-REFERENCE_CONFIG = REPO / "configs" / "faerun.toml"
+REFERENCE_CONFIG = REPO / "addons" / "faerun" / "config.toml"
 FAERUN = REPO / "Faerun" / "Faerun"
 
 FIXTURE = """
@@ -210,9 +212,21 @@ def test_tenets_are_always_exactly_three(groups):
 def test_ck2_flags_displace_the_default_tenets(groups):
     religions = _by_id(groups)
     good = step.decide_tenets(religions["test_good"], None)
-    assert good[0] == "tenet_monasticism"  # can_retire_to_monastery = yes
+    assert "tenet_monasticism" not in good  # 1.21 has no such tenet
     evil = step.decide_tenets(religions["test_evil"], None)
     assert evil[0] == "tenet_pacifism"  # pacifist = yes
+
+
+def test_can_retire_to_monastery_sets_the_monasticism_doctrine(groups):
+    religions = _by_id(groups)
+    assert (
+        step.decide_doctrines(religions["test_good"])["monasticism_group"]
+        == "doctrine_monasticism_accepted"
+    )
+    assert (
+        step.decide_doctrines(religions["test_evil"])["monasticism_group"]
+        == "doctrine_monasticism_absent"
+    )
 
 
 def test_override_wins_over_everything(groups):
@@ -226,6 +240,9 @@ def test_family_is_one_per_group_and_notes_the_hostility_flag(groups):
     node = step.build_families("fae", groups).entries[0]
     assert node.key == "rf_fae_test_pantheon"
     assert node.block["hostility_doctrine"] == step.HOSTILITY_DOCTRINE
+    for key, value in step.TENET_BACKGROUND_ICONS:
+        assert node.block[key] == value
+    assert "doctrine_background_icon" not in node.block  # 1.19 key, gone in 1.21
     assert any("hostile_within_group = yes" in c for c in node.leading_comments)
 
 
@@ -233,6 +250,7 @@ def _faith(groups, faith_id, **kwargs):
     religion = _by_id(groups)[faith_id]
     doctrines = {r.id: step.decide_doctrines(r) for r in groups[0].religions}
     defaults = dict(
+        religion_key="fae_test_pantheon_religion",
         doctrines=doctrines[faith_id],
         religion_doctrines=step._religion_level_doctrines(groups[0], doctrines),
         tenets=step.decide_tenets(religion, None),
@@ -243,10 +261,36 @@ def _faith(groups, faith_id, **kwargs):
     return step.build_faith("fae", religion, **defaults)
 
 
+def _list(block) -> list[str]:
+    return [str(v) for v in block.list_values()]
+
+
+def test_faith_uses_the_1_21_layout(groups):
+    """`faith_types/_faith_types.info:1-7`: faith_details, lists, no `doctrine =`."""
+    node, _ = _faith(groups, "test_good", holy_sites=["c_a", "c_b"])
+    body = node.block
+    assert body["faith_details"]["religion"] == "fae_test_pantheon_religion"
+    assert len(_list(body["tenets"])) == 3
+    assert all(t.startswith("tenet_") for t in _list(body["tenets"]))
+    assert _list(body["holy_sites"]) == ["fae_hs_a", "fae_hs_b"]
+    assert not body.get_all("doctrine"), "doctrine = tenet_* is the 1.19 form"
+    assert "faiths" not in body and "main_rite" not in body
+    assert "doctrine_monasticism_accepted" in _list(body["doctrines"])
+
+
+def test_faith_history_marks_every_faith_created():
+    block = step.build_faith_history(["a", "b"])
+    assert [n.key for n in block.entries] == ["a", "b"]
+    text = write(block)
+    assert text.count("created = yes") == 2
+    assert f"{step.FAITH_HISTORY_DATE} = {{" in text
+    assert parse(text)  # round-trips through the parser
+
+
 def test_faith_keeps_the_ck2_colour_and_drops_the_icon_index(groups):
     node, _ = _faith(groups, "test_good")
     assert write(node.block).count("color = { 0.1 0.2 0.3 }") == 1
-    assert "icon" not in node.block
+    assert "icon" not in node.block["faith_details"]
     assert any("CK2: icon = 7" in c for c in node.block.end_comments)
 
 
@@ -254,27 +298,26 @@ def test_faith_omits_doctrines_the_religion_already_sets(groups):
     doctrines = {r.id: step.decide_doctrines(r) for r in groups[0].religions}
     shared = step._religion_level_doctrines(groups[0], doctrines)
     node, _ = _faith(groups, "test_good")
-    emitted = [str(v) for v in node.block.get_all("doctrine")]
+    emitted = _list(node.block["doctrines"])
     for doctrine in shared.values():
         assert doctrine not in emitted
 
 
 def test_unreformed_faith_gets_the_doctrine_and_the_mandatory_icon(groups):
     node, _ = _faith(groups, "test_evil")
-    emitted = [str(v) for v in node.block.get_all("doctrine")]
-    assert "unreformed_faith_doctrine" in emitted
-    assert node.block["reformed_icon"] == step.DEFAULT_REFORMED_ICON
+    assert "unreformed_faith_doctrine" in _list(node.block["doctrines"])
+    assert node.block["faith_details"]["reformed_icon"] == step.DEFAULT_REFORMED_ICON
 
 
 def test_jizya_becomes_its_own_doctrine(groups):
     node, _ = _faith(groups, "test_good")
-    assert "special_doctrine_jizya" in [str(v) for v in node.block.get_all("doctrine")]
+    assert "special_doctrine_jizya" in _list(node.block["doctrines"])
 
 
 def test_holy_sites_are_capped_at_five_and_the_rest_commented(groups):
     sites = [f"c_p{n}" for n in range(7)]
     node, _ = _faith(groups, "test_good", holy_sites=sites)
-    emitted = [str(v) for v in node.block.get_all("holy_site")]
+    emitted = _list(node.block["holy_sites"])
     assert emitted == [f"fae_hs_p{n}" for n in range(5)]
     dropped = [c for c in node.block.end_comments if "dropped" in c]
     assert len(dropped) == 2
@@ -322,14 +365,14 @@ def test_religion_carries_the_localization_baseline_and_faiths(tmp_path: Path, g
         groups[0],
         baseline=baseline,
         doctrines_by_faith=doctrines,
-        faiths=Block(entries=[Node(key="test_good", value=Block())]),
         pagan_roots=True,
     )
     assert node.key == "fae_test_pantheon_religion"
-    assert node.block["family"] == "rf_fae_test_pantheon"
+    assert node.block["religion_details"]["family"] == "rf_fae_test_pantheon"
+    assert "family" not in node.block and "faiths" not in node.block
+    assert node.block["eminent_holy_sites_min"] == 0
     assert node.block["pagan_roots"] is True
     assert "HighGodName" in node.block["localization"]
-    assert "test_good" in node.block["faiths"]
 
 
 def test_opinion_keys_cover_faith_religion_and_family(groups):
@@ -348,24 +391,35 @@ def test_outputs_match_what_the_step_writes(tmp_path: Path):
     for path in result.written:
         rel = path.relative_to(tmp_path).as_posix()
         assert any(
-            rel == owned or rel.startswith(f"{owned}/") for owned in step.OUTPUTS
+            rel == owned or rel.startswith(f"{owned}/") for owned in steps_pkg.owned_outputs(step, ctx.config.prefix)
         ), rel
 
 
 # -- CK3 vocabulary ---------------------------------------------------------
 def _doctrine_groups(game: Path) -> dict[str, str]:
-    """CK3 doctrine id → its doctrine group."""
+    """CK3 doctrine id -> its doctrine group.
+
+    1.21: the group is a field of the doctrine (`doctrine_group_type = X`,
+    `doctrine_types/10_doctrines_religions.txt:2`), no longer a `doctrine_types`
+    list on the group (`doctrine_group_types/00_doctrine_group_types.txt:1-3`).
+    """
     out: dict[str, str] = {}
-    folder = game / "common" / "religion" / "doctrine_group_types"
+    folder = game / "common" / "religion" / "doctrine_types"
     for path in sorted(folder.glob("*.txt")):
         doc = parse_file(path, encoding=CK3_ENCODING, lenient=True)
         for entry in doc.entries:
-            if not isinstance(entry, Node) or not isinstance(entry.value, Block):
-                continue
-            types = entry.value.get("doctrine_types")
-            if isinstance(types, Block):
-                for value in types.list_values():
-                    out[str(value)] = entry.key
+            if isinstance(entry, Node) and isinstance(entry.value, Block):
+                group = entry.value.get("doctrine_group_type")
+                if group is not None:
+                    out[entry.key] = str(group)
+    return out
+
+
+def _tenet_ids(game: Path) -> set[str]:
+    out: set[str] = set()
+    for path in sorted((game / "common" / "religion" / "tenet_types").glob("*.txt")):
+        doc = parse_file(path, encoding=CK3_ENCODING, lenient=True)
+        out |= {e.key for e in doc.entries if isinstance(e, Node)}
     return out
 
 
@@ -377,18 +431,22 @@ def test_every_doctrine_the_step_emits_exists_and_sits_in_the_right_group():
     lookup = _doctrine_groups(game)
     for doctrine_group, doctrine in step.PAGANISM_DEFAULTS.items():
         assert lookup.get(doctrine) == doctrine_group, doctrine
+    tenets = _tenet_ids(game)
     for tenet in (*step.DEFAULT_TENETS, *(t for _, t in step.TENET_OF_FLAG)):
-        assert lookup.get(tenet) == "doctrine_core_tenets", tenet
+        assert tenet in tenets, tenet  # 1.21: a tenet_types entry, not a doctrine
+        assert tenet not in lookup, tenet
+    for _key, banner in step.TENET_BACKGROUND_ICONS:
+        assert banner.startswith("tenet_banner_")
     assert lookup.get("unreformed_faith_doctrine") == "unreformed_faith"
     assert lookup.get("special_doctrine_jizya") == "has_jizya_doctrine"
 
 
 @pytest.mark.slow
-def test_the_23_mandatory_doctrine_groups_are_exactly_the_default_keys():
+def test_the_27_mandatory_doctrine_groups_are_exactly_the_default_keys():
     game = Config.load(REFERENCE_CONFIG).ck3_game
     if not game.is_dir():
         pytest.skip("CK3 game files not present")
-    assert len(step.PAGANISM_DEFAULTS) == 23
+    assert len(step.PAGANISM_DEFAULTS) == 27
     lookup = _doctrine_groups(game)
     assert set(step.PAGANISM_DEFAULTS) <= set(lookup.values())
 
@@ -427,9 +485,9 @@ def test_a_holy_site_on_a_county_the_map_dropped_is_not_emitted():
     """
     if not FAERUN.is_dir():
         pytest.skip("Faerun/ not cloned")
-    live = step.read_live_counties(step.REPO_ROOT)
+    live = step.read_live_counties(step.REPO_ROOT / "build" / "fae" / "state")
     if not live:
-        pytest.skip("docs/evidence/barony_set.csv not built")
+        pytest.skip("build/fae/state/barony_set.csv not built")
     sites, dropped = step.read_holy_sites(FAERUN, live)
     assert sum(len(v) for v in sites.values()) == 469
     assert dropped == ["laduguer -> c_barakuir"]
@@ -442,6 +500,9 @@ def test_a_holy_site_on_a_county_the_map_dropped_is_not_emitted():
 def test_faerun_run_counts(tmp_path: Path):
     if not FAERUN.is_dir():
         pytest.skip("Faerun/ not cloned")
+    state = Config.load(REFERENCE_CONFIG, out=tmp_path).state_dir
+    if not (state / "barony_set.csv").is_file():
+        pytest.skip(f"{state}/barony_set.csv not built: run the `map` step once")
     ctx = Context(Config.load(REFERENCE_CONFIG, out=tmp_path), dry_run=True)
     result = step.run(ctx)
     assert result.counts["religion_groups"] == 15
@@ -475,3 +536,52 @@ def test_generated_religion_files_round_trip(tmp_path: Path):
         first = parse_file(path, encoding=CK3_ENCODING)
         again = parse(write(first))
         assert len(first.entries) == len(again.entries), path
+
+
+# -- ecclesiastical faiths (lane religion-doctrines-121) ---------------------
+def test_ecclesiastical_faith_sets_the_theocracy_government_field(groups):
+    """The engine's faith->government pairing is `faith_details.theocracy_government_type`
+    (`faith_types/_faith_types.info:11`), not a doctrine."""
+    node, _ = _faith(groups, "test_good", ecclesiastical=True)
+    details = node.block["faith_details"]
+    assert details["theocracy_government_type"] == "ecclesiastical_government"
+    assert "special_doctrine_is_christian_faith" not in _list(node.block["doctrines"])
+
+
+def test_plain_faith_has_no_government_field_or_christian_doctrine(groups):
+    node, _ = _faith(groups, "test_good")
+    assert "theocracy_government_type" not in node.block["faith_details"]
+    assert "special_doctrine_is_christian_faith" not in _list(node.block["doctrines"])
+
+
+def test_christian_faith_carries_the_special_doctrine(groups):
+    node, _ = _faith(groups, "test_good", ecclesiastical=True, christian=True)
+    assert "special_doctrine_is_christian_faith" in _list(node.block["doctrines"])
+    assert parse(write(node.block))
+
+
+def test_no_faith_is_lay_clergy_so_ecclesiastical_government_stays_available(groups):
+    """`theocratic_lay_clergy_trigger` (both theocratic governments' can_get_government)
+    rejects every non-cardinal holder of a lay-clergy faith."""
+    for r in _by_id(groups).values():
+        assert step.decide_doctrines(r)["doctrine_theocracy"] != "doctrine_theocracy_lay_clergy"
+
+
+def test_ecclesiastical_csv_christian_column(tmp_path: Path):
+    from ck2ck3.titles import tables
+
+    f = tmp_path / "e.csv"
+    f.write_text("# c\nck2_religion,christian_faith,note\ncatholic,yes,x\nthe_path,no,y\nold,,z\n")
+    assert tables.load_ecclesiastical_rows(f) == {"catholic": True, "the_path": False, "old": False}
+    assert tables.load_ecclesiastical_religions(f) == {"catholic", "the_path", "old"}
+
+
+def test_shipped_ecclesiastical_tables_mark_only_the_core_rows_christian():
+    from ck2ck3.titles import tables
+
+    core = tables.load_ecclesiastical_rows(REPO / "overrides" / "ecclesiastical_religions.csv")
+    addon = tables.load_ecclesiastical_rows(
+        REPO / "addons" / "faerun" / "overrides" / "ecclesiastical_religions.csv"
+    )
+    assert len(core) == 14 and all(core.values())
+    assert addon and not any(addon.values())

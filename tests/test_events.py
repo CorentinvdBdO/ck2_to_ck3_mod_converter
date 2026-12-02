@@ -139,7 +139,7 @@ def test_hidden_event_needs_no_option() -> None:
 def test_below_min_score_is_an_inert_stub_carrying_its_draft() -> None:
     conv = convert("id = TST.1 hide_window = yes immediate = { society = yes add_gold = 1 }")
     assert not conv.live and conv.gates == ["score"]
-    text = write(Block(entries=[step.render_event(conv)]))
+    text = write(Block(entries=[step.render_event(conv, prefix="fae")]))
     assert "hidden = yes" in text
     assert "orphan = yes" in text
     assert "trigger = {\n\t\talways = no" in text or "always = no" in text
@@ -156,7 +156,7 @@ def test_mean_time_to_happen_is_never_live() -> None:
         "immediate = { add_gold = 1 }"
     )
     assert "mtth" in conv.gates
-    text = write(Block(entries=[step.render_event(conv)]))
+    text = write(Block(entries=[step.render_event(conv, prefix="fae")]))
     assert "mean_time_to_happen" in text  # kept as evidence
     assert "# CK2 mean_time_to_happen" in text
 
@@ -292,7 +292,7 @@ def test_header_trigger_keys_are_real_ck3_keys() -> None:
 def test_theme_table_only_names_installed_ck3_themes() -> None:
     table = step.read_themes(REPO / "mappings" / "event_themes.csv")
     assert table, "mappings/event_themes.csv is empty"
-    game = Config.load(REPO / "configs" / "faerun.toml").ck3_game
+    game = Config.load(REPO / "addons" / "faerun" / "config.toml").ck3_game
     folder = game / "common" / "event_themes"
     if not folder.is_dir():
         pytest.skip("CK3 1.19 install not present in this checkout")
@@ -611,10 +611,10 @@ def test_event_calls_within_live_finds_only_live_targets() -> None:
 
 def test_render_event_flags_a_live_event_orphan_unless_reachable() -> None:
     conv = convert("id = TST.1 hide_window = yes immediate = { add_gold = 1 }")
-    unreachable = write(Block(entries=[step.render_event(conv, frozenset())]))
+    unreachable = write(Block(entries=[step.render_event(conv, frozenset(), prefix="fae")]))
     assert "orphan = yes" in unreachable
 
-    reachable = write(Block(entries=[step.render_event(conv, frozenset({conv.ck3_id}))]))
+    reachable = write(Block(entries=[step.render_event(conv, frozenset({conv.ck3_id}), prefix="fae")]))
     assert "orphan = yes" not in reachable
 
 
@@ -622,9 +622,9 @@ def test_render_event_is_idempotent_either_direction() -> None:
     """A second write_events() call (from `on_actions`) can flip the flag
     either way without duplicating the header comment."""
     conv = convert("id = TST.1 hide_window = yes immediate = { add_gold = 1 }")
-    step.render_event(conv, frozenset())
-    once = write(Block(entries=[step.render_event(conv, frozenset({conv.ck3_id}))]))
-    twice = write(Block(entries=[step.render_event(conv, frozenset({conv.ck3_id}))]))
+    step.render_event(conv, frozenset(), prefix="fae")
+    once = write(Block(entries=[step.render_event(conv, frozenset({conv.ck3_id}), prefix="fae")]))
+    twice = write(Block(entries=[step.render_event(conv, frozenset({conv.ck3_id}), prefix="fae")]))
     assert once == twice
     assert once.count("# CK2: TST.1") == 1
     assert "orphan = yes" not in once

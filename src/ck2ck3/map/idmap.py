@@ -7,7 +7,7 @@ happen *after* the pixel pass, and it takes the surviving-colour set as input.
 
 The padding ocean is appended last so its id never shifts when a CK2 province
 is added or lost upstream... except that ids before it do shift; that is why
-``docs/evidence/province_id_map.csv`` is written on every run and why later
+``build/fae/state/province_id_map.csv`` is written on every run and why later
 lanes must read it rather than assume anything.
 
 Since lane ``baronies`` the mapping is **one-to-many**: a CK2 county becomes
@@ -320,7 +320,7 @@ def build_with_baronies(
 
 
 def render_id_map_csv(idmap: IdMap) -> str:
-    """``docs/evidence/province_id_map.csv`` — the contract for later lanes.
+    """``build/fae/state/province_id_map.csv`` — the contract for later lanes.
 
     Later lanes must READ this file rather than assume the mapping: the ids of
     everything after a dropped CK2 province shift when upstream changes.

@@ -35,7 +35,7 @@ OUTPUTS: tuple[str, ...] = (
     "common/culture/cultures",
     "common/culture/name_lists",
     "common/ethnicities",
-    "common/modifier_definition_formats/fae_culture_opinions.txt",
+    "common/modifier_definition_formats/{prefix}_culture_opinions.txt",
 )
 
 # -- CK2 vocabulary ---------------------------------------------------------
@@ -605,6 +605,7 @@ def build_name_list(
     culture: CK2Culture,
     loc: dict[str, str] | None = None,
     names_by_culture: dict[str, list[str]] | None = None,
+    mercenary_keys: list[str] | None = None,
 ) -> Node:
     """One `name_list` object: CK2 keeps names per culture, CK3 per name list.
 
@@ -701,6 +702,29 @@ def build_name_list(
                 "(docs/step_cultures_religions.md)"
             )
 
+    if mercenary_keys:
+        entries.append(
+            Node(
+                key="mercenary_names",
+                value=Block(
+                    entries=[
+                        Item(
+                            value=Block(
+                                entries=[Node(key="name", value=k, quoted_value=True)]
+                            )
+                        )
+                        for k in mercenary_keys
+                    ],
+                    multiline=True,
+                ),
+                blank_before=True,
+                leading_comments=[
+                    "# CK2 mercenary bands of this culture (landed_titles mercenary = yes);",
+                    "# CK3 1.21 spawns companies per culture and names them from this pool.",
+                ],
+            )
+        )
+
     if culture.block.get("dynasty_name_first") is True:
         entries.append(
             Node(
@@ -721,7 +745,7 @@ def build_name_list(
     )
 
 
-def build_placeholder_ethnicities(races: list[str]) -> Block:
+def build_placeholder_ethnicities(races: list[str], prefix: str) -> Block:
     """One 3-line placeholder ethnicity per non-human race.
 
     `docs/design_races.md` item 5 tier 3: without an asset pack the ethnicity is
@@ -733,7 +757,7 @@ def build_placeholder_ethnicities(races: list[str]) -> Block:
     for index, race in enumerate(races):
         out.append(
             Node(
-                key=f"fae_placeholder_{race}",
+                key=f"{prefix}_placeholder_{race}",
                 value=Block(
                     entries=[
                         Node(key="visible", value=False),
@@ -800,6 +824,23 @@ def culture_opinion_keys(groups: list[CK2CultureGroup]) -> list[str]:
     return [f"{culture_id(c)}_opinion" for g in groups for c in g.cultures]
 
 
+def mercenary_bands_by_culture(
+    config, prefix: str, cultures: list[CK2Culture]
+) -> dict[str, list[str]]:
+    """``culture id -> [mercenary_names loc keys]`` from CK2 ``mercenary = yes`` titles."""
+    from ..titles import ck2read, landless
+
+    folder = config.ck2_mod / "common" / "landed_titles"
+    if not folder.is_dir():
+        return {}
+    known = {c.id for c in cultures}
+    out: dict[str, list[str]] = {}
+    for title, culture in landless.mercenary_bands(ck2read.read_landed_titles_dir(folder)):
+        if culture in known:
+            out.setdefault(culture, []).append(ids.mercenary_company_key(prefix, title))
+    return out
+
+
 # -- step -------------------------------------------------------------------
 def run(ctx: Context) -> StepResult:
     prefix = ctx.config.prefix
@@ -812,6 +853,7 @@ def run(ctx: Context) -> StepResult:
             skipped=True,
         )
     cultures = [c for g in groups for c in g.cultures]
+    bands_of_culture = mercenary_bands_by_culture(ctx.config, prefix, cultures)
 
     race_of_group = overrides.read_map(
         ctx.config, "race_of_culture_group.csv", "ck2_culture_group", "race"
@@ -929,7 +971,11 @@ def run(ctx: Context) -> StepResult:
                 node.blank_before = bool(culture_block.entries)
                 culture_block.append(node)
                 name_node = build_name_list(
-                    prefix, culture, name_loc, names_by_culture
+                    prefix,
+                    culture,
+                    name_loc,
+                    names_by_culture,
+                    mercenary_keys=bands_of_culture.get(culture.id),
                 )
                 name_node.blank_before = bool(name_block.entries)
                 name_block.append(name_node)
@@ -958,7 +1004,7 @@ def run(ctx: Context) -> StepResult:
     written.append(
         ctx.write_script(
             f"common/ethnicities/{prefix}_placeholder_ethnicities.txt",
-            build_placeholder_ethnicities(races),
+            build_placeholder_ethnicities(races, prefix),
             source="overrides/race_of_culture_group.csv",
         )
     )

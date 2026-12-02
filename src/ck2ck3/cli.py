@@ -1,6 +1,6 @@
 """``ck2ck3`` command line.
 
-    uv run ck2ck3 --config configs/faerun.toml [--steps map,titles] [--dry-run]
+    uv run ck2ck3 --config addons/faerun/config.toml [--steps map,titles] [--dry-run]
 
 See `docs/cli.md`.
 """
@@ -23,8 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--config",
-        default="configs/faerun.toml",
-        help="TOML config file (default: %(default)s)",
+        help="TOML config file of the mod to convert, e.g. "
+        "addons/faerun/config.toml (required unless --list-steps)",
     )
     parser.add_argument(
         "--steps",
@@ -73,6 +73,9 @@ def main(argv: list[str] | None = None) -> int:
         print("\n* = part of the default order")
         return 0
 
+    if not args.config:
+        print("ck2ck3: --config is required", file=sys.stderr)
+        return 2
     try:
         config = Config.load(args.config, out=args.out)
         names = steps_registry.resolve(

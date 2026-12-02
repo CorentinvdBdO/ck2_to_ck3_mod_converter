@@ -26,7 +26,7 @@ from ..port.evidence import write_csv
 from ..port.tables import load_tables
 from ..traits import read_trait_conflicts
 
-DESCRIPTION = "convert history/characters (18k Faerun characters, field by field)"
+DESCRIPTION = "convert history/characters (field by field)"
 OUTPUTS: tuple[str, ...] = ("history/characters",)
 
 DROPPED_EVIDENCE = "docs/evidence/characters_dropped_keys.csv"
@@ -48,9 +48,16 @@ def run(ctx: Context) -> StepResult:
     port = CharacterPort(
         tables=tables,
         prefix=ctx.config.prefix,
+        label=ctx.config.short_name,
         landed=ctx.data.get("titles", {}).get("landed"),
         conflicts=conflicts,
+        name_tokens=dict(ctx.data.get("cultures", {}).get("name_loc", {})),
     )
+    if "cultures" not in ctx.data:
+        ctx.warn(
+            "no name-list tokens from step `cultures`: character name tokens "
+            "may collide with name-list tokens (run `cultures` first)"
+        )
     if port.landed is None:
         ctx.warn("no titles hand-off (run history_titles first): every employer kept")
 
@@ -105,6 +112,7 @@ def run(ctx: Context) -> StepResult:
 
     ctx.data["characters"] = {
         "id_map": dict(port.id_map),
+        "name_loc": dict(port.name_loc),
         "integrity": {k: int(v) for k, v in result.counts.items()},
     }
 

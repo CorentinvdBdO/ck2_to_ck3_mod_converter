@@ -1,6 +1,6 @@
 """Configuration: one TOML file per converted mod.
 
-See `configs/faerun.toml` for the reference file and `docs/cli.md` for the key
+See `addons/faerun/config.toml` for the reference file and `docs/cli.md` for the key
 reference. Relative paths resolve against the converter repository root, so the
 CLI behaves the same wherever it is run from.
 """
@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import layers
 from .pdx.tokens import Date
 
 #: Repository root: ``src/ck2ck3/config.py`` → three levels up.
@@ -50,8 +51,20 @@ class Config:
     ck2_mod: Path
     ck3_game: Path
     out: Path
+    #: Short mod name for generated-file header comments (`[mod] short_name`).
+    short_name: str = ""
+    #: `[paths] state`: where steps leave files for later steps (gitignored).
+    state: Path | None = None
+    #: Add-on directories layered over the core tables (`ck2ck3.layers`).
+    addons: tuple[Path, ...] = ()
     map: MapConfig = field(default_factory=MapConfig)
     raw: dict[str, Any] = field(default_factory=dict, compare=False)
+
+    @property
+    def state_dir(self) -> Path:
+        """Step-to-step state of this mod (`barony_set.csv`, `province_id_map.csv`);
+        default `build/<prefix>/state` in the repository, never `docs/evidence`."""
+        return self.state or REPO_ROOT / "build" / self.prefix / "state"
 
     @property
     def bookmark(self) -> Date:
@@ -67,12 +80,14 @@ class Config:
         mod = _table(raw, "mod", path)
         paths = _table(raw, "paths", path)
         map_raw = raw.get("map", {})
+        addons = _addons(raw, path)
+        layers.configure(addons)
         return cls(
             path=path,
             name=_str(mod, "name", path, "mod"),
             prefix=_str(mod, "prefix", path, "mod"),
             version=str(mod.get("version", "0.0.0")),
-            supported_version=str(mod.get("supported_version", "1.19.*")),
+            supported_version=str(mod.get("supported_version", "1.21.*")),
             tags=tuple(str(t) for t in mod.get("tags", ("Total Conversion",))),
             replace_paths=tuple(str(p) for p in mod.get("replace_paths", ())),
             bookmark_date=_str(mod, "bookmark_date", path, "mod"),
@@ -82,6 +97,9 @@ class Config:
             out=Path(out).expanduser().resolve()
             if out
             else _path(paths, "out", path),
+            addons=addons,
+            short_name=str(mod.get("short_name", mod["name"])),
+            state=_path(paths, "state", path) if "state" in paths else None,
             map=MapConfig(
                 dimensions=_pair(map_raw, "dimensions", (8192, 4096), int),
                 scale=float(map_raw.get("scale", 1.0)),
@@ -94,6 +112,22 @@ class Config:
             ),
             raw=raw,
         )
+
+
+def _addons(raw: dict[str, Any], path: Path) -> tuple[Path, ...]:
+    """``[addons] paths``: each resolves against the config's own directory,
+    then the repository root (so ``"."`` is the add-on the config lives in)."""
+    table = raw.get("addons", {})
+    if not isinstance(table, dict):
+        raise ConfigError(f"{path}: [addons] must be a table")
+    out: list[Path] = []
+    for item in table.get("paths", ()):
+        p = Path(str(item)).expanduser()
+        if not p.is_absolute():
+            local = (path.parent / p).resolve()
+            p = local if local.is_dir() else (REPO_ROOT / p).resolve()
+        out.append(p)
+    return tuple(out)
 
 
 def _table(raw: dict[str, Any], name: str, path: Path) -> dict[str, Any]:

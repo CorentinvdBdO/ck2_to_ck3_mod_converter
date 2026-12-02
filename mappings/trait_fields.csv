@@ -82,7 +82,7 @@ virtue,flag,approx,CK3 flags are free-form; declare flag = virtue and read it wi
 (none),triggered_opinion,exact,CK3-only: conditional opinion modifier block,common/traits/_traits.info:141
 (none),tracks,exact,"CK3-only: XP level tracks, the replacement for CK2 tiered lifestyle traits",common/traits/_traits.info:193
 (none),culture_modifier,exact,CK3-only: modifiers gated on a culture parameter; vanilla brave uses it for county_opinion_add,common/traits/_traits.info:236
-(none),faith_modifier,exact,CK3-only: modifiers gated on a faith doctrine parameter,common/traits/_traits.info:242
+(none),,none,"`faith_modifier` (1.19 only: modifiers gated on a faith doctrine parameter). Absent from the 1.21 _traits.info and from every 1.21 trait - never emit it",common/traits/_traits.info (1.19:242; gone in 1.21)
 (none),trait_exclusive_if_realm_contains,exact,"CK3-only: terrain gate for commander traits, the nearest thing to CK2 command_modifier terrain lists",common/traits/_traits.info:104
 (none),valid_sex,exact,CK3-only: restricts the trait to one sex,common/traits/_traits.info:55
 (none),minimum_age,exact,CK3-only: age gate,common/traits/_traits.info:57

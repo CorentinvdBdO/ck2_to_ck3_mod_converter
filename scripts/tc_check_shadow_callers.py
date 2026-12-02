@@ -59,7 +59,47 @@ SELF_CONTAINED = (
     "common/tutorial_lessons",
     "events",
     "gfx",
+    # Not mechanics: root-level UI data whose keys (`left`, `right`) are
+    # generic words, and the vanilla dynasty-house / challenge-character
+    # databases, whose ids are looked up as `house:x` / `character:x` and
+    # resolve to a null scope when absent - the same "dangling map reference
+    # only logs" class as a title (lane ck3-121-loadfix, `docs/tc_template.md`).
+    "credit_portraits.txt",
+    "common/dynasty_houses",
+    "common/bookmarks/challenge_characters",
+    # An assignment table, not a definition: its keys are trade-good ids
+    # *declared* in common/trade/trade_good_types, the body only lists counties
+    # (`verified` 1.21: `trade_good_alum` is defined there). A caller names the
+    # type, which this shadow does not remove.
+    "common/trade/county_potential_trade_goods",
+    # Flat map data the `map` step writes (not tc_template): `seasons.txt` keys
+    # are the words `summer`/`winter`/..., which any script mentions as a token.
+    "map_data",
 )
+
+#: Vanilla folders whose files never *call* a script definition by name, so
+#: a token match there is a key collision, not a caller: a coat of arms is a
+#: database entry keyed by the house/title id it decorates (an entry for a
+#: deleted house is unused), it does not invoke the house.
+NOT_CALLERS = ("common/coat_of_arms/coat_of_arms",)
+
+REPLACE_PATH_RE = re.compile(r'^\s*replace_path\s*=\s*"([^"]+)"', re.MULTILINE)
+
+
+def replaced_folders(mod: Path) -> set[str]:
+    """Folders the mod deletes through ``replace_path`` in its descriptor.
+
+    Not recursive, exactly as the engine: a vanilla file is gone only when its
+    *direct* parent folder is listed. A caller in such a file is not live.
+    """
+    folders: set[str] = set()
+    for name in ("descriptor.mod", *(p.name for p in mod.glob("*.mod"))):
+        path = mod / name
+        if path.is_file():
+            folders.update(
+                REPLACE_PATH_RE.findall(path.read_text(encoding="utf-8-sig"))
+            )
+    return folders
 
 
 def shadowed_paths(mod: Path, game: Path) -> list[str]:
@@ -120,12 +160,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     shadow_set = set(shadowed)
+    replaced = replaced_folders(mod)
     callers: dict[str, set[str]] = defaultdict(set)
     for path in game.rglob("*"):
         if not path.is_file() or path.suffix not in SCRIPT_SUFFIXES:
             continue
         rel = path.relative_to(game).as_posix()
-        if rel in shadow_set:
+        if rel in shadow_set or rel.startswith(NOT_CALLERS):
+            continue
+        if path.parent.relative_to(game).as_posix() in replaced:
             continue
         text = strip_comments(path.read_text(encoding="utf-8-sig", errors="replace"))
         for token in set(TOKEN_RE.findall(text)):

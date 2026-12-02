@@ -8,7 +8,7 @@ Two front doors, one implementation:
 * the standalone entry point below, which passes a
   :class:`~ck2ck3.map.sink.DirectorySink`::
 
-      uv run python -m ck2ck3.map.build --config configs/faerun_map.toml
+      uv run python -m ck2ck3.map.build --config addons/faerun/config_map.toml
 
 :func:`run` never touches the filesystem for output — everything goes through
 the sink, as ``docs/cli.md`` requires.  Inputs are read directly, because the
@@ -1707,9 +1707,18 @@ def _write_surround_mask(sink: Sink, cfg: MapConfig, canvas, log) -> dict:
     }
 
 
+#: Evidence-dict entries that are step-to-step *state*, not evidence: the titles
+#: and religions steps read them back (`Config.state_dir`).
+STATE_FILES = ("province_id_map.csv", "barony_set.csv")
+
+
 def _repo_path(cfg: MapConfig, rel: Path) -> Path:
     if rel.is_absolute():
         return rel
+    from .. import layers
+
+    if rel.parts and rel.parts[0] in layers.LAYERED_DIRS:
+        return layers.path(rel)
     base = cfg.repo_dir or Path.cwd()
     return base / rel
 
@@ -2040,8 +2049,11 @@ def main(argv: list[str] | None = None) -> int:
         report.pop(key)  # numpy arrays and dataclasses: not JSON, not the report
     if not args.dry_run:
         cfg.evidence_dir.mkdir(parents=True, exist_ok=True)
+        state_dir = _repo_path(cfg, Path("build")) / cfg.prefix / "state"
+        state_dir.mkdir(parents=True, exist_ok=True)
         for name, text in evidence.items():
-            (cfg.evidence_dir / name).write_text(text, encoding="utf-8", newline="")
+            dest = state_dir if name in STATE_FILES else cfg.evidence_dir
+            (dest / name).write_text(text, encoding="utf-8", newline="")
         path = cfg.evidence_dir / "map_build_report.json"
         path.write_text(
             json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

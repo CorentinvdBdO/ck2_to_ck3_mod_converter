@@ -1,0 +1,18 @@
+started weston (--renderer=gl, pid 1093444) on :2, 1920x1080
+headless display :2 (ours, will be torn down)
+launched (wrapper pid 1093514); waiting for: Setting idler 'In Game'
+settling: waiting 30s of quiet on /scripted_tests\.cpp/
+settled after 30s (0 matching lines)
+=== summary ===
+marker    REACHED after ~36s
+display   :2 (headless weston)
+process   started=yes alive_now=yes
+errors    0 lines matching 'faerun_ck2_to_ck3_converted' / 252089 total in error.log
+warnings  0 lines in gui_warnings.log
+evidence  /home/cvdbdo/git/paradox/ck3/claudespace/docs/evidence/launch_faerun_ck2_to_ck3_converted_2026-12-01_201612.log
+stopped weston (pid 1093444, display :2)
+restored /home/cvdbdo/.local/share/Steam/steamapps/compatdata/1158310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Crusader Kings III/dlc_load.json
+tests     108 seen in files, 0 failed (filter '.')
+errors    0 error.log lines mentioning 'faerun_ck2_to_ck3_converted'
+launch    exit 0, evidence docs/evidence/launch_faerun_ck2_to_ck3_converted_2026-12-01_201612.log
+report    docs/evidence/tests_faerun_ck2_to_ck3_converted_2026-12-01_201612.md

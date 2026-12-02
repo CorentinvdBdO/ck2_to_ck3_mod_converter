@@ -198,3 +198,135 @@ def shadow_text(source: Path | str, reason: str = "") -> str:
         f"# titles, provinces, characters or dynasties this total conversion\n"
         f"# does not have.{tail}\n"
     )
+
+
+# ---------------------------------------------------------------------------
+# Block-level rewrites (modes ``prune`` and ``rewrite``)
+#
+# The vanilla *content* that makes the 99k-line error.log of build 27 sits inside
+# files whose structure the engine needs: `coat_of_arms/template_lists` hold the
+# palettes and emblem lists dynamic heraldry draws from, and the `local_flavor`
+# pool template is one of eight generated at game start. A shadow would delete
+# the palette; keeping them logs one error per roll. So these two rules cut the
+# *conditional* parts that name vanilla faiths, cultures and rites, and keep the
+# unconditional remainder (`docs/tc_template.md`, "Block-level modes").
+# ---------------------------------------------------------------------------
+
+#: A ``special_selection`` block whose text matches names vanilla religion,
+#: culture or heraldry-region content (or reads ``scope:`` that is unset for a
+#: founderless dynasty). The ones that match nothing here (the Chinese-seal and
+#: ``dynasty_has_base_name`` ones) never log and stay.
+SPECIAL_SELECTION_REF_RE = re.compile(
+    r"faith|rite|culture|religion|title:|coa_\w+_trigger|geographical_region|has_coa_gfx|scope:"
+)
+
+
+def block_end(text: str, open_brace: int) -> int:
+    """Index one past the ``}`` matching the ``{`` at ``open_brace`` (``#`` comments skipped)."""
+    depth = 0
+    i = open_brace
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "#":
+            nl = text.find("\n", i)
+            i = n if nl < 0 else nl
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    raise ValueError("unbalanced braces")
+
+
+def _key_blocks(text: str, key: str) -> list[tuple[int, int]]:
+    """Spans (line start .. block end) of every non-commented ``key = { ... }``."""
+    pat = re.compile(r"^([ \t]*)" + re.escape(key) + r"[ \t]*=[ \t]*\{", re.MULTILINE)
+    spans = []
+    pos = 0
+    while (m := pat.search(text, pos)) is not None:
+        end = block_end(text, m.end() - 1)
+        spans.append((m.start(), end))
+        pos = end
+    return spans
+
+
+def prune_special_selections(text: str) -> tuple[str, int]:
+    """Drop every ``special_selection`` block that names vanilla faith/culture/region content.
+
+    Returns the new text and how many blocks were removed. The surrounding
+    unconditional entries are untouched, so a list is never emptied that
+    had an unconditional member.
+    """
+    out = []
+    pos = 0
+    removed = 0
+    for start, end in _key_blocks(text, "special_selection"):
+        block = strip_comments(text[start:end])
+        if not SPECIAL_SELECTION_REF_RE.search(block):
+            continue
+        out.append(text[pos:start])
+        # swallow the rest of the line the block ended on
+        nl = text.find("\n", end)
+        pos = len(text) if nl < 0 else nl + 1
+        removed += 1
+    out.append(text[pos:])
+    return "".join(out), removed
+
+
+def prune_text(source: Path) -> str:
+    """The same-name override of a ``template_lists`` file with vanilla-content branches cut."""
+    text = source.read_text(encoding="utf-8-sig", errors="replace")
+    pruned, removed = prune_special_selections(text)
+    return (
+        f"# Pruned copy of vanilla {source.name}: {removed} special_selection blocks that test\n"
+        "# vanilla faiths, cultures, rites or heraldry regions (all unresolvable on this map)\n"
+        "# are removed; every unconditional entry is kept.\n" + pruned
+    )
+
+
+def _replace_span(text: str, span: tuple[int, int], new: str) -> str:
+    return text[: span[0]] + new + text[span[1] :]
+
+
+def rewrite_local_flavor(text: str) -> str:
+    """``pool_repopulate_local_flavor`` without vanilla cultures and faiths.
+
+    Vanilla draws the character's culture from a ``random_culture`` list of
+    1066 cultures (``culture:ashkenazi``, ...) each gated by a vanilla
+    ``geographical_region``; none exists here, so no candidate passed its
+    trigger and the template made cultureless characters (1772 x
+    ``scriptedcharacterdata.cpp: No culture had a fulfilled trigger`` and
+    ~9000 culture-context errors from the pool selectors and effects that then
+    scored them). Its ``after_creation`` is a weight roll followed by
+    faith-specific flavour naming ``faith:rabbinic_faith`` and friends.
+    The rewrite takes ``root.culture`` like the seven sibling templates do and
+    keeps only the weight roll.
+    """
+    (tpl,) = _key_blocks(text, "pool_repopulate_local_flavor")
+    block = text[tpl[0] : tpl[1]]
+    (rc,) = _key_blocks(block, "random_culture")
+    block = _replace_span(block, rc, "\tculture = root.culture")
+    (ac,) = _key_blocks(block, "after_creation")
+    after = block[ac[0] : ac[1]]
+    inner_open = after.index("{")
+    (rl,) = _key_blocks(after[inner_open + 1 :], "random_list")[:1]
+    base = inner_open + 1
+    weight_roll = after[base + rl[0] : base + rl[1]]
+    block = _replace_span(block, ac, "\tafter_creation = {\n" + weight_roll + "\n\t}")
+    return text[: tpl[0]] + block + text[tpl[1] :]
+
+
+#: ``rewrite`` mode handlers: vanilla relative path -> function(text) -> text.
+REWRITES = {
+    "common/scripted_character_templates/00_pool_repopulation_character_templates.txt": rewrite_local_flavor,
+}
+
+
+def rewrite_text(source: Path, rel: str) -> str:
+    """The override of ``rel`` produced by its registered rewrite."""
+    text = source.read_text(encoding="utf-8-sig", errors="replace")
+    return REWRITES[rel](text)

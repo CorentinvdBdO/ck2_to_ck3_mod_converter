@@ -1,12 +1,18 @@
 # STATUS — ck2_to_ck3_mod_converter
 
 Rewritten by `/status` and `/ship`. Overwrite, never append.
-Updated: 2026-09-24 03:00 by Claude session (coordinator)
+Updated: 2026-12-01 by Claude session (coordinator)
 
 ## Lanes in flight
 | lane | branch | owner | done when | state | checks |
 |---|---|---|---|---|---|
-| (none in flight) | | | | | |
+| ck3-121-integration | lane/ck3-121-integration (stacks decisions-2026-12 → core-addon-split → traits-nearest → ck3-121-survey → religion-121-layout + ck3-121-loadfix) | coordinator | 1.21 mod reaches In Game, tests green | **done, awaiting `/ship`**: In Game ~36 s, 108 tests 0 failed, 240 s soak alive (`docs/evidence/game_load_2026-12-01.md`) | `ci/checks.sh` green |
+| governments-121 | lane/governments-121 | worker | theocracy/republic/merchant/adventurer modelled; no DLC fallback (user 2026-12-01) | **done, awaiting `/ship`**: 5 -> 107 theocracies, `check_governments.py` MISSES 0 (`docs/evidence/HANDOFF_governments_121.md`) | `ci/checks.sh` green |
+| landless-titles-121 | lane/landless-titles-121 (on governments-121) | worker | holy orders, mercenary names, merchant families, d_laamp_pirates | **done, awaiting `/ship`**: 9 orders created in game, 161 families, 108/0 tests (`docs/evidence/HANDOFF_landless_titles_121.md`) | `ci/checks.sh` green |
+| economy-districts / tiger-121 | — | — | `docs/ck3_121_migration.md` | planned | — |
+
+1.21 load crash root cause (`verified`): vanilla `common/roads/road_types` names province ids up to 13362; shadowed by tc_template (0118959).
+Open from build 22 error.log: 7,825 `Missing loc for name` (fae_* names), 44.6k in-game script errors, 11,120 title_links.
 
 Shipped 2026-09-08 (playtest-2 fixes, build 3): naked-fix (portrait_modifiers keep), traits-remap (removed CK2 vanilla traits mapped to CK3 traits: 400 live, 142 deduped, 7 dropped, 1 sexuality), map-paint-seeds (CK2 port-slot seeds, demoted 163→152; terrain paint TGA pair), map-heightmap-detail (212→44,390 levels, coast invariants clamped), events-provenance (13,457 ids classified, bridge table 56 %), research-dna (`docs/research_dna_races.md`). Mod build 483d1d8: **ck3-tiger fatal 0 / error 58; headless -test In Game in 54 s, 172/173 tests** (`claudespace/docs/evidence/tests_faerun_ck2_to_ck3_converted_2026-09-08_224531.md`).
 
@@ -16,11 +22,13 @@ Shipped 2026-09-08 (game-load): province_mapping entry, test_default bookmark, i
 
 Shipped 2026-09-07/08 (all on `main`, pushed): project-kickoff, mappings, mappings-world, foundation, map-physical, traits, localisation, cultures-religions, characters, baronies, titles-history, integration (A+B), dynasty-houses/credit-portraits shadows.
 
+**Correction 2026-12-02:** every "108 tests, 0 failed" claim for builds 22-27 (rows above, `HANDOFF_*_121.md`) is unproven: the canary never fired, so the scripted tests did not run. In Game, soaks, `MISSES: 0` and error.log counts stand. Fixed by the `00_pool_repopulation_character_templates.txt` shadow (c018cfc); `claudespace` `lane/canary-gate` (604d812) makes `ck3_test.sh` exit 6 on a silent canary. Merge order: canary-gate first.
+
 ## Repos
 | repo | path | base | origin | state |
 |---|---|---|---|---|
 | converter | `paradox/ck3/ck2_to_ck3_mod_converter` | main fac9e31+ | github.com/CorentinvdBdO/ck2_to_ck3_mod_converter (public) | 16 steps (`--list-steps`), full run ~3 min, 1482 files + 2 gitignored TGA; ck3-tiger fatal 0; pytest 1058 |
-| faerun_ck2_to_ck3_converted (generated) | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` | main 127036a | github.com/CorentinvdBdO/faerun_ck2_to_ck3_converted (private) | build 20 2026-09-24 02:45; tiger fatal 0 / error 58; invariants hold; soak alive |
+| faerun_ck2_to_ck3_converted (generated) | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` | main 8b913d5; lane/build22 72afbe7 | github.com/CorentinvdBdO/faerun_ck2_to_ck3_converted (private) | build 29 2026-12-02: CK3 1.21; In Game; scripted tests RAN (canary fired), canary only failure 1/108; soak alive; error.log 64.5k lines, 0 naming the mod; tiger not run (no 1.21 tiger) |
 | forgotten_kings (submod) | `paradox/ck3/claudespace/mods/forgotten_kings` | main 3812924 | github.com/CorentinvdBdO/forgotten_kings (private, GPL-3.0) | skeleton + roadmap notes + `docs/design_dlc_gating.md` |
 | ck3_fantasy_assets | `paradox/ck3/ck3_fantasy_assets` | main | none (local by decision) | skeleton |
 | claudespace (workspace) | `paradox/ck3/claudespace` | master 17a247a | none | test harness, headless display, `/fk-push` `/fk-test` `/fk-errors`, `scripts/ck3_bisect.sh` |
@@ -32,6 +40,7 @@ Shipped 2026-09-07/08 (all on `main`, pushed): project-kickoff, mappings, mappin
 - Git push: token in `../claudespace/tokens` (gitignored), per-repo `credential.helper`; user CorentinvdBdO.
 
 ## Blockers and open flags
+- CK3 1.21.0.3 (Florin) is the target; pytest green again on lane/ck3-121-integration (1421 passed). ck3-tiger has no 1.21 release yet.
 - **0x141972299 first-tick crash recurred once** (2026-09-11 00:22, build 15, 1 of 17 soaks today). Same address as the flavorization crash; minidump kept. Next: soak build 15 ten times unattended and correlate the dying runs' `error.log` tails; suspect classes are the 160 live events and the ruler-title pass.
 - ~~Intermittent post-test crash~~ **fixed 2026-09-09 evening**: root cause was the blank `common/flavorization` shadow (no ruler title names → first-tick crash 0x141972299, the user's 18:33 crash). Vanilla flavorization kept: 10/10 launches alive vs 7/10. Landed mercenary/holy-order governments also normalised to feudal (`docs/DECISIONS.md`).
 - 1 scripted test fails: ruler-holds-capital invariant (2205/2208 rulers). Playtest 2 confirmed table and bookmarks; found nakedness (fixed), CK2-named traits (fixed), fresh-game crash on unpause (fixed 2026-09-09). Seen in game headless (camera probe): terrain paint, colormap tint, sea floor, trees, settlement positions (builds 8–9). Not yet seen: heightmap detail at close zoom, CK2 port seeds.

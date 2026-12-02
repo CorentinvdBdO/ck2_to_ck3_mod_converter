@@ -42,3 +42,4 @@ docs/evidence/baronies/*.png
 !docs/evidence/baronies/d_baldurs_gate.png
 docs/evidence/barony_sheets.log
 docs/evidence/map_baronies_full.log
+/build

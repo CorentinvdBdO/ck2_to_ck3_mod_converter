@@ -23,7 +23,7 @@ level" is that median minus `ck3_water_level`, divided by 277.0125 (one CK2
 8-bit quantisation step).
 
 Needs a generated mod (`--mod`, default `wt/_out/thay-relief`) for the
-province raster and `docs/evidence/province_id_map.csv` (written by every
+province raster and `build/fae/state/province_id_map.csv` (written by every
 `map` run) for the CK2<->CK3 id and "kind" lookup.
 
 Two outputs:
@@ -78,7 +78,7 @@ def main() -> None:
     ap.add_argument(
         "--mod", default="/home/cvdbdo/git/paradox/ck3/wt/_out/thay-relief"
     )
-    ap.add_argument("--id-map", default=str(ROOT / "docs/evidence/province_id_map.csv"))
+    ap.add_argument("--id-map", default=str(ROOT / "build/fae/state/province_id_map.csv"))
     ap.add_argument("--ring-px", type=int, default=DEFAULT_RING_PX)
     ap.add_argument("--min-risers", type=float, default=DEFAULT_MIN_RISERS)
     ap.add_argument("--out", default=str(ROOT / "docs/evidence/lake_to_land_candidates.csv"))

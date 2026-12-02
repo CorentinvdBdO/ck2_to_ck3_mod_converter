@@ -29,7 +29,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .. import ck2mod, loc_codes
+from .. import ck2mod, ids, loc_codes
+from .. import layers
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..csvloc import CK2_COLUMNS, LocFile, read_ck2_csv
@@ -104,7 +105,7 @@ def _repo_path(value) -> Path | None:
     if not value:
         return None
     path = Path(str(value)).expanduser()
-    return path if path.is_absolute() else REPO_ROOT / path
+    return layers.resolve_repo_path(path)
 
 
 def out_name(prefix: str, stem: str, language: str) -> str:
@@ -149,6 +150,10 @@ class KeyMap:
       ``religions`` lane's ``ADEPT -> ADEPT_plural``: CK3 needs both, and a
       rename would leave the title with no name at all.
 
+    * ``drop`` — the CK2 key is emitted **nowhere** (its target column names
+      the vanilla key whose own text wins). The ``traits`` lane's deduped
+      traits: never emit a localisation for a trait key vanilla defines.
+
     A CK2 key may carry several rows; the text is emitted under every target.
     """
 
@@ -156,9 +161,13 @@ class KeyMap:
     targets: dict[str, tuple[str, ...]] = field(default_factory=dict)
     #: ck2 keys that keep their own name as well (any row said ``copy``).
     keep_source: set[str] = field(default_factory=set)
+    #: ck2 keys that are emitted nowhere (mode ``drop``).
+    dropped: set[str] = field(default_factory=set)
 
     def keys_for(self, key: str) -> tuple[str, ...]:
         """Every CK3 key ``key``'s text goes to (``(key,)`` when unmapped)."""
+        if key in self.dropped:
+            return ()
         targets = self.targets.get(key)
         if not targets:
             return (key,)
@@ -172,7 +181,7 @@ class KeyMap:
 
 #: ``mode`` column values. Default is ``rename`` so the pre-existing
 #: two-column tables keep behaving as they did.
-KEY_MAP_MODES = ("rename", "copy")
+KEY_MAP_MODES = ("rename", "copy", "drop")
 
 
 def read_key_map(path: Path) -> KeyMap:
@@ -197,6 +206,9 @@ def read_key_map(path: Path) -> KeyMap:
                     f"{path}: {source} -> {target}: mode must be one of "
                     f"{', '.join(KEY_MAP_MODES)}, not {mode!r}"
                 )
+            if mode == "drop":
+                key_map.dropped.add(source)
+                continue
             if target != source:
                 existing = key_map.targets.get(source, ())
                 if target not in existing:
@@ -231,6 +243,8 @@ class Plan:
     #: key: renames plus the extra ``copy`` targets.
     renamed: int = 0
     vanilla_skipped: int = 0
+    #: Every key CK3 itself localises (empty unless `skip_vanilla_collisions`).
+    vanilla_keys: set[str] = field(default_factory=set)
     report: loc_codes.Report = field(default_factory=loc_codes.Report)
 
 
@@ -278,6 +292,10 @@ def build(ctx: Context, config: LocConfig) -> Plan:
                 "is missing; run scripts/build_ck3_vanilla_loc_keys.py"
             )
 
+    plan.vanilla_keys = vanilla
+    if not vanilla and config.vanilla_keys and config.vanilla_keys.is_file():
+        # Name tokens are skipped against vanilla whatever `skip_vanilla_collisions` says.
+        plan.vanilla_keys = read_vanilla_keys(config.vanilla_keys)
     for language in plan.languages:
         per_file: list[tuple[str, dict[str, str]]] = []
         for loc, path in zip(files, paths):
@@ -322,6 +340,27 @@ def run(ctx: Context) -> StepResult:
     name_loc: dict[str, str] = dict(
         ctx.data.get("cultures", {}).get("name_loc", {})
     )
+    # Character `name =` values are loc keys too (step `characters`).
+    name_loc.update(ctx.data.get("characters", {}).get("name_loc", {}))
+    # A token vanilla already localises (`Aki`, `Bjorn`: 4,251 of ours,
+    # `Duplicate localization key` x 4,247 in build 26) is defined once, by
+    # vanilla; our own spelling of the 26 that differ (`Bjorn` -> "Bjoern")
+    # is not worth a duplicate-key error per language.
+    name_loc = {k: v for k, v in name_loc.items() if k not in plan.vanilla_keys}
+    # A name list needs its own display key (`culture_name_lists.cpp:174 Missing
+    # loc for name_list_fae_X`, 5 in build 27): CK2 names the culture in a CSV
+    # row keyed by the culture id, and five Faerun cultures (the monster ones)
+    # have no row. Fall back to the CK2 id spelled out ("undead_dwarf" ->
+    # "Undead Dwarf"); a CK2 row, when there is one, always wins.
+    defined = {k for _stem, entries in plan.per_language.get("english", ()) for k in entries}
+    fallback = {}
+    for culture_id in sorted(ctx.data.get("cultures", {}).get("cultures", {})):
+        key = ids.name_list_id(ctx.config.prefix, culture_id)
+        if key not in defined and key not in name_loc and key not in plan.vanilla_keys:
+            fallback[key] = culture_id.replace("_", " ").title()
+    name_loc.update(fallback)
+    if fallback:
+        ctx.info(f"{len(fallback)} name-list display keys from the culture id: {', '.join(fallback)}")
     if not name_loc:
         ctx.warn(
             "no name-list tokens from step `cultures` in this pass; "
@@ -374,7 +413,7 @@ def run(ctx: Context) -> StepResult:
     # a CK2 loc key this step ports verbatim, and the events step reports how
     # many of the keys it emits have no text behind them
     # (docs/step_events.md §6). English only - it is the one language Faerûn
-    # fills on 100 % of rows (configs/faerun.toml).
+    # fills on 100 % of rows (addons/faerun/config.toml).
     ctx.data["loc"] = {
         "keys": frozenset(
             key

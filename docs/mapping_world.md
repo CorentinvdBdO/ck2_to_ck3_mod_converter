@@ -1,4 +1,4 @@
-# World-data mapping: CK2 → CK3 1.19
+# World-data mapping: CK2 → CK3 1.19 (governments: 1.21, see below)
 
 Field-level reference for the `titles-history`, `characters` and `cultures-religions` lanes.
 Written so those lanes do **not** have to re-open the game files. Companion tables:
@@ -7,7 +7,7 @@ Written so those lanes do **not** have to re-open the game files. Companion tabl
 |---|---|---|
 | `mappings/culture_fields.csv` | 53 | CK2 `common/cultures` → CK3 `common/culture/{cultures,pillars,traditions,name_lists}` |
 | `mappings/religion_fields.csv` | 78 | CK2 `common/religions` → CK3 `common/religion/*_types`, incl. the flag→doctrine decision table and the minimal valid faith |
-| `mappings/government_map.csv` | 21 | the 19 Faerûn governments → the 18 CK3 1.19 governments |
+| `mappings/government_map.csv` | 21 | the 19 Faerûn governments → the 21 CK3 1.21 governments (§Governments on 1.21) |
 | `mappings/title_fields.csv` | 75 | CK2 `common/landed_titles`, `history/titles`, `history/provinces` → CK3 equivalents |
 | `mappings/character_fields.csv` | 60 | CK2 `history/characters`, `common/dynasties`, `common/bookmarks` → CK3 equivalents |
 
@@ -227,6 +227,37 @@ prefixes so a later grep can find and delete every one of them.
     EK2 in 2 of 31. There are 1360 reusable `ce_*.dds` colored emblems against 24 textured ones, so
     Faerûn's 3455 flag `.tga` files should be decomposed into `pattern` + `colored_emblem` combinations
     (or given placeholder CoAs, as EK2 does in `90_placeholder_titles.txt`).
+
+## Governments on 1.21
+
+`verified` against the 1.21.0.3 install, lane `governments-121`.
+
+- **21 governments** in `common/governments` (`00_government_types.txt`, `01_japan_*`, `02_theocratic_*`); new
+  since 1.19: `ecclesiastical_government`, `merchant_government`, `monastic_holy_order_government`, `wanua_government`.
+  `scripts/check_governments.py` (in `ci/checks.sh`) pins `tables.VANILLA_GOVERNMENTS` to the install both ways and
+  resolves every government, law and holding id the converter can emit (`MISSES: 0`).
+- **No DLC fallback** (user decision 2026-12-01): CK2 theocracy rows -> `theocracy_government`, republic and merchant
+  republic -> `republic_government`, emitted as is. Nothing in `common/governments` carries a `has_*_dlc_trigger` for
+  these; the faith gate is `theocratic_lay_clergy_trigger`. `ck3_dlc_gate` stays `none` for them.
+- **What each one wants** (`primary_holding` / `valid_holdings`, a ruler holds those directly): theocracy `church_holding`
+  / castle, tribal, nomad, herder, temple_citadel; republic `city_holding` / castle, temple_citadel; feudal `castle_holding`
+  / temple_citadel; tribal `tribal_holding` / castle, temple_citadel; clan `castle_holding` / temple_citadel; landless
+  adventurer and merchant: all five. So a theocracy holder sits on a temple (`church_holding`) capital and a republic holder
+  on a `city_holding` one; the converter derives the first (`step_titles.md` rule 9) and the check script proves both.
+- **Succession laws** (`common/laws/00_succession_laws.txt`): `city_succession_law` is **barony-only** (`:1056`); a county-or-
+  higher republic uses `republican_elective_succession_law` (liege itself or non-republic) or
+  `republican_appointment_succession_law` (republic liege), and both start by themselves (`should_start_with`), which is why
+  vanilla's `d_commune_*` titles in `history/titles/02_communes.txt` carry only `government = republic_government`. Realm laws
+  `republic_type_*` / `republic_tier_*` / `republic_assembly_*` (`04_republic_laws.txt`) are set in game, not in history.
+- **Where vanilla puts a government** (`history/titles`, 1.21 install): on counties and above (7026 of 7981 lines on `c_`, 3 on a `b_`); republic
+  301 counties / 26 duchies / 3 kingdoms, ecclesiastical 124 / 6 / 1, `theocracy_government` twice (`c_gaya`, `c_rajrappa`),
+  `merchant_government` 1519 times on landless `c_merchant_*` county titles, `landless_adventurer_government` on duchy-tier
+  `d_laamp_*` landless titles.
+- **Revised by lane `landless-titles-121`** (`docs/step_landless_titles.md`): holy-order titles are `title_type_holy_order` and are
+  created as real holy orders at game start (9 of 20); patrician families are `c_merchant_*` landless counties (161, 150
+  `merchant_government` + 11 `republic_government`); `e_pirates` is `d_laamp_pirates`; landed mercenary titles stay feudal because
+  1.21 has no landed mercenary government (companies are engine-spawned, named from the culture's `mercenary_names`, which now carry
+  the 135 CK2 band names).
 
 ## Re-running verification
 

@@ -3,7 +3,7 @@
 
 Matters because the generated mod *replaces* `common/culture/cultures`,
 `common/culture/name_lists` and the three `common/religion/*_types` folders
-(configs/faerun.toml `replace_paths`) but only *adds to*
+(addons/faerun/config.toml `replace_paths`) but only *adds to*
 `common/culture/pillars`, `common/culture/traditions`, `common/ethnicities` and
 `common/modifier_definition_formats`. A collision is harmless in a replaced
 folder and fatal (duplicate definition) in an additive one.
@@ -62,7 +62,7 @@ def ck3_faith_ids(game: Path) -> set[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/faerun.toml")
+    ap.add_argument("--config", default="addons/faerun/config.toml")
     args = ap.parse_args()
     cfg = Config.load(Path(args.config))
 

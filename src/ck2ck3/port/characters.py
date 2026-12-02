@@ -28,6 +28,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .. import nametokens
 from ..pdx import Block, Document, Item, Node
 from ..pdx.tokens import Date
 from ..traits import TraitConflicts
@@ -81,7 +82,9 @@ class CharacterPort:
     """Converts character blocks; accumulates counts, drops and facts."""
 
     tables: Tables
-    prefix: str = "fae"
+    prefix: str = field(kw_only=True)
+    #: mod name for generated comments (`[mod] short_name`)
+    label: str = field(kw_only=True)
     report: PortReport = field(default_factory=PortReport)
     facts: dict[str, CharacterFacts] = field(default_factory=dict)
     #: CK2 id -> CK3 id, handed to the titles-history lane through ``ctx.data``.
@@ -93,6 +96,13 @@ class CharacterPort:
     #: ending up with a conflicting pair after a vanilla-table dedupe
     #: (docs/step_traits.md rule 3). ``None`` disables the check.
     conflicts: TraitConflicts | None = None
+    #: ``{token: literal}`` for every name already a loc key (the `cultures`
+    #: step's name-list tokens), extended in place with each character name this
+    #: port tokenises. Shared so one literal keeps one token everywhere
+    #: (:mod:`ck2ck3.nametokens`).
+    name_tokens: dict[str, str] = field(default_factory=dict)
+    #: ``{token: literal}`` of the names this port added (the loc to write).
+    name_loc: dict[str, str] = field(default_factory=dict)
     _current_date: tuple[int, int, int] | None = None
     _current_ck2_id: str | None = None
 
@@ -257,7 +267,7 @@ class CharacterPort:
         if rule.form in WRAPPED_FORMS:
             emitted = self._shape(node, rule, facts, level=level)
             if emitted is None:
-                self._drop(out, node, level, _value_reason(rule))
+                self._drop(out, node, level, _value_reason(rule, self.label))
                 return
             if emitted.key == "set_immortal_age":
                 # CK2 `immortal_age = N` makes the character immortal with the
@@ -280,7 +290,7 @@ class CharacterPort:
 
         emitted = self._shape(node, rule, facts, level=level)
         if emitted is None:
-            self._drop(out, node, level, _value_reason(rule))
+            self._drop(out, node, level, _value_reason(rule, self.label))
             return
         out.add(carry_comments(node, emitted))
         self._note_fact(node, rule, facts)
@@ -329,7 +339,7 @@ class CharacterPort:
             return
         emitted = self._shape(node, rule, facts, level="effect")
         if emitted is None:
-            self._drop(out, node, "effect", _value_reason(rule))
+            self._drop(out, node, "effect", _value_reason(rule, self.label))
             return
         out.add(carry_comments(node, emitted))
         self._note_fact(node, rule, facts)
@@ -347,14 +357,27 @@ class CharacterPort:
             if key == "name" and isinstance(value, str) and not value.strip():
                 # 54 Faerûn characters have a blank name: 52 write `name = " "`
                 # (the Yikarians) and 2 write `name = ""`. CK3 *requires*
-                # `name`, so dropping it turns a tiger warning into a load
-                # error; the blank value is kept verbatim and flagged instead.
+                # `name` and a name is a loc key, so the blank gets one key
+                # whose text is a single space: it displays exactly as CK2 did,
+                # and `Missing loc for name ' '` goes away.
+                token = f"{self.prefix}_blank_name"
+                self.name_loc[token] = " "
                 self.report.warn(
-                    "CK2 character has a blank name; kept verbatim "
-                    "because CK3 requires the field (needs a human or an "
-                    "overrides row)"
+                    "CK2 character has a blank name; mapped to a blank-text "
+                    "loc key (needs a human or an overrides row)"
                 )
                 self.report.counts["empty_names"] += 1
+                return Node(key=key, value=token)
+            if key == "name" and isinstance(value, str) and value.strip():
+                # A CK3 `name` is a localisation key, not a display string
+                # (`Missing loc for name 'X' for character` x 7,830 in build 26).
+                literal = value.strip().strip('"').strip()
+                (token,) = nametokens.tokenise([value], self.name_tokens) or (None,)
+                if token is not None:
+                    if token not in self.name_loc and self.name_tokens[token] == literal:
+                        self.name_loc[token] = literal
+                    self.report.counts["names_tokenised"] += 1
+                    return Node(key=key, value=token)
             return Node(key=key, value=value, quoted_value=node.quoted_value)
         if form == "char_ref":
             return Node(key=key, value=self._ref(value))
@@ -554,14 +577,15 @@ VALUE_REASONS = {
     ),
     "nickname": (
         "nickname has no CK3 id in mappings/nicknames.csv; "
-        "Faerun defines it in its own common/nicknames"
+        "{mod} defines it in its own common/nicknames"
     ),
     "char_modifier": "CK2 modifier block has no `name`",
 }
 
 
-def _value_reason(rule: KeyRule) -> str:
-    return VALUE_REASONS.get(rule.form, rule.note or "value has no CK3 equivalent")
+def _value_reason(rule: KeyRule, mod: str) -> str:
+    reason = VALUE_REASONS.get(rule.form, rule.note or "value has no CK3 equivalent")
+    return reason.replace("{mod}", mod)
 
 
 def _looks_like_scope(node: Node) -> bool:
@@ -573,9 +597,9 @@ def _looks_like_scope(node: Node) -> bool:
 
 
 # -- module-level convenience ---------------------------------------------
-def convert_character(node: Node, tables: Tables, prefix: str = "fae") -> Node:
+def convert_character(node: Node, tables: Tables, prefix: str, label: str) -> Node:
     """Convert a single character block with a throwaway port (for tests)."""
-    return CharacterPort(tables=tables, prefix=prefix).convert_character(node)
+    return CharacterPort(tables=tables, prefix=prefix, label=label).convert_character(node)
 
 
 def convert_character_file(
@@ -603,10 +627,10 @@ def convert_character_file(
     return block
 
 
-def output_name(ck2_name: str, prefix: str = "fae") -> str:
+def output_name(ck2_name: str, prefix: str) -> str:
     """CK2 file name -> CK3 file name, keeping the id range readable.
 
-    >>> output_name("1-1000 Miscellaneous.txt")
+    >>> output_name("1-1000 Miscellaneous.txt", "fae")
     'fae_1-1000_miscellaneous.txt'
     """
     stem = Path(ck2_name).stem

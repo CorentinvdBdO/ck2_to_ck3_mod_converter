@@ -26,7 +26,8 @@ from dataclasses import dataclass, field
 
 from ..pdx import Block, Date, Node, write
 from .ck2read import TIER_BY_PREFIX, Ck2CharacterStub, Ck2TitleHistory
-from .tables import GovernmentChoice, map_succession_laws
+from . import landless
+from .tables import ENGINE_GOVERNMENTS, GovernmentChoice, map_succession_laws
 from .text import Lines, slug, tail
 
 #: A live CK3 title that no CK2 file gives a history still needs an entry:
@@ -152,10 +153,27 @@ class HistoryConfig:
     dead_titles: Mapping[str, str] = field(default_factory=dict)
     #: title -> holder timeline, from :func:`holder_spans`.
     spans: Spans = field(default_factory=dict)
-    prefix: str = "fae"
+    prefix: str = field(kw_only=True)
     #: county-capital baronies: CK3 executes their history on the county and
     #: logs "Trying to execute history in b_x capital barony title" otherwise.
     capital_baronies: frozenset[str] = frozenset()
+    #: title id -> ``landless.FAMILY`` / ``ORDER`` / ``ADVENTURER``.
+    kind_of: Mapping[str, str] = field(default_factory=dict)
+    #: the bookmark; a camp's government/law/effect ride on the block of the
+    #: holder it starts with.
+    bookmark: Date | None = None
+
+
+#: vanilla's own history of a landless adventurer (`history/titles/01_laamp_titles.txt`),
+#: plus the camp purpose a mercenary band means (`common/laws/00_realm_laws.txt:896`).
+CAMP_HISTORY: tuple[str, ...] = (
+    "succession_laws = { landless_adventurer_succession_law }",
+    "effect = {",
+    "\tcreate_landless_adventurer_title_history_effect = yes",
+    "\tset_variable = { name = adventurer_creation_reason value = flag:historical }",
+    "\tholder ?= { add_realm_law = camp_purpose_mercenaries }",
+    "}",
+)
 
 
 def _stamp(date: Date) -> str:
@@ -188,15 +206,29 @@ class _TitleWriter:
         blocks.sort(key=lambda item: (item[0].year, item[0].month, item[0].day))
 
         government = self.cfg.government.get(title)
+        kind = self.cfg.kind_of.get(title)
         government_written = False
+        camp_block = self._camp_block(title, blocks) if kind == landless.CAMP else None
         out.line(0, f"{title} = {{")
         if government:
             out.comment(1, f"government derived: {government.reason}")
         for date, nodes in blocks:
             body = Lines()
             has_holder = self._date_block(title, date, nodes, body)
-            if has_holder and government and not government_written:
+            if kind == landless.CAMP:
+                if date is camp_block and government:
+                    body.line(0, f"government = {government.government}")
+                    for line in CAMP_HISTORY:
+                        body.line(0, line)
+            elif (
+                has_holder
+                and government
+                and not government_written
+                and government.government not in ENGINE_GOVERNMENTS
+            ):
                 body.line(0, f"government = {government.government}")
+                if kind == landless.FAMILY:
+                    body.line(0, "succession_laws = { noble_family_succession_law }")
                 government_written = True
             text = body.text().rstrip("\n")
             if not text:
@@ -208,15 +240,48 @@ class _TitleWriter:
             out.line(1, "}")
         out.line(0, "}")
 
+    def _camp_block(self, title: str, blocks: list) -> Date | None:
+        """The date of the last block at or before the bookmark that names a real holder."""
+        chosen = None
+        for date, nodes in blocks:
+            if self.cfg.bookmark is not None and _before(self.cfg.bookmark, date):
+                break
+            if any(n.key == "holder" and str(n.value) not in ("0", "-1") for n in nodes):
+                chosen = date
+        return chosen
+
     def _date_block(
         self, title: str, date: Date, nodes: list[Node], out: Lines
     ) -> bool:
         laws: list[str] = []
         has_holder = False
+        kind = self.cfg.kind_of.get(title)
         for node in nodes:
             key = node.key
             value = node.value
-            if key == "holder":
+            if kind == landless.ORDER and key in ("holder", "liege", "de_jure_liege"):
+                out.comment(
+                    0,
+                    f"CK2 {key} = {self._short(value)}: a holy order is created at game "
+                    "start by common/holy_orders (steps.holy_orders), never held from history",
+                )
+            elif key == "liege" and kind == landless.CAMP:
+                # every one of vanilla's 72 laamp titles is `liege = 0`
+                out.comment(0, f"CK2 liege = {value} dropped: an adventurer camp is independent")
+                out.line(0, "liege = 0")
+            elif (
+                key == "liege"
+                and kind == landless.FAMILY
+                and (self.cfg.government.get(title) or GovernmentChoice("", "")).government
+                != "republic_government"
+            ):
+                # vanilla's stand-alone merchant families have no liege (51 of 289)
+                out.comment(
+                    0,
+                    f"CK2 liege = {value} dropped: a merchant_government family has no "
+                    "liege in vanilla, only a republic one does",
+                )
+            elif key == "holder":
                 has_holder = True
                 out.line(0, self._holder(title, date, node))
             elif key == "liege":
@@ -276,6 +341,14 @@ class _TitleWriter:
                 self.result.warnings.append(
                     f"{title} {_stamp(date)}: unmapped CK2 key {key}"
                 )
+        if laws and kind == landless.FAMILY:
+            for law in laws:
+                out.comment(0, f"CK2 law = {law}: a merchant family uses noble_family_succession_law")
+            laws = []
+        if laws and kind in (landless.ORDER, landless.CAMP):
+            for law in laws:
+                out.comment(0, f"CK2 law = {law}: the CK3 title type sets the laws (holy order: engine; camp: landless_adventurer_succession_law)")
+            laws = []
         if laws:
             government = self.cfg.government.get(title)
             mapping = map_succession_laws(
@@ -302,7 +375,7 @@ class _TitleWriter:
         raw = str(node.value)
         comment = f"\t{tail(node.trailing_comment).strip()}" if node.trailing_comment else ""
         if raw in ("0", "-1"):
-            if title[:2] in ("b_", "c_"):
+            if title[:2] in ("b_", "c_") and self.cfg.kind_of.get(title) != landless.FAMILY:
                 # CK3: "Land associated barony/county X is given a null holder
                 # (ie. it's set to be destroyed)" - a land title cannot be unheld.
                 return f"# CK2 holder = 0 at {_stamp(date)}: land titles cannot be unheld in CK3{comment}"
@@ -312,7 +385,7 @@ class _TitleWriter:
             self.result.warnings.append(
                 f"{title} {_stamp(date)}: holder {raw} is not in CK2 history/characters"
             )
-            if title[:2] in ("b_", "c_"):
+            if title[:2] in ("b_", "c_") and self.cfg.kind_of.get(title) != landless.FAMILY:
                 return f"# CK2 holder = {raw} at {_stamp(date)}: no such character, land title left to the game"
             return f"holder = 0\t# CK2 holder = {raw}, no such character"
         if stub.birth and _before(date, stub.birth):
@@ -420,7 +493,7 @@ def render(
             out.line(2, "holder = 0")
         else:
             out.comment(2, "no CK2 history: a county cannot be unheld, the game assigns a holder")
-        if government:
+        if government and government.government not in ENGINE_GOVERNMENTS:
             out.line(2, f"government = {government.government}")
         out.line(1, "}")
         out.line(0, "}")

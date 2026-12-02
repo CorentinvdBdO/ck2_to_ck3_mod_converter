@@ -41,7 +41,7 @@ from ck2ck3.map.heightmap_detail import (  # noqa: E402
     _interior_patch_spectrum,
 )
 
-VANILLA_KM_PER_PX = 1.4839  # configs/faerun.toml [map.scale] vanilla_km_per_px
+VANILLA_KM_PER_PX = 1.4839  # addons/faerun/config.toml [map.scale] vanilla_km_per_px
 WATER_LEVEL = 4883
 
 

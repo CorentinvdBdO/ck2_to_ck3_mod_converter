@@ -206,7 +206,7 @@ a second, so the check is cheap. **This helper should be promoted out of
   directory", retries the parent and carries on — but scripts should pass the
   root.
 - `replace_path = "history"` is **rejected**: "So replace_path = history is not
-  useful, you should replace the paths under it." `configs/faerun.toml` lists
+  useful, you should replace the paths under it." `addons/faerun/config.toml` lists
   both `history` and `history/characters`; the `history` entry has to go.
   Not this lane's file to change — flagged for the coordinator.
 - **ck3-tiger 1.19.0 bug, minimal reproducer**: an *empty string* value makes

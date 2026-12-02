@@ -136,7 +136,7 @@ def render_before_after(mod: Path) -> None:
 
 def render_seed_moves() -> None:
     """Baronies whose seed source is port_position: docs/step_map_paint.md table."""
-    ev = REPO / "docs" / "evidence" / "barony_set.csv"
+    ev = REPO / "build" / "fae" / "state" / "barony_set.csv"
     if not ev.exists():
         print(f"skip: {ev} not found (run the map step first)")
         return

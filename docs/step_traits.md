@@ -2,7 +2,7 @@
 
 Owns `common/traits` and `gfx/interface/icons/traits` in the generated mod.
 Code: `src/ck2ck3/traits/` (decisions) + `src/ck2ck3/steps/traits.py` (wiring).
-Run: `uv run ck2ck3 --config configs/faerun.toml --steps traits`.
+Run: `uv run ck2ck3 --config addons/faerun/config.toml --steps traits`.
 Tables for other lanes: `uv run scripts/build_trait_tables.py`.
 
 ## Counts (`verified` 2026-09-08, Faerûn @ current clone, after the traits-remap lane)
@@ -108,7 +108,7 @@ this order:
   `sex_appeal_opinion 30` = CK3 `attraction_opinion 30`).
 * **exact id match** against CK3 1.19 `common/traits/00_traits.txt` for the 213
   Faerûn traits that neither `vanilla_traits.csv` nor
-  `docs/evidence/faerun_custom_traits.csv` classifies — CK2-vanilla traits that
+  `addons/faerun/mappings/mod_trait_treatment.csv` classifies — CK2-vanilla traits that
   live in `02_traits.txt`, `04_battle_scars_and_tattoos_traits.txt`, … 38 of
   them match (`administrator`, `giant`, `immortal`, `one_eyed`, `scarred`,
   `viking`, …) and are deduped with status `exact_id`; the other 175 are ported.
@@ -148,7 +148,7 @@ conflict as CK2 ids but are as CK3 ones — e.g. a character with both `cruel`
 and `kind` (unlikely, but not forbidden in CK2) would get `sadistic` and
 `compassionate`, which CK3 declares mutual `opposites`. `ck2ck3.traits.conflicts`
 reads CK3's own `opposites`/`group`/`level` fields from
-`common/traits/*.txt` of the install named by `configs/faerun.toml`
+`common/traits/*.txt` of the install named by `addons/faerun/config.toml`
 `ck3_game`, and `CharacterPort._convert_trait_key` checks every accepted
 trait against the character's traits so far, in CK2 declaration order:
 
@@ -173,7 +173,7 @@ CK3 id — `absent`×2, `creature_human`×2, `trickster`+another id both →
 lists as its opposite).
 
 ### 4. Classification
-`docs/evidence/faerun_custom_traits.csv` (from
+`addons/faerun/mappings/mod_trait_treatment.csv` (from
 `scripts/classify_faerun_traits.py`) says `port` (108), `race_trait` (117) or
 `comment` (867). `comment` traits are written to
 `common/traits/fae_traits_unported.txt` through the writer's comment mode, so
@@ -304,7 +304,7 @@ Re-run `verified` 2026-09-08 after the map-to-existing-trait policy (400 traits)
 
 Reproduce: run the step into a throwaway folder, drop a two-line
 `descriptor.mod` in it and point the validator at it —
-`uv run ck2ck3 --config configs/faerun.toml --steps traits --out /tmp/t` then
+`uv run ck2ck3 --config addons/faerun/config.toml --steps traits --out /tmp/t` then
 `scripts/validate_output_mod.sh /tmp/t docs/evidence/tiger_traits.txt`.
 
 Errors that earlier iterations produced and how they were removed: 147
@@ -366,3 +366,5 @@ Fury"` → rule 6), 1 `modifiers` (see open question 2).
     (`assumed`, its known-fields schema is missing the key), not a converter
     bug — rule 2's output is correct CK3 syntax the engine already accepts
     from its own files.
+
+> Update 2026-12-01: `approx` is now `nearest`, and the 7 `drop` rows are `nearest` too (0 `drop` rows remain); the table, counts and rationale per row are in `docs/mapping_traits_nearest.md`. The counts quoted above are the 2026-09-08 ones.

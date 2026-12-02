@@ -102,7 +102,7 @@ def crop_all(arrays, ys: slice, xs: slice):
 
 
 #: variants to ablate, each a dict of HeightmapDetailConfig overrides on top
-#: of the real shipped config (configs/faerun.toml [map] heightmap_detail_*)
+#: of the real shipped config (addons/faerun/config.toml [map] heightmap_detail_*)
 VARIANTS: dict[str, dict] = {
     "shipped": {},
     "no_wall_spread": dict(wall_spread_enabled=False),
@@ -118,12 +118,12 @@ VARIANTS: dict[str, dict] = {
 
 
 def _shipped_cfg() -> dict:
-    """The real `configs/faerun.toml [map] heightmap_detail_*` values, at
+    """The real `addons/faerun/config.toml [map] heightmap_detail_*` values, at
     `resolution_factor = 1` (the crop harness scales them itself, the same
     way `ck2ck3.map.build` does -- see `main()`)."""
     import tomllib
 
-    raw = tomllib.loads((ROOT / "configs/faerun.toml").read_text("utf-8"))
+    raw = tomllib.loads((ROOT / "addons/faerun/config.toml").read_text("utf-8"))
     from ck2ck3.map.config import heightmap_detail_config
     cfg = heightmap_detail_config(raw.get("map", {}))
     return cfg

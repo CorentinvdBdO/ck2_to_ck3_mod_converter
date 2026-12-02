@@ -43,7 +43,7 @@ pytestmark = [
 
 @pytest.fixture(scope="module")
 def dynasties() -> tuple[DynastyPort, list[Block]]:
-    port = DynastyPort()
+    port = DynastyPort(prefix="fae")
     blocks = []
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -54,7 +54,7 @@ def dynasties() -> tuple[DynastyPort, list[Block]]:
 
 @pytest.fixture(scope="module")
 def characters() -> tuple[CharacterPort, list[Block], float]:
-    port = CharacterPort(tables=load_tables())
+    port = CharacterPort(tables=load_tables(), prefix="fae", label="Faerun")
     blocks = []
     started = time.monotonic()
     with warnings.catch_warnings():

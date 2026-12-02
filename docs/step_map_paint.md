@@ -28,7 +28,7 @@ hard palette edges do not read as pixel art.
 | added runtime, `map` step | ~5 s of the step's ~60 s | `verified` (see §5) |
 | two runs → byte-identical TGA pair | yes | `verified`, sha256 match |
 
-Reproduce: `uv run ck2ck3 --config configs/faerun.toml --steps map` (writes
+Reproduce: `uv run ck2ck3 --config addons/faerun/config.toml --steps map` (writes
 into `[output] mod_dir`), then `uv run python
 scripts/render_map_paint_evidence.py` for the before/after crop and the seed
 table (`docs/evidence/map_paint/`).
@@ -171,7 +171,7 @@ for the next total conversion.
 
 ## 5. Config keys
 
-All under `[map]` in `configs/faerun.toml`:
+All under `[map]` in `addons/faerun/config.toml`:
 
 | key | default | meaning |
 |---|---|---|
@@ -343,7 +343,7 @@ claudespace/scripts/ck3_soak.sh faerun_ck2_to_ck3_converted \
   --extra /home/cvdbdo/git/paradox/ck3/wt/_out/paint_variants/tga_rle_0p5
 ```
 
-### 8.7 New `[map]` keys (`configs/faerun.toml`)
+### 8.7 New `[map]` keys (`addons/faerun/config.toml`)
 
 | key | default | meaning |
 |---|---|---|
@@ -484,7 +484,7 @@ for three regions in canvas pixels (8320x6784, top-down y):
 |---|---|---|
 | Sword Coast (Waterdeep-Baldur's Gate) | 2080, 940, 2048, 2048 | reused from `scripts/render_map_paint_evidence.py` (lane `map-paint-seeds`) |
 | Anauroch | 2297, 43, 2048, 2048 | centroid of the largest connected "desert"-terrain blob in the *north* half of the canvas (`scipy.ndimage.label`; several disconnected deserts exist, the northern one matches Anauroch's lore geography) |
-| Spine of the World | 1405, 0, 2048, 1024 | the exact province named "Spine of the World" in `docs/evidence/province_id_map.csv` (CK3 id 4056, rgb (161,200,228)), a far-north `impassable_mountains` range |
+| Spine of the World | 1405, 0, 2048, 1024 | the exact province named "Spine of the World" in `build/fae/state/province_id_map.csv` (CK3 id 4056, rgb (161,200,228)), a far-north `impassable_mountains` range |
 
 Each PNG is quantised and resized to stay under 400 KB (`verified`: 328/328/138 KiB).
 These are **not** a substitute for an in-game look — no game shader, lighting
@@ -626,22 +626,22 @@ off (`keep_codes_tgt`), since both passes now share it.
 
 **Bug found and fixed: the `[map] colormap` toggle was dead.**
 `src/ck2ck3/steps/map.py::_map_config` — the function that turns
-`configs/faerun.toml`'s `[map]` table into a `MapConfig` for the real CLI
+`addons/faerun/config.toml`'s `[map]` table into a `MapConfig` for the real CLI
 pipeline — never read `colormap`/`colormap_scale`/`colormap_mips` at all, so
-`configs/faerun.toml`'s `colormap = false` (set by the coordinator after
+`addons/faerun/config.toml`'s `colormap = false` (set by the coordinator after
 §9.6) was **silently ignored**: every real run kept using the `MapConfig`
 dataclass default (`colormap: bool = True`) and painted the broken CK2
 resample regardless of the toml. `ck2ck3.map.config.load` (the
 standalone-TOML entry point, `python -m ck2ck3.map.build`) already read it
 correctly — only the CLI-facing builder was missing it. `verified` by
-toggling `[map] colormap` in `configs/faerun.toml` before and after the fix
+toggling `[map] colormap` in `addons/faerun/config.toml` before and after the fix
 and checking whether `gfx/map/terrain/colormap.dds` appeared in a real run's
 output: before the fix it appeared regardless of the toml value; after,
 `false` correctly skips it (54 files instead of 55) and `true` writes it.
 Fixed alongside adding the two new keys (`colormap_tints_csv`,
 `colormap_blur_sigma`) so they are not born with the same bug.
 
-**Numbers, real Faerûn run** (`uv run ck2ck3 --config configs/faerun.toml
+**Numbers, real Faerûn run** (`uv run ck2ck3 --config addons/faerun/config.toml
 --out <dir> --steps map`, `scripts/verify_colormap_land_water.py <out
 dir>`):
 
@@ -876,7 +876,7 @@ Cypress appears at all, and peaks in band 4 at 10.2 % against vanilla's own
 them, **the four existing `[map] trees*` keys turned out to have the
 `colormap = false` bug too**: `_map_config` never read `trees`, `trees_csv`,
 `trees_seed` or `trees_density_per_px` at all, so `[map] trees = false` in
-`configs/faerun.toml` would have been a silent no-op. All nine keys are now
+`addons/faerun/config.toml` would have been a silent no-op. All nine keys are now
 read there and pinned by
 `tests/test_map_tree_mix.py::test_cli_config_builder_reads_the_tree_keys`.
 
@@ -889,7 +889,7 @@ forcing a region's species is one obvious edit.
 ```
 uv run scripts/measure_vanilla_tree_mix.py          # -> docs/evidence/vanilla_tree_mix.csv
 uv run scripts/build_tree_mix_csv.py                # -> mappings/tree_mix.csv
-PYTHONPATH=$PWD/src uv run ck2ck3 --config configs/faerun.toml --steps map --out <dir>
+PYTHONPATH=$PWD/src uv run ck2ck3 --config addons/faerun/config.toml --steps map --out <dir>
 uv run --with matplotlib python scripts/report_tree_mix.py --before <dir off> --after <dir on>
 ```
 
@@ -1539,7 +1539,7 @@ internal structure.
   Nothing in the report names `detail_index`, `detail_intensity`,
   `relief_paint` or `materials.settings`.
 * paint file sizes (`[map] terrain_paint_format = "tga_rle"`,
-  `terrain_paint_scale = 1.0`, both from `configs/faerun.toml`, unchanged by
+  `terrain_paint_scale = 1.0`, both from `addons/faerun/config.toml`, unchanged by
   this lane): `detail_index.tga` **29 MB** (down from round 2's 46 MB —
   most of the canvas reverted to §10's simpler, more-compressible fill),
   `detail_intensity.tga` **24 MB** — both comfortably under GitHub's

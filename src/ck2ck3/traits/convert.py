@@ -8,7 +8,7 @@ each in `docs/step_traits.md`):
    `mappings/vanilla_traits.csv` (the 112 traits of CK2 `00_traits.txt`) and an
    exact id match against CK3 1.19 `common/traits/00_traits.txt` for every other
    CK2-vanilla trait Faerûn ships.
-2. **Classify.** `docs/evidence/faerun_custom_traits.csv` says `port`,
+2. **Classify.** `addons/faerun/mappings/mod_trait_treatment.csv` says `port`,
    `race_trait` or `comment`. `comment` traits are written as commented blocks.
 3. **Map every key.** Trait properties through `mappings/trait_fields.csv`,
    everything else through `mappings/modifiers.csv` with its `scale`. A `none`
@@ -48,7 +48,6 @@ CK3_BASE_LIFE_EXPECTANCY = 60
 #: localisation lane depends on it) but group names are free identifiers, and
 #: CK3 already uses `kinslayer`, `wounded`, `beauty_good`… as group names
 #: (`game/common/traits/00_traits.txt`), so they must not collide.
-GROUP_PREFIX = "fae_"
 
 #: CK2 booleans that CK3 expresses as a free-form `flag`, per
 #: `mappings/trait_fields.csv` (`note` column names the flag vanilla uses).
@@ -182,7 +181,9 @@ def opposites_cliques(traits: dict[str, Block]) -> list[list[str]]:
     return out
 
 
-def trait_groups(traits: dict[str, Block]) -> dict[str, tuple[str, int]]:
+def trait_groups(
+    traits: dict[str, Block], group_prefix: str
+) -> dict[str, tuple[str, int]]:
     """Map trait id -> (CK3 group name, level).
 
     A mutual-opposites clique (:func:`opposites_cliques`) of at least three
@@ -222,7 +223,7 @@ def trait_groups(traits: dict[str, Block]) -> dict[str, tuple[str, int]]:
     for token, levels in plans:
         name = token if len(claimed[token]) == 1 else levels[0][0]
         for trait, level in levels:
-            out[trait] = (f"{GROUP_PREFIX}{name}", level)
+            out[trait] = (f"{group_prefix}{name}", level)
     return out
 
 

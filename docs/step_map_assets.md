@@ -37,7 +37,7 @@ county without inventing content, and the only barony the CK2 data actually
 identifies is the county capital.
 
 Faerûn: **2120** county-capital baronies out of 3694 CK3 provinces
-(`verified`, `docs/evidence/barony_set.csv`); 2116 have a `positions.txt`
+(`verified`, `build/fae/state/barony_set.csv`); 2116 have a `positions.txt`
 block at all.
 
 The anchor is **slot 0**, the capital/city slot — the one CK2's own binary
@@ -293,7 +293,7 @@ locator_offset_mode   = "median_radius"             # or "median_vector", §2.2
 
 The keys are read in **two** places and both are needed:
 
-* `ck2ck3.map.config.load` — the standalone `configs/faerun_map.toml` entry
+* `ck2ck3.map.config.load` — the standalone `addons/faerun/config_map.toml` entry
   point;
 * `ck2ck3.steps.map._map_config` — the **real CLI**'s config builder.
 
@@ -305,7 +305,7 @@ comment in `src/ck2ck3/steps/map.py`). Proof is
 drives `_map_config` directly and asserts both the explicit values and the
 defaults, plus `test_shipped_faerun_config_turns_the_import_on`.
 
-In `configs/faerun.toml` the keys sit under the **real** `[map]` header line
+In `addons/faerun/config.toml` the keys sit under the **real** `[map]` header line
 (line 66), not under a comment that merely mentions the section — a past bug.
 
 `mappings/locator_offsets.csv` opens with a `#` provenance block;

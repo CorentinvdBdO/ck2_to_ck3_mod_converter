@@ -4,16 +4,16 @@ The converter is one CLI over a registry of steps. Each lane adds a step; the
 CLI, the config and the context are shared and stable.
 
 ```
-uv run ck2ck3 --config configs/faerun.toml               # run the default order
-uv run ck2ck3 --config configs/faerun.toml --dry-run     # report, write nothing
-uv run ck2ck3 --config configs/faerun.toml --steps map,titles
+uv run ck2ck3 --config addons/faerun/config.toml               # run the default order
+uv run ck2ck3 --config addons/faerun/config.toml --dry-run     # report, write nothing
+uv run ck2ck3 --config addons/faerun/config.toml --steps map,titles
 uv run ck2ck3 --list-steps
 uv run -m ck2ck3 --help                                  # same thing
 ```
 
 | flag | meaning |
 |---|---|
-| `--config PATH` | TOML config, default `configs/faerun.toml` |
+| `--config PATH` | TOML config of the mod to convert (required; Faerûn: `addons/faerun/config.toml`) |
 | `--steps a,b` | run these steps in this order; `all` means the default order |
 | `--dry-run` | every step runs and reports, nothing is written or deleted |
 | `--out DIR` | override `[paths] out`, for a throwaway output folder |
@@ -39,7 +39,12 @@ partial run and restore what you did not mean to regenerate.
 
 ## Config keys
 
-Reference file: `configs/faerun.toml`. Relative paths resolve against the
+`[addons] paths = ["..."]` lists the add-on directories layered over the core tables
+(relative to the config file's directory, then the repo root; `"."` is the
+config's own directory). `[mod] short_name` is the name used in generated-file header
+comments (default `[mod] name`). See `docs/architecture_core_addon.md`.
+
+Reference file: `addons/faerun/config.toml`. Relative paths resolve against the
 converter repository root, so the CLI behaves the same from any directory.
 
 | key | type | meaning |
@@ -67,12 +72,12 @@ converter repository root, so the CLI behaves the same from any directory.
 | `loc.unknown_codes` | str | `custom` (default) or `marker`, see `docs/loc_codes.md` |
 | `loc.named_scope` | str | what a reference to a CK2 saved scope becomes: `marker` (default) or `reference` (the chain unchanged). `reference` needs something to run `save_scope_as`, and nothing ports CK2's events yet; an unresolvable scope is a data error in the loc string that crashed game setup (`docs/evidence/game_load_2026-09-08.md`) |
 | `loc.custom_loc` | str | what a CK2 customizable-localisation code becomes: `marker` (default, a visible `<!CK2:…!>`) or `call` (`Custom('name')`). `call` needs `common/customizable_localization`, which nothing emits yet, and a call to a name CK3 does not know is an error per evaluation — it crashed game setup (`docs/evidence/game_load_2026-09-08.md`) |
-| `decisions.provenance` | path | `docs/evidence/decisions_provenance.csv` (lane `events-provenance`'s per-id classification) |
+| `decisions.provenance` | path | `addons/faerun/mappings/decisions_provenance.csv` (lane `events-provenance`'s per-id classification) |
 | `decisions.min_score` | float | a decision's converted keys mapped ÷ total below this get `is_shown = { always = no }`, default `0.6` |
 | `decisions.triggers` / `decisions.effects` | path | `mappings/triggers.csv` / `effects.csv`, overridable for tests |
 | `decisions.evidence` | path | `docs/evidence/decisions_convertibility.csv`, overridable for tests |
 | `events.enabled` | bool | `false` writes no `events/<prefix>_*.txt` at all, default `true` |
-| `events.provenance` | path | `docs/evidence/events_provenance.csv`; only `status = new` rows are ported |
+| `events.provenance` | path | `addons/faerun/mappings/events_provenance.csv`; only `status = new` rows are ported |
 | `events.min_score` | float | an event's converted keys mapped ÷ total below this becomes an inert stub, default `1.0` (`docs/step_events.md` §5) |
 | `events.themes_csv` | path | `mappings/event_themes.csv`, CK2 `picture`/`border` → CK3 `theme` |
 | `events.default_theme` | string | theme for an event whose picture and border are both unlisted, default `default` |
@@ -250,7 +255,7 @@ nothing ports, and the `save_scope_as = ck2_from` the event port owes it.
 Both were deleted, on purpose:
 
 - `convert.py` was a 14-line script with the mod name, the output folder and
-  the map geometry hardcoded. Its four numbers now live in `configs/faerun.toml`
+  the map geometry hardcoded. Its four numbers now live in `addons/faerun/config.toml`
   `[map]`: `dimensions = [8192, 4096]` (the CK3 base map size),
   `scale = 1.4448242187` (`5918/4096`, a 1:1 Faerûn) and `offset = [-146, 26]`
   (the chosen placement of Faerûn on the CK3 canvas). Nothing else was in it.
@@ -269,3 +274,8 @@ No `map_legacy` step was added. `src/map/convert_map.py` still reads
 silently no-ops (`docs/converter_code_assessment.md` §3); wrapping that in a
 step would have registered a step that cannot work. Lane `map-physical` owns
 `src/map/` and adds the real `map` step.
+
+## Regen helpers (integration lane `int-121-b`)
+
+- `scripts/clean_step_outputs.py --config <toml> --steps a,b [--list]` deletes (or lists) the `OUTPUTS` paths of the given steps in the output mod, so a regen leaves no file no step writes any more. Refuses `map` and `clean`.
+- `scripts/regen_nonmap_and_test.sh [--soak SECS] [--errlog DEST]` is the one regen + checks + `ck3_test.sh --headless` (+ `ck3_soak.sh`) pipeline, all under `flock /tmp/claude-1000/ck3.lock`. It replaces the lane scripts `regen_and_test_121.sh` and `regen_economy_121.sh`.

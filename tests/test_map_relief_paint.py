@@ -620,6 +620,8 @@ trees_slope_gate_percentile = 33.0
 ck2_map_dir = "ck2map"
 [output]
 mod_dir = "out"
+prefix = "tst"
+mod_name = "Test"
 [scale]
 vanilla_km_per_px = 1.0
 source_km_per_px = 1.0
