@@ -9,6 +9,7 @@ if ls tests/test_*.py >/dev/null 2>&1; then uv run pytest -q 2>&1 | tail -3; [ "
 uv run ck2ck3 --list-steps >/dev/null 2>&1 && ok "ck2ck3 --list-steps" || ko "ck2ck3 CLI broken"
 uv run scripts/build_loc_key_map.py --check >/dev/null 2>&1 && ok "addons/faerun/overrides/loc_keys.csv fresh" || ko "addons/faerun/overrides/loc_keys.csv stale (uv run scripts/build_loc_key_map.py)"
 uv run python -W ignore scripts/check_governments.py 2>&1 | grep -q "^MISSES: 0$" && ok "government/holding/law ids resolve in the install (MISSES: 0)" || ko "scripts/check_governments.py reports misses"
+uv run python -W ignore scripts/check_religion_doctrines.py 2>&1 | grep -q "^MISSES: 0$" && ok "faith doctrine/tenet/government ids resolve in the install (MISSES: 0)" || ko "scripts/check_religion_doctrines.py reports misses"
 # CK3 1.21 drift report: informational, never fails the checks (docs/ck3_121_migration.md).
 # CK3_MOD_DIR points it at a scratch-generated mod (default: the claudespace mod).
 uv run scripts/survey_ck3_121.py --out "${TMPDIR:-/tmp}/ck3_121_misses.md" ${CK3_MOD_DIR:+--mod "$CK3_MOD_DIR"} >/dev/null 2>&1 \

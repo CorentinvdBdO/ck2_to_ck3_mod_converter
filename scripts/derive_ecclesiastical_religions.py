@@ -4,8 +4,9 @@
 1.21 vanilla pairs `ecclesiastical_government` with the Christian-style church:
 clergy appointed, not inherited (`doctrine_clerical_succession_*_appointment`
 in `common/religion/religion_types/00_christianity.txt:36`) plus
-`special_doctrine_is_christian_faith`. The converter emits no Christian
-doctrine, so the analogue is the one half it does emit: a CK2 religion with
+the faith's `theocracy_government_type` field (step `religions` writes it from
+this file; `docs/step_religion_doctrines.md`). The analogue of the Christian
+clergy for a mod's own church: a CK2 religion with
 `priests_can_inherit = no` becomes `doctrine_clerical_succession_spiritual_
 appointment` (`ck2ck3.steps.religions`, `decide_doctrines`). This lists exactly
 those religions and writes them, minus the CK2 vanilla rows the core file has.
@@ -45,9 +46,9 @@ def main() -> None:
             "# the converter turns that into doctrine_clerical_succession_spiritual_appointment, the",
             "# Catholic-style appointed church 1.21 pairs with ecclesiastical_government",
             "# (scripts/derive_ecclesiastical_religions.py; docs/step_titles.md).",
-            "ck2_religion,note",
+            "ck2_religion,christian_faith,note",
         ]
-        lines += [f"{rid},priests_can_inherit = no in religion group {gid}" for rid, gid in rows]
+        lines += [f"{rid},no,priests_can_inherit = no in religion group {gid}" for rid, gid in rows]
         out.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("wrote", out)
 

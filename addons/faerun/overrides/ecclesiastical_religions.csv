@@ -2,9 +2,9 @@
 # the converter turns that into doctrine_clerical_succession_spiritual_appointment, the
 # Catholic-style appointed church 1.21 pairs with ecclesiastical_government
 # (scripts/derive_ecclesiastical_religions.py; docs/step_titles.md).
-ck2_religion,note
-the_path,priests_can_inherit = no in religion group karaturan_group
-chung_tao,priests_can_inherit = no in religion group karaturan_group
-nine_travelers,priests_can_inherit = no in religion group karaturan_group
-animist_reformed,priests_can_inherit = no in religion group karaturan_group
-animist,priests_can_inherit = no in religion group karaturan_group
+ck2_religion,christian_faith,note
+the_path,no,priests_can_inherit = no in religion group karaturan_group
+chung_tao,no,priests_can_inherit = no in religion group karaturan_group
+nine_travelers,no,priests_can_inherit = no in religion group karaturan_group
+animist_reformed,no,priests_can_inherit = no in religion group karaturan_group
+animist,no,priests_can_inherit = no in religion group karaturan_group

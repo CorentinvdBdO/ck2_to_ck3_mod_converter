@@ -536,3 +536,52 @@ def test_generated_religion_files_round_trip(tmp_path: Path):
         first = parse_file(path, encoding=CK3_ENCODING)
         again = parse(write(first))
         assert len(first.entries) == len(again.entries), path
+
+
+# -- ecclesiastical faiths (lane religion-doctrines-121) ---------------------
+def test_ecclesiastical_faith_sets_the_theocracy_government_field(groups):
+    """The engine's faith->government pairing is `faith_details.theocracy_government_type`
+    (`faith_types/_faith_types.info:11`), not a doctrine."""
+    node, _ = _faith(groups, "test_good", ecclesiastical=True)
+    details = node.block["faith_details"]
+    assert details["theocracy_government_type"] == "ecclesiastical_government"
+    assert "special_doctrine_is_christian_faith" not in _list(node.block["doctrines"])
+
+
+def test_plain_faith_has_no_government_field_or_christian_doctrine(groups):
+    node, _ = _faith(groups, "test_good")
+    assert "theocracy_government_type" not in node.block["faith_details"]
+    assert "special_doctrine_is_christian_faith" not in _list(node.block["doctrines"])
+
+
+def test_christian_faith_carries_the_special_doctrine(groups):
+    node, _ = _faith(groups, "test_good", ecclesiastical=True, christian=True)
+    assert "special_doctrine_is_christian_faith" in _list(node.block["doctrines"])
+    assert parse(write(node.block))
+
+
+def test_no_faith_is_lay_clergy_so_ecclesiastical_government_stays_available(groups):
+    """`theocratic_lay_clergy_trigger` (both theocratic governments' can_get_government)
+    rejects every non-cardinal holder of a lay-clergy faith."""
+    for r in _by_id(groups).values():
+        assert step.decide_doctrines(r)["doctrine_theocracy"] != "doctrine_theocracy_lay_clergy"
+
+
+def test_ecclesiastical_csv_christian_column(tmp_path: Path):
+    from ck2ck3.titles import tables
+
+    f = tmp_path / "e.csv"
+    f.write_text("# c\nck2_religion,christian_faith,note\ncatholic,yes,x\nthe_path,no,y\nold,,z\n")
+    assert tables.load_ecclesiastical_rows(f) == {"catholic": True, "the_path": False, "old": False}
+    assert tables.load_ecclesiastical_religions(f) == {"catholic", "the_path", "old"}
+
+
+def test_shipped_ecclesiastical_tables_mark_only_the_core_rows_christian():
+    from ck2ck3.titles import tables
+
+    core = tables.load_ecclesiastical_rows(REPO / "overrides" / "ecclesiastical_religions.csv")
+    addon = tables.load_ecclesiastical_rows(
+        REPO / "addons" / "faerun" / "overrides" / "ecclesiastical_religions.csv"
+    )
+    assert len(core) == 14 and all(core.values())
+    assert addon and not any(addon.values())

@@ -141,12 +141,13 @@ a baron's government follows his holding in game.
 
 **Ecclesiastical versus theocracy** (user decision 2026-12-01: Christian-analogue faiths get
 ecclesiastical). Both have the same faith gate (`theocratic_lay_clergy_trigger`); what pairs a faith
-with one is the engine's `faith.faith_theocratic_goverment_type`: `ecclesiastical_government` for a faith
-that carries `special_doctrine_is_christian_faith` (parameter `has_clerical_regions`,
-`40_doctrines_special.txt:1-10`) and not `doctrine_theocracy_lay_clergy`, else `theocracy_government`
-(`pam_saint_triggers.txt:79`, `01_grant_title_rules.txt:45`). Vanilla `history/titles` agrees: Christian
+with one is the engine's `faith.faith_theocratic_goverment_type`, which is the faith's (else its religion's)
+**`theocracy_government_type` field**, default `theocracy_government` (`_faith_types.info:11`,
+`00_christianity.txt:5`; corrected 2026-12-02, it was first read as the `special_doctrine_is_christian_faith`
+doctrine, which only carries `has_clerical_regions` and Christian syncretism - `docs/step_religion_doctrines.md`).
+Vanilla `history/titles` agrees: Christian
 bishoprics are ecclesiastical (124 counties), the two plain theocracies are Hindu temples (`c_gaya`,
-`c_rajrappa`). The converter emits no Christian doctrine, so the pairing is data: core
+`c_rajrappa`). The pairing is data: core
 `overrides/ecclesiastical_religions.csv` lists the 14 CK2 vanilla `christian` religions; the Faerun add-on lists
 the religions whose clergy CK2 makes non-hereditary (`priests_can_inherit = no`: `the_path`, `chung_tao`,
 `nine_travelers`, `animist`, `animist_reformed`), which the `religions` step already turns into the Catholic-style
