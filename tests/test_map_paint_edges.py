@@ -378,6 +378,7 @@ def test_cli_config_builder_reads_the_soft_edge_keys():
         "terrain_paint_variation_patch_c_px": (3.0, 8.0),
         "terrain_paint_variation_tilt": (0.05, 0.20),
         "terrain_paint_variation_accent_weight": (0.2, 0.08),
+        "terrain_paint_soften_sigma_px": (3.5, 1.5),
     }
 
     class Cfg:

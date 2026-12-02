@@ -18,6 +18,9 @@ tags = ["Total Conversion", "Map", "Historical"]
 # CK3 start date of the generated bookmark. Faerûn's own start is 1357 DR;
 # open decision in docs/design_map.md §C.
 bookmark_date = "1357.1.1"
+# Summer day the default (test_default) bookmark starts on: the CK3 snow/autumn layer follows the date,
+# and a 2 January start hides terrain under snow and autumn-red trees (docs/DECISIONS.md 2026-12-02).
+test_start_date = "1357.7.15"
 # Vanilla folders the mod replaces rather than adds to. Seeded from Elder
 # Kings 2 (a working CK3 total conversion, verified 2026-09-07); each lane adds
 # the folders it takes over.
@@ -583,7 +586,9 @@ tile_size = 65
 # by normalised UV, so the packed copy is area-resampled to 0.75x (12480x10176,
 # 173 Mpx, vanilla is 170) after the passes; the full-resolution array stays in
 # the sidecar. 1.0 = pack as built.
-pack_scale = 0.75
+# Start of the pack: the packer shrinks it 2.5 % at a time until the pair has at most 32767 distinct tiles
+# (the engine renders no terrain past that, docs/step_map_heightmap.md 2l).
+pack_scale = 0.95
 # The engine never reads map_data/heightmap.png (only heightmap.heightmap's
 # packed_heightmap.png/indirection_heightmap.png pair -- CLAUDE.md invariant,
 # verified: heightmap.heightmap and every text file under game_files name

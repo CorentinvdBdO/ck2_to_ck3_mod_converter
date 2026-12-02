@@ -1305,6 +1305,29 @@ detail the engine actually receives: the packed pair is 0.75x of the pass and
 lossy per tile (section 2f's note on level 1-4 tiles), so the in-game relief is
 softer than the sidecar the numbers above describe.
 
+## 2l. Lane `terrain-fidelity-2`: the size limit is a tile count, not a size
+
+2k left open whether the flood at 16640x13568 came from the pixel count (between 204.5 and 225.8 Mpx)
+or the row count (12288-13568). Three more in-game probes (`docs/evidence/terrain_fidelity_2/size_bisect/`,
+`scripts/make_vanilla_heights_probe.py --size`, `scripts/terrain_shots.sh`), vanilla heights through our
+writer, tile 65, same camera and paint:
+
+| packed size | Mpx | distinct tiles | in game |
+|---|---|---|---|
+| 12480x13568 | 169 | 26,979 | **terrain** (13,568 rows: the row count is not the limit) |
+| 15616x12736 | 199 | 31,420 | terrain |
+| 16640x12288 | 204.5 | 32,058 | terrain (lane 121) |
+| 16640x12864 | 214 | **33,468** | **black ground**, trees and borders only |
+| 16640x13568 | 225.8 | **35,490** | sea (lane 121) |
+
+The rule that fits all five is `distinct tiles <= 32767` (2**15): the indirection map names a tile by a
+16-bit index somewhere in the loader (`assumed`, the binary was not read). The count depends on the content,
+so no pixel count is a safe constant: 16640x12288 is 32,058 and 16640x12864 is 33,468 with the same
+heights. `packed_heightmap.write_packed` now raises `TooManyTilesError` past `MAX_DISTINCT_TILES = 32767`
+before writing anything, and `build._write_packed` starts at `[map.heightmap] pack_scale` (0.95) and shrinks
+2.5 % at a time until the pair fits (`meta["pack_scale_used"]`). The 0.75 of 2k was safe but threw away a
+fifth of the resolution.
+
 ## 3. Invariants — what cannot break, and why it cannot
 
 * **Every water pixel is returned byte-identical to the plain rescale.**

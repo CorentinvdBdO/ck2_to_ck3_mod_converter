@@ -1,0 +1,1 @@
+soak [van_caucasus] mod=vanilla_probe_base extra=/tmp/claude-1000/tf2_probes_z1/probe_van_caucasus secs=170 marker=REACHED alive=yes canary=silent ingame=[18:03:35] crash=

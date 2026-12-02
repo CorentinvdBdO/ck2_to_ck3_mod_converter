@@ -149,6 +149,18 @@ def test_read_family_material_table_and_ordinal_table(tmp_path: Path):
     assert ("mountains", "snow") not in missing
 
 
+def test_family_table_never_writes_a_dynamic_effect_ordinal():
+    """`debug` (ordinal 5) is not terrain art: vanilla's measured `other` family names it."""
+    table = {("mountains", "other"): "debug", ("mountains", "rock"): "desert_rocky"}
+    ordinals = {"debug": 5, "desert_rocky": 15}
+    missing: set[tuple[str, str]] = set()
+    fam = relief_paint.family_material_ordinal_table(
+        ["mountains"], table, ordinals, fallback_ordinal={"mountains": 10}, missing=missing)
+    assert fam[0, relief_paint.CATEGORY_CODE["other"]] == 10
+    assert fam[0, relief_paint.CATEGORY_CODE["rock"]] == 15
+    assert int(fam.min()) >= relief_paint.FIRST_TERRAIN_ORDINAL
+
+
 # --------------------------------------------------------------------------- #
 # compute_relief_bins / compute_slope_percentile_mask
 # --------------------------------------------------------------------------- #

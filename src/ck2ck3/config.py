@@ -53,6 +53,8 @@ class Config:
     out: Path
     #: Short mod name for generated-file header comments (`[mod] short_name`).
     short_name: str = ""
+    #: `[mod] test_start_date`: summer day the default bookmark starts on ("" = bookmark_date).
+    test_start_date: str = ""
     #: `[paths] state`: where steps leave files for later steps (gitignored).
     state: Path | None = None
     #: Add-on directories layered over the core tables (`ck2ck3.layers`).
@@ -99,6 +101,7 @@ class Config:
             else _path(paths, "out", path),
             addons=addons,
             short_name=str(mod.get("short_name", mod["name"])),
+            test_start_date=str(mod.get("test_start_date", "")),
             state=_path(paths, "state", path) if "state" in paths else None,
             map=MapConfig(
                 dimensions=_pair(map_raw, "dimensions", (8192, 4096), int),

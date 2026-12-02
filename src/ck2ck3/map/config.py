@@ -968,6 +968,10 @@ class MapConfig:
     terrain_paint_variation_patch_c_px: float = 8.0
     terrain_paint_variation_tilt: float = 0.20
     terrain_paint_variation_accent_weight: float = 0.08
+    #: lane `terrain-fidelity-2` (docs/step_map_paint.md section 13): Gaussian sigma (canvas
+    #: px) of the mixture blur `ck2ck3.map.paint_soften` applies to the finished
+    #: index/intensity pair so patch edges ramp instead of stair-stepping; 0 = off.
+    terrain_paint_soften_sigma_px: float = 1.5
     #: lane `relief-paint`: within each pixel's CK2 class, stochastically
     #: sample a material FAMILY (grass/forest/rock/scree-snow/soil) from
     #: vanilla's own measured mix for that pixel's (slope, curvature,
@@ -1286,6 +1290,7 @@ def load(path: str | Path) -> MapConfig:
         terrain_paint_variation_patch_c_px=float(raw.get("terrain_paint_variation_patch_c_px", 8.0)),
         terrain_paint_variation_tilt=float(raw.get("terrain_paint_variation_tilt", 0.20)),
         terrain_paint_variation_accent_weight=float(raw.get("terrain_paint_variation_accent_weight", 0.08)),
+        terrain_paint_soften_sigma_px=float(raw.get("terrain_paint_soften_sigma_px", 1.5)),
         relief_paint=bool(raw.get("relief_paint", True)),
         relief_paint_csv=Path(
             str(raw.get("relief_paint_csv", "mappings/relief_paint.csv"))

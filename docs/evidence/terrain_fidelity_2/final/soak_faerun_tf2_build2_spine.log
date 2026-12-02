@@ -1,0 +1,1 @@
+soak [spine] mod=faerun_tf2_build2 extra=/tmp/claude-1000/tf2_probes_f1/probe_spine secs=170 marker=REACHED alive=yes canary=fired ingame=[19:10:44] crash=

@@ -1153,6 +1153,20 @@ def run(cfg: MapConfig, sink: Sink, *, skip_images: bool = False) -> dict:
             paint_format = cfg.terrain_paint_format
             paint_scale = cfg.terrain_paint_scale
             index_out, intensity_out = paint.index, paint.intensity
+            if cfg.terrain_paint_soften_sigma_px > 0:
+                from . import paint_soften
+
+                log(
+                    "softening paint patch edges "
+                    f"(sigma {cfg.terrain_paint_soften_sigma_px} px, ck2ck3.map.paint_soften)"
+                )
+                index_out, intensity_out = paint_soften.soften(
+                    index_out,
+                    intensity_out,
+                    sigma=cfg.terrain_paint_soften_sigma_px,
+                    quantize=max(1, int(cfg.terrain_paint_quantize)),
+                )
+                report["paint_soften_sigma_px"] = cfg.terrain_paint_soften_sigma_px
             if paint_scale != 1.0:
                 index_out = terrain_paint.downsample_index(index_out, paint_scale)
                 intensity_out = terrain_paint.downsample_intensity(
@@ -1983,14 +1997,28 @@ def _write_packed(sink: Sink, heights: np.ndarray, cfg: MapConfig) -> dict:
     from . import packed_heightmap
 
     meta: dict = {}
-    heights = pack_resample(heights, cfg.heightmap.pack_scale, cfg.heightmap.tile_size)
+    full = heights
 
     def save(path: Path) -> None:
-        meta.update(
-            packed_heightmap.write_packed(
-                heights, path.parent, tile_size=cfg.heightmap.tile_size
-            )
-        )
+        # the engine renders nothing past 2**15 distinct tiles (packed_heightmap.MAX_DISTINCT_TILES):
+        # shrink the packed copy in 2.5 % steps until it fits (content-dependent, so it is tried, not
+        # computed); `pack_scale` is the starting point, never a promise
+        scale = cfg.heightmap.pack_scale
+        while True:
+            packed = pack_resample(full, scale, cfg.heightmap.tile_size)
+            try:
+                meta.update(
+                    packed_heightmap.write_packed(
+                        packed, path.parent, tile_size=cfg.heightmap.tile_size
+                    )
+                )
+                break
+            except packed_heightmap.TooManyTilesError as exc:
+                if scale <= 0.3:
+                    raise
+                sink.warn(f"packed heightmap at scale {scale:.4f}: {exc}")
+                scale = round(scale - 0.025, 4)
+        meta["pack_scale_used"] = scale
 
     sink.binary("map_data/heightmap.heightmap", save)
     if sink.dry_run:

@@ -1,0 +1,6 @@
+thay_12480x13568: faerun_ck2_to_ck3_converted_thay_12480x13568.png
+soak [thay_12480x13568] mod=faerun_ck2_to_ck3_converted extra=/tmp/claude-1000/tf2_probes_sz/probe_thay_12480x13568 secs=170 marker=REACHED alive=yes canary=fired ingame=[18:36:05] crash=
+thay_15616x12736: faerun_ck2_to_ck3_converted_thay_15616x12736.png
+soak [thay_15616x12736] mod=faerun_ck2_to_ck3_converted extra=/tmp/claude-1000/tf2_probes_sz/probe_thay_15616x12736 secs=170 marker=REACHED alive=yes canary=fired ingame=[18:39:45] crash=
+thay_16640x12864: faerun_ck2_to_ck3_converted_thay_16640x12864.png
+soak [thay_16640x12864] mod=faerun_ck2_to_ck3_converted extra=/tmp/claude-1000/tf2_probes_sz/probe_thay_16640x12864 secs=170 marker=REACHED alive=yes canary=fired ingame=[18:43:27] crash=

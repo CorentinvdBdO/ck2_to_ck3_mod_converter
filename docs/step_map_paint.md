@@ -1609,3 +1609,49 @@ size/fidelity trade a human can turn with `terrain_paint_variation_patch_*_px`.
 
 Tools: `scripts/paint_variation_crop.py` (fast crop harness, no full run),
 `scripts/render_paint_crop.py`.
+
+## 13. Lane `terrain-fidelity-2`: patch edges were staircases, and one material was `debug`
+
+First close-zoom screenshots with terrain visible (`docs/evidence/terrain_fidelity_2/base_summer/`,
+build 30, 15 July) showed pixel-square staircases on every patch of white scree snow, ochre and olive
+grass, and a pinkish cast. A July date does not remove the white blocks, so they are paint and not the
+winter layer (`scripts/make_terrain_probes.py --summer`).
+
+### Cause 1: NEAREST index flips between contrasting patches (`verified`)
+
+The engine samples `detail_index` NEAREST and `detail_intensity` bilinear. Where a slot's ordinal changes
+between two texels while that slot still carries weight, the colour jumps by `min(w_a, w_b) * |colour(a) -
+colour(b)|`. Section 11's family substitution and section 12's variation put patches of `mountain_02_*_snow`
+(blue-white), `drylands` (ochre) and grass side by side with exactly that edge. Vanilla has the same
+number of ordinal flips (its mean texel colour step is 8.8-9.7, ours 9.0, `scripts/test_paint_soften.py`),
+but its flips are between *similar* materials: p99 of the step 54-58 against our 67, and 2.2-2.7 % of
+texels above a step of 40 against our 5.4 %.
+
+Fix `ck2ck3.map.paint_soften`, applied to the finished pair before it is written: each material's weight
+field (the four live slots as a sparse vector) is Gaussian-blurred, each texel keeps its four heaviest
+materials, rescaled to 255 and re-quantised (`terrain_paint_quantize`). `[map] terrain_paint_soften_sigma_px
+= 1.5` (0 = off). On a 500 px Thay crop: p99 step 67 -> 39, texels above 40 5.4 % -> 0.9 %, live slots
+3.77 -> 3.85. Cost (`verified`, full run): `detail_index.tga` 45.6 -> 58.0 MB, `detail_intensity.tga`
+33.1 -> 60.6 MB, both under GitHub's 100 MB. Sigma 3-4 smooths more and costs more rows; 1.5 sits under
+vanilla's own step distribution while keeping the interiors RLE-constant.
+
+### Cause 2: ordinal 5 (`debug`) written as terrain (`verified`)
+
+`mappings/relief_paint_family_materials.csv` named `debug` (ordinal 5, an olive-yellow material) as the
+measured top pick of the `other` family on `mountains` and `desert_mountains`, and 1.5 % of Faerun's texels
+carried it live. `materials.settings` ordinals 0-5 are dynamic effect layers, so
+`relief_paint.family_material_ordinal_table` now treats any ordinal below `FIRST_TERRAIN_ORDINAL = 6` as
+missing and falls back to the class's own primary.
+
+### The pink cast is the realm colour, not the terrain (`verified`)
+
+Vanilla's own Orleans (France, blue) at zoom 1 and 4 shows the same wash under a probe that sets
+`REALM_COLOR_MAP_START_ZOOM_STEP` 33 / `FULLY` 34, and vanilla Alps and Caucasus (unowned) show none. Our
+Thay realm is red and the Waterdeep kingdom blue; our Spine (unowned) is natural green. No `NCamera` define
+switches the wash off, so a probe has to be judged on unowned ground. The previous probe's `START = 0` was
+a wrong belief that it turned the wash off. Colour numbers: `docs/evidence/terrain_fidelity_2/colour.md`.
+
+### Probe date
+
+The test bookmark starts 15 July (`[mod] test_start_date`, `docs/DECISIONS.md`): January snow and the
+autumn tree tint (`tree.shader` `GetAutumnProgress`) hide terrain in every probe.

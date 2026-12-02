@@ -1,0 +1,1 @@
+soak [lowland_z4] mod=faerun_tf2_build2 extra=/tmp/claude-1000/tf2_probes_x/probe_lowland_z4 secs=170 marker=REACHED alive=yes canary=fired ingame=[19:18:16] crash=

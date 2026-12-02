@@ -1,0 +1,2 @@
+spine: faerun_ck2_to_ck3_converted_spine.png
+soak [spine] mod=faerun_ck2_to_ck3_converted extra=/tmp/claude-1000/tf2_probes_z1/probe_spine secs=170 marker=REACHED alive=yes canary=fired ingame=[19:35:09] crash=
