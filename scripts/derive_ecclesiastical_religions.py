@@ -45,9 +45,9 @@ def main() -> None:
             "# the converter turns that into doctrine_clerical_succession_spiritual_appointment, the",
             "# Catholic-style appointed church 1.21 pairs with ecclesiastical_government",
             "# (scripts/derive_ecclesiastical_religions.py; docs/step_titles.md).",
-            "ck2_religion,note",
+            "ck2_religion,christian_faith,note",
         ]
-        lines += [f"{rid},priests_can_inherit = no in religion group {gid}" for rid, gid in rows]
+        lines += [f"{rid},no,priests_can_inherit = no in religion group {gid}" for rid, gid in rows]
         out.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("wrote", out)
 

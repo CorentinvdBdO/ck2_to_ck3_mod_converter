@@ -31,11 +31,12 @@ import csv
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .. import overrides
+from .. import layers, overrides
 from ..config import REPO_ROOT
 from ..context import Context, StepResult
 from ..pdx import Block, Item, Node, parse_file
 from ..pdx.encoding import CK3_ENCODING
+from ..titles import tables
 from . import cultures as cultures_step
 
 DESCRIPTION = (
@@ -739,6 +740,14 @@ def _list_block(values: list[str]) -> Block:
     return Block(entries=[Item(value=v) for v in values])
 
 
+#: The engine's own faith -> theocracy government pairing is the
+#: `theocracy_government_type` field of faith/religion details, not a doctrine.
+ECCLESIASTICAL_GOVERNMENT = "ecclesiastical_government"
+#: Christian-only: clerical regions, Christian syncretism, wine price. Never put
+#: on a faith that is not a CK2 `christian` group religion.
+CHRISTIAN_FAITH_DOCTRINE = "special_doctrine_is_christian_faith"
+
+
 def build_faith(
     prefix: str,
     religion: CK2Religion,
@@ -749,6 +758,8 @@ def build_faith(
     tenets: list[str],
     holy_sites: list[str],
     unreformed: bool,
+    ecclesiastical: bool = False,
+    christian: bool = False,
 ) -> tuple[Node, list[tuple[str, str]]]:
     """One 1.21 `faith_types` entry (`faith_types/_faith_types.info:1-7`).
 
@@ -777,6 +788,15 @@ def build_faith(
     ]
     if religion.flag("uses_jizya_tax") is True:
         faith_doctrines.append("special_doctrine_jizya")
+    if ecclesiastical:
+        # `faith.faith_theocratic_goverment_type` is this field, not a doctrine
+        # (`faith_types/_faith_types.info:11`; vanilla sets it on the religion,
+        # `religion_types/00_christianity.txt:5`). docs/step_religion_doctrines.md.
+        details.append(
+            Node(key="theocracy_government_type", value=ECCLESIASTICAL_GOVERNMENT)
+        )
+    if christian:
+        faith_doctrines.append(CHRISTIAN_FAITH_DOCTRINE)
     if unreformed:
         faith_doctrines.append("unreformed_faith_doctrine")
         details.append(
@@ -1043,6 +1063,9 @@ def run(ctx: Context) -> StepResult:
         for row in overrides.read_rows(ctx.config, "faith_tenets.csv")
     }
 
+    ecclesiastical = tables.load_ecclesiastical_rows(
+        layers.path("overrides/ecclesiastical_religions.csv")
+    )
     baseline = build_localization_baseline(ctx)
     doctrines_by_faith = {r.id: decide_doctrines(r) for r in religions}
     reformable = {
@@ -1075,6 +1098,8 @@ def run(ctx: Context) -> StepResult:
                 ),
                 holy_sites=sites.get(religion.id, []),
                 unreformed=bool(religion.reformed_into),
+                ecclesiastical=religion.id in ecclesiastical,
+                christian=ecclesiastical.get(religion.id, False),
             )
             node.blank_before = bool(faiths.entries)
             faiths.append(node)

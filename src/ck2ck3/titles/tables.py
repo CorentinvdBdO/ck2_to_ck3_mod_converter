@@ -226,14 +226,14 @@ class HolderFacts:
 THEOCRACY_CAPITAL_HOLDING = "church_holding"
 
 #: CK3 government of a faith the vanilla engine pairs with the Christian-style
-#: church. `faith.faith_theocratic_goverment_type` is `ecclesiastical_government`
-#: for a faith carrying `special_doctrine_is_christian_faith` (parameter
-#: `has_clerical_regions`) and not `doctrine_theocracy_lay_clergy`; every other
-#: faith is `theocracy_government` (`verified` 2026-12-01:
-#: `common/scripted_triggers/pam_saint_triggers.txt:79`, `common/religion/doctrine_types/
-#: 40_doctrines_special.txt:1-10`, `common/scripted_rules/01_grant_title_rules.txt:45`).
-#: The converter emits no Christian doctrine, so which CK2 religions play that
-#: part is data: ``overrides/ecclesiastical_religions.csv``.
+#: church. `faith.faith_theocratic_goverment_type` is the faith's (else its
+#: religion's) `theocracy_government_type` field, default `theocracy_government`
+#: (`verified` 2026-12-02: `faith_types/_faith_types.info:11`,
+#: `religion_types/00_christianity.txt:5`) - NOT the `special_doctrine_is_christian_faith`
+#: doctrine, which only carries `has_clerical_regions` and Christian syncretism.
+#: Which CK2 religions play that part is data
+#: (``overrides/ecclesiastical_religions.csv``); step `religions` writes the field
+#: from the same file (`docs/step_religion_doctrines.md`).
 ECCLESIASTICAL_GOVERNMENT = "ecclesiastical_government"
 THEOCRACY_GOVERNMENTS = frozenset({"theocracy_government", ECCLESIASTICAL_GOVERNMENT})
 
@@ -273,13 +273,26 @@ def load_holder_rules(path: Path) -> list[tuple[str, str, str, str]]:
     return out
 
 
-def load_ecclesiastical_religions(path: Path) -> frozenset[str]:
-    """``overrides/ecclesiastical_religions.csv`` -> CK2 religion ids."""
+def load_ecclesiastical_rows(path: Path) -> dict[str, bool]:
+    """``overrides/ecclesiastical_religions.csv`` -> {CK2 religion id: is a Christian faith}.
+
+    The optional ``christian_faith`` column (``yes``) marks the rows that also
+    carry ``special_doctrine_is_christian_faith``; absent or anything else is no.
+    """
     if not path.exists():
-        return frozenset()
+        return {}
     with path.open(newline="", encoding="utf-8") as handle:
         lines = (ln for ln in handle if ln.strip() and not ln.lstrip().startswith("#"))
-        return frozenset(row["ck2_religion"].strip() for row in csv.DictReader(lines))
+        return {
+            row["ck2_religion"].strip(): (row.get("christian_faith") or "").strip().lower()
+            == "yes"
+            for row in csv.DictReader(lines)
+        }
+
+
+def load_ecclesiastical_religions(path: Path) -> frozenset[str]:
+    """``overrides/ecclesiastical_religions.csv`` -> CK2 religion ids."""
+    return frozenset(load_ecclesiastical_rows(path))
 
 
 def _holder_rule(
