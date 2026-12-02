@@ -372,6 +372,15 @@ class HeightmapDetailConfig:
     #: 0..1.  Blended, not switched, and blurred by ``gain_blur_px`` like the
     #: amplitude field, so a class border leaves no seam.
     ridged_weight: float = 1.0
+    #: pass 4b (lane `terrain-fidelity-121`, docs/step_map_heightmap.md 2k):
+    #: incise a drainage network on the ``ridged_classes``. Values are the
+    #: ones measured at ``resolution_factor = 2`` and scaled by ``f / 2``.
+    channels_enabled: bool = True
+    channels_acc_min: float = 30.0
+    channels_depth_levels: float = 230.0
+    channels_width_sigma_px: float = 1.0
+    channels_passes: int = 2
+    channels_acc_iterations: int = 12
     #: pass 2 (§2g): the crest exponent of ``(1 - |noise|) ** sharpness``.
     #: 1 is a plain crease; higher sharpens the crest and flattens the valley.
     ridged_sharpness: float = 3.0
@@ -520,6 +529,12 @@ def heightmap_detail_config(raw: dict) -> HeightmapDetailConfig:
         ridged_weight=float(
             raw.get("heightmap_detail_ridged_weight", d.ridged_weight)
         ),
+        channels_enabled=bool(raw.get("heightmap_detail_channels_enabled", d.channels_enabled)),
+        channels_acc_min=float(raw.get("heightmap_detail_channels_acc_min", d.channels_acc_min)),
+        channels_depth_levels=float(raw.get("heightmap_detail_channels_depth_levels", d.channels_depth_levels)),
+        channels_width_sigma_px=float(raw.get("heightmap_detail_channels_width_sigma_px", d.channels_width_sigma_px)),
+        channels_passes=int(raw.get("heightmap_detail_channels_passes", d.channels_passes)),
+        channels_acc_iterations=int(raw.get("heightmap_detail_channels_acc_iterations", d.channels_acc_iterations)),
         ridged_sharpness=float(
             raw.get("heightmap_detail_ridged_sharpness", d.ridged_sharpness)
         ),
@@ -631,6 +646,12 @@ def _heightmap_detail_from_table(hmd: dict) -> HeightmapDetailConfig:
             str(k) for k in hmd.get("ridged_classes", d.ridged_classes)
         ),
         ridged_weight=float(hmd.get("ridged_weight", d.ridged_weight)),
+        channels_enabled=bool(hmd.get("channels_enabled", d.channels_enabled)),
+        channels_acc_min=float(hmd.get("channels_acc_min", d.channels_acc_min)),
+        channels_depth_levels=float(hmd.get("channels_depth_levels", d.channels_depth_levels)),
+        channels_width_sigma_px=float(hmd.get("channels_width_sigma_px", d.channels_width_sigma_px)),
+        channels_passes=int(hmd.get("channels_passes", d.channels_passes)),
+        channels_acc_iterations=int(hmd.get("channels_acc_iterations", d.channels_acc_iterations)),
         ridged_sharpness=float(hmd.get("ridged_sharpness", d.ridged_sharpness)),
         ridged_diffusion_scale=float(
             hmd.get("ridged_diffusion_scale", d.ridged_diffusion_scale)
