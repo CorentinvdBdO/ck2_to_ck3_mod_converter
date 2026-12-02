@@ -13,6 +13,7 @@ Landed 2026-12-02 on `main`: race-wiring-2 (library emitters, age scaling, no co
 Next: `title_links` 11.1k (landless vanilla-title layer), `coat_of_arms_utilities` 6.2k (dynasties without founder), portrait renderer lane (`ck3_fantasy_assets` `lane/portrait-renderer`, unmerged), trade goods hand-pinning before a playable release.
 | race-wiring | lane/race-wiring | worker | step `races`: library ethnicities, per-character DNA, lich/vampire hook modifiers, in-game portraits | landed 2026-12-02: 3515 DNA entries, 17 ethnicities, hooks verified in game (library hook emitter patched: `mode = add` and `eye_accessory` morph are invalid in 1.21); game test canary fired; mod build 31; `docs/step_races.md`, `docs/evidence/HANDOFF_race_wiring.md` | green |
 | terrain-fidelity-121 | lane/terrain-fidelity-121 | worker | in-game before/after/vanilla sheets; wasteland audit; drainage + paint variation; build 30 | landed 2026-12-02: packed heightmap 0.75x (the 2x pair drew no terrain), canary fired / 0 other failures | green |
+| terrain-fidelity-2 | lane/terrain-fidelity-2 | worker | blocky paint patches, pink cast, packed-size limit, summer probe date, before/after/vanilla sheets; build 34 | landed 2026-12-02: paint soften + no debug material, pack limit = 32767 distinct tiles (15808x12864), 15 July test bookmark; canary fired / 0 other failures | green |
 
 ## Repos
 | repo | path | base | origin | state |
