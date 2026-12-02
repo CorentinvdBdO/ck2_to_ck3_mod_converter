@@ -11,6 +11,7 @@ Updated: 2026-12-02 by Claude session (coordinator)
 Landed 2026-12-02 on `main` (one stacked merge of lane/ruler-capital-121): decisions-2026-12, core-addon-split, traits-nearest, ck3-121-survey, religion-121-layout, ck3-121-loadfix, ck3-121-integration, governments-121, landless-titles-121, economy-districts-121, religion-doctrines-121, character-name-loc, int-121-b, tc-vanilla-refs-121, ruler-capital-121. Checks on merged main: 1512 passed, governments/doctrines/economy MISSES 0. Output build 29 merged + pushed (c974210). claudespace `lane/canary-gate` merged (11801a6, local).
 
 Next: `title_links` 11.1k (landless vanilla-title layer), `coat_of_arms_utilities` 6.2k (dynasties without founder), portrait renderer lane (`ck3_fantasy_assets` `lane/portrait-renderer`, unmerged), trade goods hand-pinning before a playable release.
+| terrain-fidelity-121 | lane/terrain-fidelity-121 | worker | in-game before/after/vanilla sheets; wasteland audit; drainage + paint variation; build 30 | landed 2026-12-02: packed heightmap 0.75x (the 2x pair drew no terrain), canary fired / 0 other failures | green |
 
 ## Repos
 | repo | path | base | origin | state |
@@ -28,6 +29,7 @@ Next: `title_links` 11.1k (landless vanilla-title layer), `coat_of_arms_utilitie
 - Git push: token in `../claudespace/tokens` (gitignored), per-repo `credential.helper`; user CorentinvdBdO.
 
 ## Blockers and open flags
+- **Builds 20-29 drew no terrain in game** (16640x13568 packed heightmap); fixed by `pack_scale = 0.75` in build 30 (`docs/step_map_heightmap.md` 2k). Always look at the map in game after changing a raster's size.
 - CK3 1.21.0.3 (Florin) is the target; pytest green again on lane/ck3-121-integration (1421 passed). ck3-tiger has no 1.21 release yet.
 - **0x141972299 first-tick crash recurred once** (2026-09-11 00:22, build 15, 1 of 17 soaks today). Same address as the flavorization crash; minidump kept. Next: soak build 15 ten times unattended and correlate the dying runs' `error.log` tails; suspect classes are the 160 live events and the ruler-title pass.
 - ~~Intermittent post-test crash~~ **fixed 2026-09-09 evening**: root cause was the blank `common/flavorization` shadow (no ruler title names → first-tick crash 0x141972299, the user's 18:33 crash). Vanilla flavorization kept: 10/10 launches alive vs 7/10. Landed mercenary/holy-order governments also normalised to feudal (`docs/DECISIONS.md`).
