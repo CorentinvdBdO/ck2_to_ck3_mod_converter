@@ -16,13 +16,16 @@ for d in .. ../.. ../../..; do [ -x "$d/claudespace/scripts/ck3_test.sh" ] && { 
 export CS SOAK DEST
 export ERRLOG="$HOME/.local/share/Steam/steamapps/compatdata/1158310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Crusader Kings III/logs/error.log"
 export CFG=addons/faerun/config.toml
+# MOD_NAME: a mod dir under claudespace/mods other than the shared one (a lane that must not touch a dir another lane
+# has checked out on its own branch builds into its own git worktree of the mod repo).
+export MOD_NAME="${MOD_NAME:-faerun_ck2_to_ck3_converted}"
 export STEPS=descriptor,tc_template,dynasties,cultures,religions,titles,history_titles,bookmarks,traits,races,characters,loc,decisions,events,on_actions,holy_orders,economy,tests
 exec flock /tmp/claude-1000/ck3.lock bash -c '
   set -x
-  MOD="$CS/mods/faerun_ck2_to_ck3_converted"
-  uv run scripts/clean_step_outputs.py --config "$CFG" --steps "$STEPS" || exit 1
+  MOD="$CS/mods/$MOD_NAME"
+  uv run scripts/clean_step_outputs.py --config "$CFG" --out "$MOD" --steps "$STEPS" || exit 1
   rm -f "$MOD/localization/english/fae_titles_l_english.yml"   # stale, no step writes it
-  uv run ck2ck3 --config "$CFG" --steps "$STEPS" || exit 1
+  uv run ck2ck3 --config "$CFG" --out "$MOD" --steps "$STEPS" || exit 1
   bad=0
   for s in check_economy_121 check_religion_doctrines check_governments; do
     o=$(uv run python -W ignore scripts/$s.py 2>&1); echo "$o" | tail -3
@@ -33,7 +36,7 @@ exec flock /tmp/claude-1000/ck3.lock bash -c '
   # PASS = the canary fired AND it is the only failure. ck3_test.sh exits 0 only then (6 = canary
   # silent, tests never ran; 5 = another test failed); the grep guards against an old runner that
   # reports "0 failures" without the gate (builds 22-27 passed that way, docs/ck3_test_framework.md 8.2).
-  tlog=$(mktemp); "$CS/scripts/ck3_test.sh" faerun_ck2_to_ck3_converted --headless --no-vanilla-tests 2>&1 | tee "$tlog"
+  tlog=$(mktemp); "$CS/scripts/ck3_test.sh" "$MOD_NAME" --headless --no-vanilla-tests 2>&1 | tee "$tlog"
   rc=${PIPESTATUS[0]}
   if [ "$rc" -eq 0 ] && ! grep -q "^canary    fired.* 0 failure(s) besides it" "$tlog"; then
     echo "FAIL: runner exit 0 without a fired canary and zero other failures"; rc=6
@@ -41,7 +44,7 @@ exec flock /tmp/claude-1000/ck3.lock bash -c '
   rm -f "$tlog"
   [ -n "$DEST" ] && cp "$ERRLOG" "$DEST"
   if [ "$SOAK" -gt 0 ] && [ "$rc" -eq 0 ]; then
-    "$CS/scripts/ck3_soak.sh" faerun_ck2_to_ck3_converted --secs "$SOAK"; echo "soak rc=$?"
+    "$CS/scripts/ck3_soak.sh" "$MOD_NAME" --secs "$SOAK"; echo "soak rc=$?"
   fi
   [ "$bad" -eq 0 ] || exit 1
   exit $rc

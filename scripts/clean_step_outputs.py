@@ -2,7 +2,7 @@
 """Delete (or list) the output paths owned by the given steps, so a regen of those steps
 leaves no file that no step writes any more.
 
-    uv run scripts/clean_step_outputs.py --config addons/faerun/config.toml --steps a,b [--list]
+    uv run scripts/clean_step_outputs.py --config addons/faerun/config.toml --steps a,b [--out DIR] [--list]
 
 Only paths in each step's ``OUTPUTS`` are touched; ``map`` and ``clean`` are refused.
 """
@@ -20,10 +20,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--steps", required=True)
+    ap.add_argument("--out", help="output mod dir (default: [paths] out of the config)")
     ap.add_argument("--list", action="store_true", help="only list what exists")
     a = ap.parse_args()
     cfg = tomllib.loads(Path(a.config).read_text(encoding="utf-8"))
-    out = Path(cfg["paths"]["out"])
+    out = Path(a.out or cfg["paths"]["out"])
     prefix = cfg.get("mod", {}).get("prefix", cfg.get("prefix", "fae"))
     n = 0
     for name in a.steps.split(","):
