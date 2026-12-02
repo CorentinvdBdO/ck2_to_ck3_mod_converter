@@ -1545,3 +1545,67 @@ internal structure.
   `detail_intensity.tga` **24 MB** — both comfortably under GitHub's
   100 MB/file limit.
 * `uv run pytest`: **1370 passed** (0 failed). `ci/checks.sh`: green.
+
+## 12. Lane `terrain-fidelity-121`: the class interior was one constant quadruple
+
+**Playtest 2026-12-02:** "repeating patterns at close zoom". §10's own side
+effect (`Removing the noise field made full-resolution paint free`) is the cause:
+every pixel inside a class carries the same four materials at the same four
+weights, so each material tiles uniformly over hundreds of kilometres and the
+eye finds the repeat of the detail texture.
+
+**Measured** (`scripts/measure_paint_variation.py`, 600 random all-land windows,
+`docs/evidence/terrain_fidelity_121/paint_variation.csv`; vanilla = the install,
+ours = the generated mod's own TGA pair read back):
+
+| window (paint px, 1 px = 1.48 km) | metric | vanilla | build 29 (§10) | this lane |
+|---|---|---|---|---|
+| 16 (24 km) | distinct ordinals | 8 | 6 | 11 |
+| 16 | distinct (index, intensity) rows | 254 | 16 | 38 |
+| 48 (71 km) | distinct ordinals | 12 | 10 | 18 |
+| 48 | distinct rows | 2,260 | 55 | 194 |
+| 160 (237 km) | distinct ordinals | 21 | 18 | 32 |
+| 160 | distinct rows | 24,770 | 482 | 2,006 |
+| 16 | share of windows whose dominant material changes | 0.90 | 0.61 | 0.76 |
+
+Vanilla's interior is not "edge bleed" (§10.4) and it is not a constant either:
+a 24 km window already holds eight materials. Renders of the dominant material
+(`docs/evidence/terrain_fidelity_121/paint/vanilla_crop_a.png`,
+`ours_b29_crop_sword.png`): vanilla is fine-grained patchwork everywhere, ours is
+flat colour with blobs only where `relief_paint` fires.
+
+**What the converter does now** (`ck2ck3.map.paint_variation`, `[map]
+terrain_paint_variation`, default on). Three seeded, class-agnostic *level
+fields* (level sets of low-pass noise: organic blobs with constant interiors, so
+the RLE layers still compress; a per-pixel noise field would not):
+
+- **A** (patch 16 px, 4 levels): level 0 keeps the class's tertiary, 1-3 swap in
+  a variant material from the pool;
+- **B** (patch 24 px, 5 levels): tilts the primary weight by +-0.20, the others
+  rescaled, so the dominant material flips in places (clipped to 0.30-0.80);
+- **C** (patch 8 px, 3 levels): adds one accent material at weight 0.08.
+
+The pool per CK3 terrain key is `mappings/terrain_paint_variants.csv`
+(`scripts/build_paint_variants_csv.py`): same-family materials from
+`materials.settings` plus vanilla's own generic regional base layers
+(`gen_central_lowlands*` for plains, `gen_*_hills`, `gen_*_mountain`, ...: 56 %
+of vanilla's coverage, excluded as primaries by §10.4 for being Earth-regional
+but the obvious choice for variety). The regional rows are an `assumed` art
+choice, `jungle`/`taiga` never take each other's forest, and nothing outside the
+family is ever added (vanilla's own cross-family shares are boundary confounds,
+§10.4). Water is forced to one constant quadruple (the renderer never samples
+it), the class map and class edges are untouched, so the macro invariant of §10
+(a class never moves more than one CK2 source pixel) is not touched.
+
+**Cost** (`verified`, full conversion): `detail_index.tga` 45.6 MB and
+`detail_intensity.tga` 33.1 MB (were 30.0 and 24.4), both under GitHub's 100 MB.
+Blend statistics stay on vanilla's: see the run's `docs/evidence/last_run.md`.
+
+**Not done.** Rows per window is still far below vanilla's (38 against 254 at
+16 px): vanilla varies the weights per pixel; doing that here costs the RLE
+(~8x the layer size, measured on a crop with per-pixel noise). The visible
+repeat is the material identity, which this fixes; the weight texture is a
+size/fidelity trade a human can turn with `terrain_paint_variation_patch_*_px`.
+
+Tools: `scripts/paint_variation_crop.py` (fast crop harness, no full run),
+`scripts/render_paint_crop.py`.

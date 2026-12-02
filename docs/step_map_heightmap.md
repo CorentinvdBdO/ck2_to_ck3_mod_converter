@@ -1217,6 +1217,94 @@ it is what caught this defect and what confirms the fix — so no second,
 weaker metric was added.
 ---
 
+## 2k. Lane `terrain-fidelity-121`: the 2x packed heightmap draws no terrain, and the drainage network
+
+Playtest 2026-12-02 asked for relief "on par with vanilla at close zoom". The
+first in-game screenshots at close zoom this repo ever took of the shipped map
+(`docs/evidence/terrain_fidelity_121/before_z1/`) show the opposite of a relief
+problem: **every land pixel of Thay, the Spine of the World and the Sword Coast
+renders as sea** (rippled water, trees floating on it, borders and settlements
+over it). `STATUS.md` had "heightmap detail at close zoom: not yet seen"; it was
+never seen in game because the map had no visible terrain.
+
+### Cause (`verified`, seven in-game probes, `docs/evidence/terrain_fidelity_121/diagnosis/`)
+
+The packed heightmap of build 20 onwards is **16640x13568** (`resolution_factor
+= 2`, `tile_size = 65`). The engine draws no terrain from it, and the failure
+is a function of the heightmap's *size*, not of its content, orientation,
+compression or tiling:
+
+| probe (Thay, same camera and paint) | heightmap | terrain |
+|---|---|---|
+| shipped build 29 | 16640x13568, our heights | **sea** |
+| same heights, flipped, or every tile level 0 | 16640x13568 | sea |
+| vanilla's own three files | 18432x9216 | renders |
+| vanilla heights through **our writer**, native size | 18432x9216 | renders |
+| vanilla heights through our writer | 8320x6784 (tile 33), 16640x9216, 16640x11136, 16640x12288, 12480x10176 | **render** |
+| vanilla heights through our writer | **16640x13568** | **sea** |
+| water level lowered to 0.3 (`NJominiMap.WATERLEVEL`) | build 29 | black ground, trees only |
+
+So `packed_heightmap.write_packed` is correct (vanilla's heights, packed by it at
+vanilla's size, render pixel-identically to vanilla's own pair) and the limit is
+between 204.5 Mpx (16640x12288) and 225.8 Mpx (16640x13568), or between 12288
+and 13568 rows. The bisect does not say which; both are avoided by the fix.
+Scripts: `scripts/make_flip_probe.py`, `scripts/make_vanilla_heights_probe.py`,
+`scripts/check_heightmap_orientation.py` (vanilla and ours are both stored
+top-down: 0.99 of land centroids above water as stored, 0.31/0.73 flipped),
+`scripts/terrain_shots.sh`.
+
+### Fix
+
+`[map.heightmap] pack_scale = 0.75` (`ck2ck3.map.build.pack_resample`): the
+detail passes still run at 2x, the packed copy is area-resampled to 0.75x
+(**12480x10176**, 127 Mpx, 1.5x the canvas, 0.99 km/px; vanilla is 0.74) before
+`write_packed`; the engine maps the heightmap by normalised UV, so any multiple
+of `tile_size - 1` works. The full-resolution array stays in the sidecar. The
+CLI config builder (`ck2ck3.steps.map._map_config`) is the only reader of the
+`[map]` tables: `pack_scale` was unread on the first run and shipped a 2x pair
+again; `tests/test_map_paint_edges.py::test_cli_config_builder_reads_pack_scale`.
+
+### Drainage network (`ck2ck3.map.heightmap_channels`, pass 4b)
+
+Measured on the pass's own full-resolution output (the sidecar; the shipped
+packed pair is lossy per tile and resampled), Thay and Spine crops, channel =
+pixel at or above vanilla's pooled 98th percentile of multiple-flow-direction
+accumulation (`scripts/measure_relief_vs_vanilla.py`,
+`docs/evidence/terrain_fidelity_121/relief_vs_vanilla.csv`). Vanilla's windows:
+mountains 0.0135-0.0198, plateau 0.0144, lowland 0.0156.
+
+| channel share | without pass 4b | with (`channels_classes = "others"`) | vanilla |
+|---|---|---|---|
+| whole crop, Thay / Spine | 0.0100 / 0.0096 | **0.0219 / 0.0227** | 0.0198 (3 mountain windows) |
+| ridged classes, Thay / Spine | 0.0232 / 0.0205 | 0.0231 / 0.0205 (untouched) | 0.0198 |
+| other classes, Thay / Spine | **0.0064 / 0.0064** | **0.0216 / 0.0234** | 0.0144-0.0156 |
+
+So the "0.38x vanilla" the lane started from was the **flat classes**: the
+ridged classes already held 1.04-1.17x of vanilla's share (an earlier read of
+0.75x came from decoding the lossy packed pair, which smooths exactly the
+detail being measured). Pass 4b therefore cuts only the classes *not* in
+`ridged_classes` and leaves mountains alone (first draft cut the ridged
+classes, 1.17x to 1.33x and channels 1.6x vanilla's depth: worse).
+
+The ordinary erosion cannot do it: ten variants of `erosion_iterations`,
+`erosion_accum_iterations`, `erosion_incision` (x6), `erosion_diffusion`,
+`erosion_mfd_exponent`, slope ceiling and gate, and the source bound moved the
+whole-crop channel share only between 0.27x and 0.37x of vanilla
+(`docs/evidence/terrain_fidelity_121/erosion_tune.csv`). The stream-power pass
+erodes toward a graded profile and the synthesised seed carries no network, so
+pass 4b states it: route flow over the finished macro surface, call every
+pixel at `acc_min` (25 cells at 2x) a channel, incise it by up to
+`depth_levels` (120) scaled up the accumulation, `passes = 2`, **before** the
+one-source-pixel bound of section 2f (which still clamps the result to the CK2
+author's surface). Overshoot against vanilla's plateau and lowland windows is
+1.4-1.5x. A crop harness (`scripts/erosion_tune_crop.py`) overstated every
+effect, so depth and gate were calibrated on finished maps.
+
+Not changed: gradient kurtosis, valley V/U (2.6-2.9 against 2.05) and the
+detail the engine actually receives: the packed pair is 0.75x of the pass and
+lossy per tile (section 2f's note on level 1-4 tiles), so the in-game relief is
+softer than the sidecar the numbers above describe.
+
 ## 3. Invariants — what cannot break, and why it cannot
 
 * **Every water pixel is returned byte-identical to the plain rescale.**

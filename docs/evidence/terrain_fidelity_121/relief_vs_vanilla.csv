@@ -1,0 +1,6 @@
+map,region,drainage_share,drainage_share_ridged_classes,valley_vu_ratio,grad_kurtosis,channel_depth_median_levels,drainage_share_other_classes
+vanilla,3 mountain windows,0.0198,0.0198,2.0477,46.4593,267.7764,nan
+channels_off,thay,0.01,0.0232,2.8,1.674,365.6514,0.0064
+channels_off,spine,0.0096,0.0205,2.55,1.231,329.5488,0.0064
+channels_others,thay,0.0219,0.0231,2.9,1.674,366.5293,0.0216
+channels_others,spine,0.0227,0.0205,2.6,1.231,330.3906,0.0234

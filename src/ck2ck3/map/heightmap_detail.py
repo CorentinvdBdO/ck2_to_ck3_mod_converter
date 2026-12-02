@@ -86,6 +86,7 @@ from scipy.ndimage import (
     grey_erosion,
 )
 
+from . import heightmap_channels as channels
 from . import heightmap_erosion as erosion
 from .config import HeightmapDetailConfig
 
@@ -407,6 +408,30 @@ def apply(
         out, h2, land, cfg.coast_smooth_px, cfg.coast_mode, float(water_level))
     del h2
 
+    # 4b. drainage network (docs/step_map_heightmap.md 2k) ------------------
+    channel_diag: dict = {}
+    if cfg.channels_enabled and land.any():
+        scale = float(resolution_factor) / 2.0  # constants measured at 2x
+        ridged = _class_field(
+            terrain_code, terrain_keys, cfg.ridged_classes, 1.0, 0.0, cfg.gain_blur_px,
+        ) > 0.5
+        if cfg.channels_classes == "others":
+            ridged = ~ridged
+        elif cfg.channels_classes == "all":
+            ridged = np.ones_like(ridged)
+        elif cfg.channels_classes != "ridged":
+            raise ValueError(f"channels_classes {cfg.channels_classes!r}: ridged|others|all")
+        out, channel_diag = channels.carve_channels(
+            out, land,
+            acc_iterations=max(3, round(cfg.channels_acc_iterations * scale)),
+            acc_min=cfg.channels_acc_min * scale * scale,
+            depth_levels=cfg.channels_depth_levels,
+            width_sigma_px=cfg.channels_width_sigma_px * scale,
+            passes=cfg.channels_passes,
+            gate=ridged,
+        )
+        del ridged
+
     # 5. the hard bound: detail is texture on the author's surface, never a
     #    hole in it.  Last, so what it guarantees is what the map ships with.
     out, bound_diag = _bound_to_source(
@@ -455,6 +480,7 @@ def apply(
         "bound_window_px": cfg.bound_window_px,
         "bound_tolerance_sigmas": cfg.bound_tolerance_sigmas,
         "ridged_classes": ",".join(cfg.ridged_classes),
+        **{f"channels_{k}": v for k, v in channel_diag.items()},
         "ridged_weight": cfg.ridged_weight,
         "power_law_c": spec_diag["power_law_c"],
         "fit_band_bins": spec_diag["fit_band_bins"],

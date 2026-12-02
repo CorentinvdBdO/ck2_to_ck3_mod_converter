@@ -174,6 +174,8 @@ def run(ctx: Context) -> StepResult:
         f"slope gate {hd.get('erosion_slope_gate_steps', 0)} steps "
         f"(erodes {hd.get('erosion_gate_land_mean', 0):.0%} of land), "
         f"ridged seed on {hd.get('erosion_ridged_land_mean', 0):.0%} of land, "
+        f"channels carved {hd.get('channels_carved_px', 0):.0f} px "
+        f"(mean cut {hd.get('channels_mean_cut_levels', 0)} levels), "
         f"source bound {hd.get('bound_tolerance_sigmas', 0)}x hf "
         f"over {hd.get('bound_window_px', 0)} px hit on "
         f"{hd.get('bound_limited_pct_of_land', 0)} % of land, "
@@ -318,6 +320,7 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
             sea_shelf_px=int(hm.get("sea_shelf_px", 24)),
             sea_floor=int(hm.get("sea_floor", 0)),
             ship_heightmap_png=bool(hm.get("ship_heightmap_png", True)),
+            pack_scale=float(hm.get("pack_scale", 1.0)),
         ),
         heightmap_detail=map_config.heightmap_detail_config(raw),
         provinces=map_config.ProvincesConfig(
@@ -440,6 +443,15 @@ def _map_config(ctx: Context) -> map_config.MapConfig:
         terrain_paint_relief_percentile=float(
             raw.get("terrain_paint_relief_percentile", 90.0)
         ),
+        terrain_paint_variation=bool(raw.get("terrain_paint_variation", True)),
+        terrain_paint_variants_csv=Path(
+            str(raw.get("terrain_paint_variants_csv", "mappings/terrain_paint_variants.csv"))
+        ),
+        terrain_paint_variation_patch_a_px=float(raw.get("terrain_paint_variation_patch_a_px", 16.0)),
+        terrain_paint_variation_patch_b_px=float(raw.get("terrain_paint_variation_patch_b_px", 24.0)),
+        terrain_paint_variation_patch_c_px=float(raw.get("terrain_paint_variation_patch_c_px", 8.0)),
+        terrain_paint_variation_tilt=float(raw.get("terrain_paint_variation_tilt", 0.20)),
+        terrain_paint_variation_accent_weight=float(raw.get("terrain_paint_variation_accent_weight", 0.08)),
         terrain_paint_max_shift_source_px=float(
             raw.get("terrain_paint_max_shift_source_px", 1.0)
         ),

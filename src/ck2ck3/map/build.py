@@ -53,6 +53,7 @@ from . import (
     terrain,
     terrain_history,
     paint_edges,
+    paint_variation,
     terrain_paint,
     tree_scatter,
     water,
@@ -1017,6 +1018,24 @@ def run(cfg: MapConfig, sink: Sink, *, skip_images: bool = False) -> dict:
                         canvas.factor * cfg.terrain_paint_max_shift_source_px
                     ),
                     land_mask=~water_mask,
+                    variants=(
+                        paint_variation.read_variants(
+                            _repo_path(cfg, cfg.terrain_paint_variants_csv)
+                        )
+                        if cfg.terrain_paint_variation
+                        else None
+                    ),
+                    variation=(
+                        paint_variation.VariationSpec(
+                            patch_a_px=cfg.terrain_paint_variation_patch_a_px,
+                            patch_b_px=cfg.terrain_paint_variation_patch_b_px,
+                            patch_c_px=cfg.terrain_paint_variation_patch_c_px,
+                            tilt=cfg.terrain_paint_variation_tilt,
+                            accent_weight=cfg.terrain_paint_variation_accent_weight,
+                        )
+                        if cfg.terrain_paint_variation
+                        else None
+                    ),
                     warn=sink.warn,
                 )
                 relief_index = soft.index
@@ -1931,6 +1950,28 @@ def _nn_upsample(a: np.ndarray, factor: int) -> np.ndarray:
     return np.repeat(np.repeat(a, factor, axis=0), factor, axis=1)
 
 
+def pack_resample(heights: np.ndarray, scale: float, tile_size: int) -> np.ndarray:
+    """``heights`` area-resampled by ``scale`` to a multiple of the tile stride.
+
+    Both output sides are ``max(1, round(side * scale / stride)) * stride`` so
+    ``write_packed`` accepts them. ``scale == 1`` returns ``heights`` untouched.
+    PIL's ``BOX`` filter on int32 (an area mean) so no 16-bit wrap or ringing;
+    the coast moves by under one packed pixel, which the engine's own
+    bilinear sampling already does.
+    """
+    if scale == 1.0:
+        return heights
+    stride = tile_size - 1
+    h, w = heights.shape
+    nh = max(1, round(h * scale / stride)) * stride
+    nw = max(1, round(w * scale / stride)) * stride
+    if (nh, nw) == (h, w):
+        return heights
+    im = Image.fromarray(heights.astype(np.int32), mode="I")
+    out = np.asarray(im.resize((nw, nh), Image.BOX))
+    return np.ascontiguousarray(np.clip(out, 0, 65535).astype(np.uint16))
+
+
 def _write_packed(sink: Sink, heights: np.ndarray, cfg: MapConfig) -> dict:
     """Pack the heightmap into the atlas pair the game actually loads.
 
@@ -1942,6 +1983,7 @@ def _write_packed(sink: Sink, heights: np.ndarray, cfg: MapConfig) -> dict:
     from . import packed_heightmap
 
     meta: dict = {}
+    heights = pack_resample(heights, cfg.heightmap.pack_scale, cfg.heightmap.tile_size)
 
     def save(path: Path) -> None:
         meta.update(

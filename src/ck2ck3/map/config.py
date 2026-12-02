@@ -186,6 +186,16 @@ class HeightmapConfig:
     #: unchanged; `addons/faerun/config.toml` sets it `False` at
     #: `resolution_factor = 2` (docs/step_map_heightmap.md §2i).
     ship_heightmap_png: bool = True
+    #: Scale the heightmap by this factor *before packing* (1 = pack as built).
+    #: The detail passes run at `resolution_factor` x the canvas, but the game
+    #: renders **no terrain at all** from a packed heightmap past a size limit
+    #: (`verified` 2026-12-02, lane `terrain-fidelity-121`, docs/step_map_heightmap.md
+    #: 2k: vanilla's heights stretched to 16640x13568 flood every land
+    #: pixel; the same content at 16640x9216 or 8320x6784 renders). The engine
+    #: maps the heightmap by normalised UV, so any size works as long as it is a
+    #: multiple of `tile_size - 1`. The result is `round(h * pack_scale / stride)
+    #: * stride` per axis.
+    pack_scale: float = 1.0
 
 
 #: vanilla per-CK3-terrain high-frequency RMS (16-bit levels, land only),
@@ -372,6 +382,19 @@ class HeightmapDetailConfig:
     #: 0..1.  Blended, not switched, and blurred by ``gain_blur_px`` like the
     #: amplitude field, so a class border leaves no seam.
     ridged_weight: float = 1.0
+    #: pass 4b (lane `terrain-fidelity-121`, docs/step_map_heightmap.md 2k):
+    #: incise a drainage network on the ``ridged_classes``. Values are the
+    #: ones measured at ``resolution_factor = 2`` and scaled by ``f / 2``.
+    channels_enabled: bool = True
+    channels_acc_min: float = 25.0
+    channels_depth_levels: float = 120.0
+    channels_width_sigma_px: float = 1.0
+    channels_passes: int = 2
+    #: where pass 4b cuts: "others" = every land class NOT in `ridged_classes`
+    #: (the ridged classes already hold 1.17x vanilla's channel share without it,
+    #: the flat classes 0.3-0.5x), "ridged", or "all"
+    channels_classes: str = "others"
+    channels_acc_iterations: int = 12
     #: pass 2 (§2g): the crest exponent of ``(1 - |noise|) ** sharpness``.
     #: 1 is a plain crease; higher sharpens the crest and flattens the valley.
     ridged_sharpness: float = 3.0
@@ -520,6 +543,13 @@ def heightmap_detail_config(raw: dict) -> HeightmapDetailConfig:
         ridged_weight=float(
             raw.get("heightmap_detail_ridged_weight", d.ridged_weight)
         ),
+        channels_enabled=bool(raw.get("heightmap_detail_channels_enabled", d.channels_enabled)),
+        channels_acc_min=float(raw.get("heightmap_detail_channels_acc_min", d.channels_acc_min)),
+        channels_depth_levels=float(raw.get("heightmap_detail_channels_depth_levels", d.channels_depth_levels)),
+        channels_width_sigma_px=float(raw.get("heightmap_detail_channels_width_sigma_px", d.channels_width_sigma_px)),
+        channels_passes=int(raw.get("heightmap_detail_channels_passes", d.channels_passes)),
+        channels_classes=str(raw.get("heightmap_detail_channels_classes", d.channels_classes)),
+        channels_acc_iterations=int(raw.get("heightmap_detail_channels_acc_iterations", d.channels_acc_iterations)),
         ridged_sharpness=float(
             raw.get("heightmap_detail_ridged_sharpness", d.ridged_sharpness)
         ),
@@ -631,6 +661,13 @@ def _heightmap_detail_from_table(hmd: dict) -> HeightmapDetailConfig:
             str(k) for k in hmd.get("ridged_classes", d.ridged_classes)
         ),
         ridged_weight=float(hmd.get("ridged_weight", d.ridged_weight)),
+        channels_enabled=bool(hmd.get("channels_enabled", d.channels_enabled)),
+        channels_acc_min=float(hmd.get("channels_acc_min", d.channels_acc_min)),
+        channels_depth_levels=float(hmd.get("channels_depth_levels", d.channels_depth_levels)),
+        channels_width_sigma_px=float(hmd.get("channels_width_sigma_px", d.channels_width_sigma_px)),
+        channels_passes=int(hmd.get("channels_passes", d.channels_passes)),
+        channels_classes=str(hmd.get("channels_classes", d.channels_classes)),
+        channels_acc_iterations=int(hmd.get("channels_acc_iterations", d.channels_acc_iterations)),
         ridged_sharpness=float(hmd.get("ridged_sharpness", d.ridged_sharpness)),
         ridged_diffusion_scale=float(
             hmd.get("ridged_diffusion_scale", d.ridged_diffusion_scale)
@@ -920,6 +957,17 @@ class MapConfig:
     #: hoped for) in `paint_edges.build_soft_blend`: an out-of-bound pixel
     #: reverts to CK2's own class. 0 disables the check.
     terrain_paint_max_shift_source_px: float = 1.0
+    #: lane `terrain-fidelity-121` (docs/step_map_paint.md section 12): vary the
+    #: material mix inside a class interior with three seeded level fields
+    #: (`ck2ck3.map.paint_variation`); the variant pool is
+    #: `terrain_paint_variants_csv`. Needs `terrain_paint_soft_edges`.
+    terrain_paint_variation: bool = True
+    terrain_paint_variants_csv: Path = Path("mappings/terrain_paint_variants.csv")
+    terrain_paint_variation_patch_a_px: float = 16.0
+    terrain_paint_variation_patch_b_px: float = 24.0
+    terrain_paint_variation_patch_c_px: float = 8.0
+    terrain_paint_variation_tilt: float = 0.20
+    terrain_paint_variation_accent_weight: float = 0.08
     #: lane `relief-paint`: within each pixel's CK2 class, stochastically
     #: sample a material FAMILY (grass/forest/rock/scree-snow/soil) from
     #: vanilla's own measured mix for that pixel's (slope, curvature,
@@ -1148,6 +1196,7 @@ def load(path: str | Path) -> MapConfig:
             curve=[(int(a), int(b)) for a, b in hm.get("curve", [])],
             tile_size=int(hm.get("tile_size", 33)),
             ship_heightmap_png=bool(hm.get("ship_heightmap_png", True)),
+            pack_scale=float(hm.get("pack_scale", 1.0)),
         ),
         # standalone TOML nests this as its own [heightmap_detail] table
         # (the CLI's [map] uses flat heightmap_detail* keys instead -- see
@@ -1228,6 +1277,15 @@ def load(path: str | Path) -> MapConfig:
         terrain_paint_max_shift_source_px=float(
             raw.get("terrain_paint_max_shift_source_px", 1.0)
         ),
+        terrain_paint_variation=bool(raw.get("terrain_paint_variation", True)),
+        terrain_paint_variants_csv=Path(
+            str(raw.get("terrain_paint_variants_csv", "mappings/terrain_paint_variants.csv"))
+        ),
+        terrain_paint_variation_patch_a_px=float(raw.get("terrain_paint_variation_patch_a_px", 16.0)),
+        terrain_paint_variation_patch_b_px=float(raw.get("terrain_paint_variation_patch_b_px", 24.0)),
+        terrain_paint_variation_patch_c_px=float(raw.get("terrain_paint_variation_patch_c_px", 8.0)),
+        terrain_paint_variation_tilt=float(raw.get("terrain_paint_variation_tilt", 0.20)),
+        terrain_paint_variation_accent_weight=float(raw.get("terrain_paint_variation_accent_weight", 0.08)),
         relief_paint=bool(raw.get("relief_paint", True)),
         relief_paint_csv=Path(
             str(raw.get("relief_paint_csv", "mappings/relief_paint.csv"))
