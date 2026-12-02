@@ -1,5 +1,1 @@
 key,shadowed_file,live_callers,example_caller
-autumn,map_data/seasons.txt,3,common/customizable_localization/00_adventurer_names.txt
-spring,map_data/seasons.txt,5,common/customizable_localization/00_adventurer_names.txt
-summer,map_data/seasons.txt,7,common/character_interactions/00_debug_interactions.txt
-winter,map_data/seasons.txt,10,common/customizable_localization/00_adventurer_names.txt

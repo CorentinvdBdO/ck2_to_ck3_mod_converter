@@ -72,6 +72,9 @@ SELF_CONTAINED = (
     # (`verified` 1.21: `trade_good_alum` is defined there). A caller names the
     # type, which this shadow does not remove.
     "common/trade/county_potential_trade_goods",
+    # Flat map data the `map` step writes (not tc_template): `seasons.txt` keys
+    # are the words `summer`/`winter`/..., which any script mentions as a token.
+    "map_data",
 )
 
 #: Vanilla folders whose files never *call* a script definition by name, so
