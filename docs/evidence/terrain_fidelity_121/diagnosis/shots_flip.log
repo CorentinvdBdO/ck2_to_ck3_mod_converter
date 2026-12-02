@@ -1,0 +1,2 @@
+thay_flip: faerun_b29_before_thay_flip.png
+soak [thay_flip] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_flip/probe_thay_flip secs=170 marker=REACHED alive=yes canary=fired ingame=[15:15:21] crash=

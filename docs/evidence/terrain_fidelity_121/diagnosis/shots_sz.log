@@ -1,0 +1,4 @@
+thay_8320x6784: faerun_b29_before_thay_8320x6784.png
+soak [thay_8320x6784] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_sz/probe_thay_8320x6784 secs=170 marker=REACHED alive=yes canary=fired ingame=[15:49:08] crash=
+thay_16640x9216: faerun_b29_before_thay_16640x9216.png
+soak [thay_16640x9216] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_sz/probe_thay_16640x9216 secs=170 marker=REACHED alive=yes canary=fired ingame=[15:52:35] crash=

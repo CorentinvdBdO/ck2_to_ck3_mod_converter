@@ -1,0 +1,1 @@
+soak [thay_8320x6784] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_sz/probe_thay_8320x6784 secs=170 marker=REACHED alive=yes canary=fired ingame=[15:49:08] crash=

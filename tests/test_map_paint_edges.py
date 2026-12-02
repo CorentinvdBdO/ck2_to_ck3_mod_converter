@@ -371,6 +371,13 @@ def test_cli_config_builder_reads_the_soft_edge_keys():
         "trees_mask_smooth": (False, True),
         "trees_mask_threshold": (0.25, 0.5),
         "trees_mask_blur_px": (1.5, 0.0),
+        # lane terrain-fidelity-121
+        "terrain_paint_variation": (False, True),
+        "terrain_paint_variation_patch_a_px": (9.0, 16.0),
+        "terrain_paint_variation_patch_b_px": (11.0, 24.0),
+        "terrain_paint_variation_patch_c_px": (3.0, 8.0),
+        "terrain_paint_variation_tilt": (0.05, 0.20),
+        "terrain_paint_variation_accent_weight": (0.2, 0.08),
     }
 
     class Cfg:
@@ -406,3 +413,35 @@ def test_cli_config_builder_reads_the_soft_edge_keys():
     cfg = map_step._map_config(Ctx())
     for key, (_set_value, default) in keys.items():
         assert getattr(cfg, key) == default, key
+
+
+def test_cli_config_builder_reads_pack_scale():
+    """`[map.heightmap] pack_scale` went unread on its first run (2026-12-02): the
+    descriptor still said 16640x13568 and the game drew no terrain."""
+    from pathlib import Path as _P
+
+    from ck2ck3.steps import map as map_step
+
+    class Cfg:
+        raw = {"map": {"vanilla_km_per_px": 1.0, "source_km_per_px": 1.0,
+                       "heightmap": {"pack_scale": 0.75}}}
+        path = _P("configs/x.toml")
+        out = _P("/tmp/out")
+        prefix = "fae"
+        bookmark_date = (1357, 1, 1)
+        name = "n"
+        version = "0"
+        supported_version = "1.19.*"
+
+    class Ctx:
+        config = Cfg()
+
+        def ck2(self, *parts):
+            return _P("/tmp/ck2").joinpath(*parts)
+
+        def ck3(self, *parts):
+            return _P("/tmp/ck3").joinpath(*parts)
+
+    assert map_step._map_config(Ctx()).heightmap.pack_scale == 0.75
+    Cfg.raw["map"]["heightmap"] = {}
+    assert map_step._map_config(Ctx()).heightmap.pack_scale == 1.0

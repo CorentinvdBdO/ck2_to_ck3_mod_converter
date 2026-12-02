@@ -245,7 +245,9 @@ def test_mountains_get_more_detail_than_plains():
 
     plains_hf = hf_rms(inner & (terrain_code == 0))
     mountains_hf = hf_rms(inner & (terrain_code == 1))
-    assert mountains_hf > 3 * plains_hf
+    # 3x before pass 4b (drainage channels are cut on the flat classes only, which
+    # adds HF there by design: 2.85x here); vanilla's own ratio is 3.6x
+    assert mountains_hf > 2.5 * plains_hf
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,12 @@
+thay: faerun_b29_before_thay.png
+soak [thay] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_z1/probe_thay secs=170 marker=REACHED alive=yes canary=fired ingame=[14:29:04] crash=
+spine: faerun_b29_before_spine.png
+soak [spine] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_z1/probe_spine secs=170 marker=REACHED alive=yes canary=fired ingame=[14:32:39] crash=
+lowland: faerun_b29_before_lowland.png
+soak [lowland] mod=faerun_b29_before extra=/tmp/claude-1000/tf121_probes_z1/probe_lowland secs=170 marker=REACHED alive=yes canary=fired ingame=[14:36:15] crash=
+van_mountains: vanilla_probe_base_van_mountains.png
+soak [van_mountains] mod=vanilla_probe_base extra=/tmp/claude-1000/tf121_probes_z1/probe_van_mountains secs=170 marker=REACHED alive=yes canary=silent ingame=[14:54:10] crash=
+van_plateau: vanilla_probe_base_van_plateau.png
+soak [van_plateau] mod=vanilla_probe_base extra=/tmp/claude-1000/tf121_probes_z1/probe_van_plateau secs=170 marker=REACHED alive=yes canary=silent ingame=[14:58:02] crash=
+van_lowland: vanilla_probe_base_van_lowland.png
+soak [van_lowland] mod=vanilla_probe_base extra=/tmp/claude-1000/tf121_probes_z1/probe_van_lowland secs=170 marker=REACHED alive=yes canary=silent ingame=[15:01:50] crash=

@@ -1,0 +1,1 @@
+soak [van_mountains] mod=vanilla_probe_base extra=/tmp/claude-1000/tf121_probes/probe_van_mountains secs=170 marker=REACHED alive=yes canary=silent ingame=[14:14:36] crash=
