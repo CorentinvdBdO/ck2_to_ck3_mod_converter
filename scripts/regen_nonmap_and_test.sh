@@ -2,6 +2,7 @@
 # One non-map regen + every check + the headless game test (+ optional soak), all under ONE
 # CK3 lock so no other lane rewrites the output or launches the game in between.
 #   scripts/regen_nonmap_and_test.sh [--soak SECS] [--errlog DEST]
+# Pass condition for the game test: canary fired and no other failure (see below).
 # Run under nohup with a log in docs/evidence/. Replaces regen_and_test_121.sh and
 # regen_economy_121.sh. Exit: first failing stage's code (the soak and game test are reported).
 set -uo pipefail
@@ -29,8 +30,15 @@ exec flock /tmp/claude-1000/ck3.lock bash -c '
   done
   uv run scripts/check_ck3_loc.py "$MOD" || bad=1
   uv run scripts/build_loc_key_map.py --check || bad=1
-  "$CS/scripts/ck3_test.sh" faerun_ck2_to_ck3_converted --headless --no-vanilla-tests
-  rc=$?
+  # PASS = the canary fired AND it is the only failure. ck3_test.sh exits 0 only then (6 = canary
+  # silent, tests never ran; 5 = another test failed); the grep guards against an old runner that
+  # reports "0 failures" without the gate (builds 22-27 passed that way, docs/ck3_test_framework.md 8.2).
+  tlog=$(mktemp); "$CS/scripts/ck3_test.sh" faerun_ck2_to_ck3_converted --headless --no-vanilla-tests 2>&1 | tee "$tlog"
+  rc=${PIPESTATUS[0]}
+  if [ "$rc" -eq 0 ] && ! grep -q "^canary    fired.* 0 failure(s) besides it" "$tlog"; then
+    echo "FAIL: runner exit 0 without a fired canary and zero other failures"; rc=6
+  fi
+  rm -f "$tlog"
   [ -n "$DEST" ] && cp "$ERRLOG" "$DEST"
   if [ "$SOAK" -gt 0 ] && [ "$rc" -eq 0 ]; then
     "$CS/scripts/ck3_soak.sh" faerun_ck2_to_ck3_converted --secs "$SOAK"; echo "soak rc=$?"
