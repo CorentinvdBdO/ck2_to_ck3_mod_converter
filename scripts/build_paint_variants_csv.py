@@ -7,7 +7,7 @@ Source: docs/evidence/paint_edges/vanilla_materials_by_terrain.csv
 already a material of the key's row in mappings/terrain_paint.csv, share of the
 non-regional renormalised ranking >= MIN_SHARE, at most TOP per key, ordered by
 share. Used by ck2ck3.map.paint_edges to vary the mix across a class interior
-(docs/step_map_paint.md section 11). Deterministic; `--check` compares.
+(docs/step_map_paint.md section 12). Deterministic; `--check` compares.
 """
 import csv, re, sys
 from pathlib import Path

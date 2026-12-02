@@ -174,6 +174,8 @@ def run(ctx: Context) -> StepResult:
         f"slope gate {hd.get('erosion_slope_gate_steps', 0)} steps "
         f"(erodes {hd.get('erosion_gate_land_mean', 0):.0%} of land), "
         f"ridged seed on {hd.get('erosion_ridged_land_mean', 0):.0%} of land, "
+        f"channels carved {hd.get('channels_carved_px', 0):.0f} px "
+        f"(mean cut {hd.get('channels_mean_cut_levels', 0)} levels), "
         f"source bound {hd.get('bound_tolerance_sigmas', 0)}x hf "
         f"over {hd.get('bound_window_px', 0)} px hit on "
         f"{hd.get('bound_limited_pct_of_land', 0)} % of land, "

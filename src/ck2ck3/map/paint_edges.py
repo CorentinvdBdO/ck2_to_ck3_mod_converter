@@ -391,7 +391,7 @@ def build_soft_blend(
             "materials.settings this run read; ordinal 0 used"
         )
 
-    # ---- spatial variation of the mix (docs/step_map_paint.md section 11) -- #
+    # ---- spatial variation of the mix (docs/step_map_paint.md section 12) -- #
     vtab = None
     if variation is not None and variants:
         pools: list[list[int]] = []

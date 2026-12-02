@@ -43,6 +43,10 @@ VARIANTS = {
     "all_up": dict(erosion_incision=3.0, erosion_iterations=48, erosion_diffusion=0.02, erosion_slope_ceiling_steps=2.0, erosion_mfd_exponent=8.0),
     "channels_off": dict(channels_enabled=False),
     "channels_on": dict(channels_enabled=True),
+    "c_d120_a25": dict(channels_depth_levels=120.0, channels_acc_min=25.0),
+    "c_d120_a15": dict(channels_depth_levels=120.0, channels_acc_min=15.0),
+    "c_d250_a30": dict(channels_depth_levels=250.0, channels_acc_min=30.0),
+    "c_d500_a25": dict(channels_depth_levels=500.0, channels_acc_min=25.0),
     "mfd2_accum8_iter32": dict(erosion_mfd_exponent=2.0, erosion_accum_iterations=8, erosion_iterations=32),
 }
 
@@ -95,6 +99,10 @@ def main():
         ridged = np.isin(tcode, [i for i, k in enumerate(tkeys) if k in cfg.ridged_classes]) & inner
         acc = M.accumulation_field(res.astype(np.float32), inner)
         sub = float(((acc >= cut) & ridged).sum()) / max(1, int(ridged.sum()))
+        from scipy.ndimage import uniform_filter as _uf, binary_erosion as _be
+        sel = _be(ridged, iterations=4); chs = (acc >= cut) & sel
+        dd_ = (_uf(res.astype(np.float32), 15) - res)
+        print("      ridged-only: V/U %s  channel depth median %.0f (vanilla 268)" % (M.valley_v_or_u(res.astype(np.float32), chs, sel)["median_width_ratio"], np.median(dd_[chs]) if chs.any() else 0))
         print("      ridged-class share of land %.2f, drainage on ridged classes %.4f (%.2fx)" % (ridged.sum()/inner.sum(), sub, sub/van[0]))
         r = (a.region, name, dd["channel_share"], vu["median_width_ratio"], g["grad_kurtosis"], time.time()-t0)
         print("  %-22s drainage %.4f (%.2fx)  V/U %s  kurt %.2f  %.0fs" % (name, r[2], r[2]/van[0], r[3], r[4], r[5]))

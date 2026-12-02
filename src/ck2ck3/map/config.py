@@ -376,8 +376,8 @@ class HeightmapDetailConfig:
     #: incise a drainage network on the ``ridged_classes``. Values are the
     #: ones measured at ``resolution_factor = 2`` and scaled by ``f / 2``.
     channels_enabled: bool = True
-    channels_acc_min: float = 30.0
-    channels_depth_levels: float = 230.0
+    channels_acc_min: float = 25.0
+    channels_depth_levels: float = 120.0
     channels_width_sigma_px: float = 1.0
     channels_passes: int = 2
     channels_acc_iterations: int = 12
@@ -941,7 +941,7 @@ class MapConfig:
     #: hoped for) in `paint_edges.build_soft_blend`: an out-of-bound pixel
     #: reverts to CK2's own class. 0 disables the check.
     terrain_paint_max_shift_source_px: float = 1.0
-    #: lane `terrain-fidelity-121` (docs/step_map_paint.md section 11): vary the
+    #: lane `terrain-fidelity-121` (docs/step_map_paint.md section 12): vary the
     #: material mix inside a class interior with three seeded level fields
     #: (`ck2ck3.map.paint_variation`); the variant pool is
     #: `terrain_paint_variants_csv`. Needs `terrain_paint_soft_edges`.

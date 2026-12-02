@@ -1,7 +1,7 @@
 """Spatial variation of the terrain-paint mix inside a class interior.
 
 Why (playtest 2026-12-02, "repeating patterns at close zoom"; measured in
-``docs/step_map_paint.md`` section 11): after lane ``paint-edges`` a class
+``docs/step_map_paint.md`` section 12): after lane ``paint-edges`` a class
 interior was ONE constant RGBA quadruple, so each material tiled uniformly over
 hundreds of kilometres.  Vanilla's own paint is nothing like that: a random
 24 km window holds a median 8 distinct materials and 254 distinct
