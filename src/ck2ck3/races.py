@@ -149,9 +149,11 @@ def library_races(rc: RaceConfig) -> dict[str, dict]:
     return bridge(rc, [])["races"]
 
 
-def emit_library(rc: RaceConfig, scratch: Path, prefix: str) -> dict[str, str]:
-    """Run ``races emit-ethnicities`` and ``emit-trait-modifiers`` into ``scratch``;
-    return ``{"ethnicities": text, "trait_modifiers": text}`` (BOM stripped)."""
+def emit_library(
+    rc: RaceConfig, scratch: Path, prefix: str, selectors: dict[str, dict] | None = None
+) -> dict[str, str]:
+    """Run ``races emit-ethnicities``, ``emit-trait-modifiers`` and (with ``selectors``) ``emit-age-modifiers``
+    into ``scratch``; return ``{"ethnicities", "trait_modifiers", "ageing"}`` texts (BOM stripped, ``ageing`` may be "")."""
     scratch.mkdir(parents=True, exist_ok=True)
     for action in ("emit-ethnicities", "emit-trait-modifiers"):
         _run(
@@ -162,7 +164,19 @@ def emit_library(rc: RaceConfig, scratch: Path, prefix: str) -> dict[str, str]:
     mods = (scratch / "gfx/portraits/trait_portrait_modifiers" / f"{prefix}_races.txt").read_text(
         encoding="utf-8-sig"
     )
-    return {"ethnicities": eth, "trait_modifiers": mods}
+    ageing = ""
+    if selectors:
+        sel_file = scratch / "age_selectors.json"
+        sel_file.write_text(json.dumps(selectors), encoding="utf-8")
+        _run(
+            rc,
+            ["ck3portrait", "races", "emit-age-modifiers", "--out", str(scratch), "--prefix", prefix,
+             "--selectors", str(sel_file), *_game_args(rc)],
+        )
+        ageing = (scratch / "gfx/portraits/portrait_modifiers" / f"{prefix}_race_ageing.txt").read_text(
+            encoding="utf-8-sig"
+        )
+    return {"ethnicities": eth, "trait_modifiers": mods, "ageing": ageing}
 
 
 # -- CK2 character signals ---------------------------------------------------
@@ -306,27 +320,14 @@ def culture_group_ethnicities(tables: RaceTables, library: dict[str, dict], pref
 def accessory_modifiers(prefix: str, entries: list[tuple[str, dict]]) -> str:
     """One `portrait_modifiers` file pinning each character's hair and beard.
 
-    ``entries`` = ``[(character id, {"acc": {...}, "sex": ...})]``. Same shape the library's
-    probe mod uses and the game accepted; ``type = female`` is REQUIRED on a female
-    accessory (`races docs HANDOFF_race_library.md`, "Female hair").
+    ``entries`` = ``[(character id, {"pin": [...], ...})]`` where ``pin`` is the library's own rendering
+    (`ck3portrait.portmods.pin_lines`, returned by `scripts/races_bridge.py`): `type = female` on women, "no beard" as
+    `template = no_beard value = 0.5` and never `accessory = empty`, every name checked against the install by
+    `races validate`. The converter no longer renders accessory text itself.
     """
     blocks = []
     for key, info in entries:
-        acc = info.get("acc") or {}
-        parts = []
-        for gene, tpl, slot in (("hairstyles", "all_hairstyles", "hair"), ("beards", "all_beards", "beard")):
-            if acc.get(slot):
-                typ = " type = female" if info.get("sex") == "female" else ""
-                if acc[slot] == "empty":
-                    # No beard is the `no_beard` template, picked by value like vanilla's own developer-character
-                    # modifiers (`02_all_developer_characters.txt:238`); neither `all_beards` nor `no_beard` has an
-                    # accessory *named* `empty` (`dnamodifier.cpp:482`, 909 errors in game, `verified` 2026-12-02).
-                    parts.append(f"\t\t\taccessory = {{ mode = add gene = {gene} template = no_beard value = 0.5 }}\n")
-                    continue
-                parts.append(
-                    f"\t\t\taccessory = {{ mode = add gene = {gene} template = {tpl} "
-                    f"accessory = {acc[slot]}{typ} }}\n"
-                )
+        parts = [f"\t\t\t{ln}\n" for ln in info.get("pin") or []]
         if parts:
             blocks.append(
                 f"\t{key}_acc = {{\n\t\tdna_modifiers = {{\n{''.join(parts)}\t\t}}\n"
@@ -340,6 +341,30 @@ def accessory_modifiers(prefix: str, entries: list[tuple[str, dict]]) -> str:
         + "\n".join(blocks)
         + "}\n"
     )
+
+
+def age_selectors(
+    dna_keys_by_race: dict[str, list[str]], tables: RaceTables, library: dict[str, dict],
+    cultures_of_group: dict[str, list[str]],
+) -> dict[str, dict]:
+    """Who the library's age scaling applies to, per library race that ages slowly (`age_scale` < 1).
+
+    ``characters``: every character that got DNA of that race. ``cultures``: the cultures of the CK2 groups mapped to
+    that race, so a character born in game (no DNA, the culture's ethnicity draws it) ages the same way.
+    """
+    out: dict[str, dict] = {}
+    for race, meta in library.items():
+        if meta.get("age_scale", 1.0) >= 1.0:
+            continue
+        sel = {"characters": sorted(dna_keys_by_race.get(race, []))}
+        cultures = sorted(
+            c for g, r in tables.group_race.items() if r == race for c in cultures_of_group.get(g, [])
+        )
+        if cultures:
+            sel["cultures"] = cultures
+        if sel["characters"] or cultures:
+            out[race] = sel
+    return out
 
 
 def retarget_hook_traits(text: str, prefix: str, trait_ids: dict[str, list[str]]) -> tuple[str, list[str]]:
@@ -367,28 +392,3 @@ def retarget_hook_traits(text: str, prefix: str, trait_ids: dict[str, list[str]]
         return block.replace(marker, f"traits = {{ {' '.join(live)} }}")
 
     return pattern.sub(repl, text), dropped
-
-
-#: Genes the hook table writes as `morph` but the game declares as `accessory` genes.
-ACCESSORY_GENES = ("eye_accessory",)
-
-
-def fix_hook_modes(text: str) -> str:
-    """Make the library's hook modifiers loadable by CK3 1.21 (`verified` in game 2026-12-02).
-
-    The library's `emit-trait-modifiers` writes every hook entry with `mode = add`. The game rejects it
-    (`error.log`): `color dna_modifiers do not support [mode = add]` (`dnamodifier.cpp:74`) and
-    `gene [eye_accessory] is of wrong type! expected [morph] but got [accessory]` (`dnamodifier.cpp:33`).
-    A hook is an absolute overlay (the library's `apply_hook` overwrites the genes), so every `add` becomes
-    `replace`, and `eye_accessory` becomes an `accessory` block (the vanilla `bloodshot_eyes` shape,
-    `trait_portrait_modifiers/00_trait_modifiers.txt:224`).
-    """
-    import re
-
-    for gene in ACCESSORY_GENES:
-        text = re.sub(
-            rf"morph = \{{(\s*)mode = add(\s*)gene = {gene}\b",
-            rf"accessory = {{\1mode = replace\2gene = {gene}",
-            text,
-        )
-    return text.replace("mode = add", "mode = replace")
