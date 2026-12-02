@@ -401,3 +401,16 @@ def test_no_name_tokens_is_a_warning_not_a_silent_skip(tmp_path, ck2_mod):
     assert not (ctx.config.out / "localization" / "english" / "tst_names_l_english.yml").exists()
     assert any("name-list tokens" in w for w in ctx.warnings)
     assert result.counts["name_list_keys"] == 0
+
+
+def test_character_names_join_name_file_and_vanilla_tokens_are_skipped(tmp_path, ck2_mod):
+    """Character `name =` tokens are loc keys too; a token vanilla already
+    localises is defined once, by vanilla (Duplicate localization key x 4,247)."""
+    keys = tmp_path / "vanilla_keys.txt"
+    keys.write_text("# keys\nAri\n")
+    ctx = make_context(tmp_path, ck2_mod, loc_table=f'[loc]\nvanilla_keys = "{keys}"')
+    ctx.data["cultures"] = {"name_loc": {"Ari": "Ari", "Clever_Hans": "Clever Hans"}}
+    ctx.data["characters"] = {"name_loc": {"Zzygarn": "Zzygarn"}}
+    loc_step.run(ctx)
+    path = ctx.config.out / "localization" / "english" / "tst_names_l_english.yml"
+    assert read_yml(path) == {"Clever_Hans": "Clever Hans", "Zzygarn": "Zzygarn"}

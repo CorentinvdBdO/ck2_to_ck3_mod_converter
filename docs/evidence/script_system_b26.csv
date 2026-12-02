@@ -1,0 +1,103 @@
+owner,shape,count
+vanilla,Failed to fetch a valid faith 'X',15718
+vanilla,culture trigger [ Failed context switch ],11141
+vanilla,scope:culture trigger [ Failed context switch ],7609
+vanilla,Failed to fetch a valid rite 'X',3916
+vanilla,any_owned_story trigger [ Invalid story type 'X' ],467
+vanilla,Event target link 'X' returned an unset scope,300
+vanilla,phase_has_catalyst trigger [ Catalyst 'X' does not exist ],293
+vanilla,situation_top_has_catalyst trigger [ Catalyst 'X' does not exist ],293
+vanilla,Undefined event target 'X',268
+vanilla,situation_type trigger [ Invalid database object 'X' ],227
+vanilla,is_struggle_type trigger [ Invalid database object 'X' ],214
+vanilla,random_owned_story effect [ Invalid story type 'X' ],194
+vanilla,create_legend_seed effect [ Unknown property definition with tag 'X' for legend chronicle type 'X' ],189
+vanilla,great_project_type trigger [ Invalid database object 'X' ],179
+vanilla,has_struggle_phase_parameter trigger [ Bool phase parameter 'X' does not exist ],164
+vanilla,has_travel_point_of_interest trigger [ target: Not found in database class CTravelPointOfInterestTypeDatabase ],162
+vanilla,add_county_modifier effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],141
+vanilla,has_participant_group_parameter trigger [ Participant group parameter 'X' does not exist ],131
+vanilla,save_scope_as effect [ Scoped object is not valid. Type: (no character) weak (Character - N)! ],98
+vanilla,has_situation_top_phase_parameter trigger [ Bool phase parameter 'X' does not exist ],88
+vanilla,start_tutorial_lesson effect [ Invalid database object 'X' ],81
+vanilla,can_start_tutorial_lesson trigger [ Invalid database object 'X' ],69
+vanilla,is_tutorial_lesson_active trigger [ Invalid database object 'X' ],69
+vanilla,is_struggle_phase trigger [ Invalid database object 'X' ],65
+vanilla,set_important_location effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],60
+vanilla,save_scope_as effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],45
+vanilla,create_holy_order effect [ leader was null ],45
+vanilla,create_holy_order effect [ capital was null ],45
+vanilla,create_holy_order effect [ Failed to find holy order type ],45
+vanilla,"any_character_struggle trigger [ Wrong scope for trigger: none, expected character ]",45
+vanilla,"every_courtier effect [ Wrong scope for effect: none, expected character ]",45
+vanilla,set_variable effect [ Scoped object is not valid. Type: (no character) weak (Character - N)! ],41
+vanilla,if effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],40
+vanilla,remove_decision_cooldown effect [ target: Not found in database class CDecisionTypeDatabase ],38
+vanilla,can_execute_decision trigger [ target: Not found in database class CDecisionTypeDatabase ],36
+vanilla,add_great_district effect [ Scoped object is not valid. Type: (no province) weak (Province - N)! ],35
+vanilla,"faith effect [ Wrong scope for effect: none, expected character, landed_title, province, ghw, rite ]",35
+vanilla,start_situation effect [ Invalid database object 'X' ],34
+vanilla,untyped trigger [ Scoped object of type 'X' is not valid ((no character) weak (Character - N)!) ],30
+vanilla,Character 'X' has no capital,30
+vanilla,capital_county trigger [ Failed context switch ],30
+vanilla,add_special_district_slot effect [ Scoped object is not valid. Type: (no province) weak (Province - N)! ],28
+vanilla,trigger_sub_region_catalyst effect [ target: Not found in database class CSituationCatalystTypeDatabase ],25
+vanilla,situation_has_catalyst trigger [ Catalyst 'X' does not exist ],19
+vanilla,set_variable effect [ This scope doesn't support variables. Scope: empty ],18
+vanilla,remove_variable effect [ This scope does not have variables ],18
+vanilla,has_sub_region_phase_parameter trigger [ Bool phase parameter 'X' does not exist ],15
+vanilla,create_character effect [ Must specify gender data ],14
+vanilla,is_planning_great_project trigger [ Invalid database object 'X' ],14
+mod,set_relation_rival effect [ target character is dead during effect execution ],13
+vanilla,"add_courtier effect [ Wrong scope for effect: none, expected character ]",13
+vanilla,make_unprunable effect [ Scoped object is not valid. Type: (no character) weak (Character - N)! ],13
+vanilla,add_province_modifier effect [ Scoped object is not valid. Type: (no province) weak (Province - N)! ],12
+vanilla,execute_decision effect [ target: Not found in database class CDecisionTypeDatabase ],11
+vanilla,set_variable effect [ Scoped object is not valid. Type: (no province) weak (Province - N)! ],11
+vanilla,add_travel_point_of_interest effect [ target: Not found in database class CTravelPointOfInterestTypeDatabase ],10
+vanilla,set_employer effect [ Scoped object is not valid. Type: (no character) weak (Character - N)! ],10
+vanilla,change_struggle_phase effect [ Invalid database object 'X' ],9
+vanilla,add_special_district effect [ Scoped object is not valid. Type: (no province) weak (Province - N)! ],9
+vanilla,holder.liege effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],9
+vanilla,has_legend_chronicle trigger [ Invalid database object 'X' ],8
+vanilla,record_situation_special_event effect [ Scoped object is not valid. Type: (no situation) weak (Situation - N)! ],8
+vanilla,set_variable effect [ Scoped object is not valid. Type: (no faith) weak (Faith - N)! ],8
+mod,set_relation_lover effect [ target character is dead during effect execution ],7
+vanilla,county.holder effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],7
+vanilla,create_legend effect [ Unknown property definition with tag 'X' for legend chronicle type 'X' ],6
+vanilla,if effect [ Scoped object is not valid. Type: (no character) weak (Character - N)! ],6
+vanilla,create_title_and_vassal_change effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],6
+vanilla,change_title_holder effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],6
+vanilla,resolve_title_and_vassal_change effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],6
+mod,set_relation_friend effect [ target character is dead during effect execution ],5
+vanilla,character:N effect [ Scoped object is not valid. Type: (no character) weak (Character - N)! ],5
+vanilla,situation_top_sub_region effect [ Scoped object is not valid. Type: (no situation) weak (Situation - N)! ],4
+vanilla,plan_great_project effect [ great project type: Not found in database class CGreatProjectTypeDatabase ],3
+vanilla,is_decision_on_cooldown trigger [ target: Not found in database class CDecisionTypeDatabase ],3
+vanilla,set_character_faith effect [ target faith was null ],3
+vanilla,start_situation effect [ Error in situation creation:,3
+vanilla,start_struggle effect [ Invalid database object 'X' ],2
+vanilla,has_triggered_legend_seed trigger [ Invalid database object 'X' ],2
+mod,set_relation_friend effect [ Scripted relation already exists ],2
+mod,remove_relation_lover effect [ target character is dead during effect execution ],2
+vanilla,if effect [ Scoped object is not valid. Type: (no province) weak (Province - N)! ],2
+vanilla,set_coa effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],2
+mod,custom_tooltip effect [ Unknown loc key feast_begins ],1
+vanilla,set_ruler_objective_decision effect [ Invalid database object 'X' ],1
+vanilla,situation_sub_region:steppe_west effect [ Scoped object is not valid. Type: (no situation) weak (Situation - N)! ],1
+vanilla,situation_sub_region:steppe_central effect [ Scoped object is not valid. Type: (no situation) weak (Situation - N)! ],1
+vanilla,situation_sub_region:steppe_east effect [ Scoped object is not valid. Type: (no situation) weak (Situation - N)! ],1
+vanilla,if effect [ Scoped object is not valid. Type: (no situation) weak (Situation - N)! ],1
+mod,set_relation_rival effect [ Scripted relation already exists ],1
+vanilla,domicile trigger [ Failed context switch ],1
+vanilla,Could not fetch title or province from scope 'X',1
+vanilla,"rite trigger [ Wrong scope for trigger: none, expected character, landed_title, province ]",1
+vanilla,set_variable effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],1
+vanilla,Failed to fetch a valid house 'X',1
+vanilla,tgp_set_historical_house_relation_effect effect [ Scoped object is not valid. Type: (null) weak (Dynasty_house - N)! ],1
+vanilla,Failed to fetch a valid dynasty 'X',1
+vanilla,title:k_magyar trigger [ Failed context switch ],1
+vanilla,title:d_western_isles.holder effect [ Scoped object is not valid. Type: (no title) weak (Landed_title - N)! ],1
+vanilla,every_saint effect [ Scoped object is not valid. Type: (no faith) weak (Faith - N)! ],1
+vanilla,remove_doctrine effect [ Scoped object is not valid. Type: (no faith) weak (Faith - N)! ],1
+vanilla,pam_seed_cardinals_effect effect [ Scoped object is not valid. Type: (no faith) weak (Faith - N)! ],1

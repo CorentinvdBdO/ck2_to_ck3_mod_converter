@@ -243,6 +243,8 @@ class Plan:
     #: key: renames plus the extra ``copy`` targets.
     renamed: int = 0
     vanilla_skipped: int = 0
+    #: Every key CK3 itself localises (empty unless `skip_vanilla_collisions`).
+    vanilla_keys: set[str] = field(default_factory=set)
     report: loc_codes.Report = field(default_factory=loc_codes.Report)
 
 
@@ -290,6 +292,10 @@ def build(ctx: Context, config: LocConfig) -> Plan:
                 "is missing; run scripts/build_ck3_vanilla_loc_keys.py"
             )
 
+    plan.vanilla_keys = vanilla
+    if not vanilla and config.vanilla_keys and config.vanilla_keys.is_file():
+        # Name tokens are skipped against vanilla whatever `skip_vanilla_collisions` says.
+        plan.vanilla_keys = read_vanilla_keys(config.vanilla_keys)
     for language in plan.languages:
         per_file: list[tuple[str, dict[str, str]]] = []
         for loc, path in zip(files, paths):
@@ -336,6 +342,11 @@ def run(ctx: Context) -> StepResult:
     )
     # Character `name =` values are loc keys too (step `characters`).
     name_loc.update(ctx.data.get("characters", {}).get("name_loc", {}))
+    # A token vanilla already localises (`Aki`, `Bjorn`: 4,251 of ours,
+    # `Duplicate localization key` x 4,247 in build 26) is defined once, by
+    # vanilla; our own spelling of the 26 that differ (`Bjorn` -> "Bjoern")
+    # is not worth a duplicate-key error per language.
+    name_loc = {k: v for k, v in name_loc.items() if k not in plan.vanilla_keys}
     if not name_loc:
         ctx.warn(
             "no name-list tokens from step `cultures` in this pass; "
