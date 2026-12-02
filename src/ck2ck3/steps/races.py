@@ -87,7 +87,7 @@ def run(ctx: Context) -> StepResult:
         ck3 = port_tables.trait(ck2_trait)
         if ck3 and ck3 not in live[hook]:
             live[hook].append(ck3)
-    mods, dropped = lib.retarget_hook_traits(emitted["trait_modifiers"], prefix, live)
+    mods, dropped = lib.retarget_hook_traits(lib.fix_hook_modes(emitted["trait_modifiers"]), prefix, live)
     # the library emits an empty race-trait block when no race names a trait: not a valid shape to ship
     mods = mods.replace(f"{prefix}_race_portraits = {{\n}}\n\n", "")
     for hook in dropped:
@@ -112,7 +112,11 @@ def run(ctx: Context) -> StepResult:
         ("source", "characters"),
         sorted(collections.Counter(d.source.split(":")[0] if d.source != "none" else "none" for d in decisions.values()).items()),
     )
-    ctx.data["races"] = {"dna_keys": {k: k for k in keys}, "hooks": {h: list(v) for h, v in live.items()}}
+    ctx.data["races"] = {
+        "dna_keys": {k: k for k in keys},
+        "hooks": {h: list(v) for h, v in live.items()},
+        "name_loc": {lib.ethnicity_id(prefix, rid): m["name"] for rid, m in library.items()},
+    }
     flagged = sorted(r for r, m in library.items() if m["status"] != "ok" and (by_race.get(r) or cultures_by_race.get(r)))
     return StepResult(
         summary=(

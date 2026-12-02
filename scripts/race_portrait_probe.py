@@ -65,7 +65,8 @@ def main() -> int:
             alive = s.birth_year is not None and s.birth_year <= until - 20 and (s.death_year is None or s.death_year > until)
             if alive and pred(d, s):
                 picked.append({"label": label, "id": fae_id(cid, cfg.prefix), "race": d.race, "source": d.source,
-                               "hooks": list(d.hooks), "dna": d.dna, "culture": s.culture})
+                               "hooks": list(d.hooks), "dna": d.dna, "culture": s.culture,
+                               "sex": "female" if s.female else "male"})
                 break
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

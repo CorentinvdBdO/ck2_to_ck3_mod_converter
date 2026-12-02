@@ -317,6 +317,12 @@ def accessory_modifiers(prefix: str, entries: list[tuple[str, dict]]) -> str:
         for gene, tpl, slot in (("hairstyles", "all_hairstyles", "hair"), ("beards", "all_beards", "beard")):
             if acc.get(slot):
                 typ = " type = female" if info.get("sex") == "female" else ""
+                if acc[slot] == "empty":
+                    # No beard is the `no_beard` template, picked by value like vanilla's own developer-character
+                    # modifiers (`02_all_developer_characters.txt:238`); neither `all_beards` nor `no_beard` has an
+                    # accessory *named* `empty` (`dnamodifier.cpp:482`, 909 errors in game, `verified` 2026-12-02).
+                    parts.append(f"\t\t\taccessory = {{ mode = add gene = {gene} template = no_beard value = 0.5 }}\n")
+                    continue
                 parts.append(
                     f"\t\t\taccessory = {{ mode = add gene = {gene} template = {tpl} "
                     f"accessory = {acc[slot]}{typ} }}\n"
@@ -361,3 +367,28 @@ def retarget_hook_traits(text: str, prefix: str, trait_ids: dict[str, list[str]]
         return block.replace(marker, f"traits = {{ {' '.join(live)} }}")
 
     return pattern.sub(repl, text), dropped
+
+
+#: Genes the hook table writes as `morph` but the game declares as `accessory` genes.
+ACCESSORY_GENES = ("eye_accessory",)
+
+
+def fix_hook_modes(text: str) -> str:
+    """Make the library's hook modifiers loadable by CK3 1.21 (`verified` in game 2026-12-02).
+
+    The library's `emit-trait-modifiers` writes every hook entry with `mode = add`. The game rejects it
+    (`error.log`): `color dna_modifiers do not support [mode = add]` (`dnamodifier.cpp:74`) and
+    `gene [eye_accessory] is of wrong type! expected [morph] but got [accessory]` (`dnamodifier.cpp:33`).
+    A hook is an absolute overlay (the library's `apply_hook` overwrites the genes), so every `add` becomes
+    `replace`, and `eye_accessory` becomes an `accessory` block (the vanilla `bloodshot_eyes` shape,
+    `trait_portrait_modifiers/00_trait_modifiers.txt:224`).
+    """
+    import re
+
+    for gene in ACCESSORY_GENES:
+        text = re.sub(
+            rf"morph = \{{(\s*)mode = add(\s*)gene = {gene}\b",
+            rf"accessory = {{\1mode = replace\2gene = {gene}",
+            text,
+        )
+    return text.replace("mode = add", "mode = replace")

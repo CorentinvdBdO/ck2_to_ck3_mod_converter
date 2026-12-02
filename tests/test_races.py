@@ -80,7 +80,8 @@ def test_accessories_female_type_and_beard():
          ("fae_2", {"sex": "male", "acc": {"hair": "h_m", "beard": "empty"}})],
     )
     assert "accessory = h_f type = female" in text
-    assert "accessory = h_m }" in text and "accessory = empty }" in text
+    assert "accessory = h_m }" in text
+    assert "template = no_beard value = 0.5 }" in text and "accessory = empty" not in text
     assert "this = character:fae_2" in text
 
 
@@ -96,3 +97,15 @@ def test_retarget_hook_traits():
 def test_seed_is_stable_for_numeric_and_text_ids():
     assert races.dna_seed("1001") == 1001
     assert races.dna_seed("abc") == races.dna_seed("abc")
+
+
+def test_fix_hook_modes_replaces_add_and_retypes_eye_accessory():
+    src = (
+        "\t\tmorph = {\n\t\t\tmode = add\n\t\t\tgene = eye_accessory\n\t\t\ttemplate = blind_eyes\n\t\t\tvalue = 0.502\n\t\t}\n"
+        "\t\tmorph = {\n\t\t\tmode = add\n\t\t\tgene = complexion\n\t\t\ttemplate = c\n\t\t\tvalue = 0.5\n\t\t}\n"
+        "\t\tcolor = {\n\t\t\tgene = skin_color\n\t\t\tmode = add\n\t\t\tx = 0.1\n\t\t}\n"
+    )
+    out = races.fix_hook_modes(src)
+    assert "mode = add" not in out
+    assert "accessory = {\n\t\t\tmode = replace\n\t\t\tgene = eye_accessory" in out
+    assert "morph = {\n\t\t\tmode = replace\n\t\t\tgene = complexion" in out
