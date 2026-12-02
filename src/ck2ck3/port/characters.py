@@ -103,6 +103,8 @@ class CharacterPort:
     name_tokens: dict[str, str] = field(default_factory=dict)
     #: ``{token: literal}`` of the names this port added (the loc to write).
     name_loc: dict[str, str] = field(default_factory=dict)
+    #: CK3 character id -> `common/dna_data` key (step `races`); the character gets `dna = <key>`.
+    dna_keys: Mapping[str, str] = field(default_factory=dict)
     _current_date: tuple[int, int, int] | None = None
     _current_ck2_id: str | None = None
 
@@ -137,6 +139,8 @@ class CharacterPort:
 
         body = node.value if isinstance(node.value, Block) else Block()
         out = BlockBuilder()
+        if ck3_id in self.dna_keys:
+            out.node("dna", self.dna_keys[ck3_id])
         self._convert_body(body, out, facts, dated=False)
         result = Node(key=ck3_id, value=out.finish())
         carry_comments(node, result)

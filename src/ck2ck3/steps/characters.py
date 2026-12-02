@@ -52,6 +52,7 @@ def run(ctx: Context) -> StepResult:
         landed=ctx.data.get("titles", {}).get("landed"),
         conflicts=conflicts,
         name_tokens=dict(ctx.data.get("cultures", {}).get("name_loc", {})),
+        dna_keys=dict(ctx.data.get("races", {}).get("dna_keys", {})),
     )
     if "cultures" not in ctx.data:
         ctx.warn(
