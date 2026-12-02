@@ -22,11 +22,13 @@ Shipped 2026-09-08 (game-load): province_mapping entry, test_default bookmark, i
 
 Shipped 2026-09-07/08 (all on `main`, pushed): project-kickoff, mappings, mappings-world, foundation, map-physical, traits, localisation, cultures-religions, characters, baronies, titles-history, integration (A+B), dynasty-houses/credit-portraits shadows.
 
+**Correction 2026-12-02:** every "108 tests, 0 failed" claim for builds 22-27 (rows above, `HANDOFF_*_121.md`) is unproven: the canary never fired, so the scripted tests did not run. In Game, soaks, `MISSES: 0` and error.log counts stand. Fixed by the `00_pool_repopulation_character_templates.txt` shadow (c018cfc); `claudespace` `lane/canary-gate` (604d812) makes `ck3_test.sh` exit 6 on a silent canary. Merge order: canary-gate first.
+
 ## Repos
 | repo | path | base | origin | state |
 |---|---|---|---|---|
 | converter | `paradox/ck3/ck2_to_ck3_mod_converter` | main fac9e31+ | github.com/CorentinvdBdO/ck2_to_ck3_mod_converter (public) | 16 steps (`--list-steps`), full run ~3 min, 1482 files + 2 gitignored TGA; ck3-tiger fatal 0; pytest 1058 |
-| faerun_ck2_to_ck3_converted (generated) | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` | main 8b913d5; lane/build22 f77a8b4 | github.com/CorentinvdBdO/faerun_ck2_to_ck3_converted (private) | build 26 2026-12-01: CK3 1.21, governments (tribal 1030, theocracy 101, ecclesiastical 6, merchant 150), 9 holy orders + 9 faith-gated types, 59 mercenary camps; In Game, 108/108 tests; tiger not run (no 1.21 tiger) |
+| faerun_ck2_to_ck3_converted (generated) | `paradox/ck3/claudespace/mods/faerun_ck2_to_ck3_converted` | main 8b913d5; lane/build22 72afbe7 | github.com/CorentinvdBdO/faerun_ck2_to_ck3_converted (private) | build 29 2026-12-02: CK3 1.21; In Game; scripted tests RAN (canary fired), canary only failure 1/108; soak alive; error.log 64.5k lines, 0 naming the mod; tiger not run (no 1.21 tiger) |
 | forgotten_kings (submod) | `paradox/ck3/claudespace/mods/forgotten_kings` | main 3812924 | github.com/CorentinvdBdO/forgotten_kings (private, GPL-3.0) | skeleton + roadmap notes + `docs/design_dlc_gating.md` |
 | ck3_fantasy_assets | `paradox/ck3/ck3_fantasy_assets` | main | none (local by decision) | skeleton |
 | claudespace (workspace) | `paradox/ck3/claudespace` | master 17a247a | none | test harness, headless display, `/fk-push` `/fk-test` `/fk-errors`, `scripts/ck3_bisect.sh` |
