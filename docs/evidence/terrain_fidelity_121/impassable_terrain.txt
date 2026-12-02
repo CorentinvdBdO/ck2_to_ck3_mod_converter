@@ -1,0 +1,2 @@
+vanilla: 1185 impassable provinces -> {'(default_land)': 500, 'plains': 328, 'hills': 115, 'mountains': 80, 'floodplains': 56, 'drylands': 30, 'desert': 25, 'farmlands': 19, 'forest': 9, 'jungle': 8, 'steppe': 6, 'wetlands': 4, 'taiga': 3, 'oasis': 1, 'terraced_hills': 1}
+ours: 215 impassable provinces -> {'mountains': 147, 'hills': 21, 'plains': 18, 'taiga': 10, 'desert': 10, 'wetlands': 6, 'jungle': 2, 'drylands': 1}

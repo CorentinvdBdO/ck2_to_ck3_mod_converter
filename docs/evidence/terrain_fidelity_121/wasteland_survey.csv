@@ -1,0 +1,213 @@
+id,name,px,terrain_top2,topo_mean,ring_mean,above_ring,wasteland_neighbours,history,colour_uses
+222,Grampalt Highlands,205,mountain:102;hills:84,117.2,102.1,15.1,3,no history file,1
+1586,Orsraun Mountains,780,mountain:780,170.0,157.3,12.7,0,no history file,1
+1901,Trollcrag Mountains,619,mountain:361;hills:257,130.1,127.3,2.8,0,no history file,1
+2176,High Desert,5500,desert:4758;mountain:545,121.7,115.3,6.4,1,no history file,1
+2177,High Desert,4943,desert:3665;mountain:838,121.8,121.8,-0.0,1,no history file,1
+2178,Genies Anvil,4819,desert:3765;mountain:541,120.9,119.6,1.3,2,no history file,1
+2179,Mamnu Island,1288,desert:767;hills:383,113.4,nan,nan,1,no history file,1
+2180,al-Sartan,227,plains:180;jungle:36,97.8,nan,nan,0,no history file,1
+2181,Harab,2799,plains:1380;jungle:922,102.3,nan,nan,0,no history file,1
+2182,Bariya,1477,plains:1327;jungle:150,99.1,97.0,2.1,0,no history file,1
+2183,al-Akara Mountains,4764,mountain:2340;hills:2094,145.5,117.7,27.8,1,no history file,1
+2184,Howling Mountains,6811,mountain:6071;hills:739,152.8,135.1,17.7,0,no history file,1
+2185,The Elephants Spine,438,hills:436;jungle:2,118.1,112.9,5.2,0,no history file,1
+2186,al-Sayaj Mountains,4307,mountain:2645;hills:1336,143.8,125.6,18.2,0,no history file,1
+2187,Ghost Mountains,5004,mountain:2394;hills:2141,146.0,139.4,6.6,0,no history file,1
+2188,al-Yabki Mountains,1405,hills:1053;mountain:348,133.4,124.3,9.1,0,no history file,1
+2189,al-Suqut Mountains,13147,hills:6676;mountain:3247,130.4,128.2,2.2,2,no history file,1
+2190,Range of the Marching Camels,1657,mountain:1301;hills:355,145.3,131.3,14.0,0,no history file,1
+2191,Spine of the Dog,2938,mountain:1440;hills:1315,146.0,133.1,12.9,1,no history file,1
+2192,Mountains of Forgotten Dreams,3037,mountain:1703;hills:876,151.4,133.6,17.8,1,no history file,1
+2193,Mountains of the Lizards Tongue,8585,hills:4590;mountain:3594,148.4,129.7,18.7,1,no history file,1
+2194,Wall of the Wailing Elephant,8495,mountain:4371;hills:3926,151.2,127.9,23.4,1,no history file,1
+2196,Endless Ice Sea,68349,glacier:60116;mountain:8233,118.8,111.9,6.9,6,no history file,1
+2197,The Starspur,583,mountain:341;hills:242,113.5,115.2,-1.8,0,no history file,1
+2198,Jumpa Gorge,2261,mountain:1830;hills:431,118.4,126.0,-7.5,1,no history file,1
+2199,Lake Longreach,107,coastal_desert:107,92.0,102.7,-10.7,0,no history file,1
+2200,Spine of the World,5155,mountain:5073;hills:70,167.6,145.4,22.2,0,no history file,1
+2201,Sea of Moving Ice,58267,glacier:58267,111.0,102.5,8.5,1,no history file,1
+2202,Great Ice Sea,99216,glacier:99216,109.7,102.4,7.3,3,no history file,1
+2203,Reghed Glacier,8203,glacier:8202;hills:1,122.7,122.6,0.1,2,no history file,1
+2205,Endless Ice Sea,86444,glacier:84203;mountain:1853,121.1,115.2,5.9,2,no history file,1
+2206,Sanrach Mountains,1804,mountain:1439;hills:274,141.6,135.0,6.6,0,no history file,1
+2207,Ghalyi Shan,11384,mountain:8348;glacier:2997,161.3,142.6,18.7,1,no history file,1
+2208,Land of the Snow Spirits,26932,glacier:25268;mountain:1664,114.7,104.2,10.5,2,no history file,1
+2209,The Yehimal,68823,mountain:49203;hills:12790,170.4,140.7,29.6,5,no history file,1
+2210,Furrowed Mountains,22478,mountain:11979;hills:10482,156.6,138.8,17.8,1,no history file,1
+2211,Kavir al-Mawt,14539,desert:10347;hills:2718,119.3,119.4,-0.1,2,no history file,1
+2212,Katakoro Shan,14172,mountain:9843;glacier:3415,155.2,137.6,17.6,1,no history file,1
+2214,The Giants Belt,6526,mountain:6397;hills:127,164.9,145.5,19.4,0,no history file,1
+2215,Dragonsword Mountains,1717,mountain:1543;hills:174,159.4,144.4,15.0,0,no history file,1
+2216,Dustwall Mountains,5170,mountain:4584;hills:572,158.7,143.0,15.7,1,no history file,1
+2217,Spiderhaunt Peaks,907,mountain:692;hills:214,153.6,134.0,19.6,0,no history file,1
+2218,Mountains of Copper,1576,mountain:1567;hills:9,161.4,141.9,19.5,0,no history file,1
+2219,Sentinel Spire,336,hills:176;mountain:158,145.8,134.2,11.5,0,no history file,1
+2220,Kora Shan,5042,mountain:4938;hills:104,163.2,142.9,20.3,0,no history file,1
+2221,Hagon Shan,1746,mountain:1117;hills:578,130.9,138.5,-7.6,0,no history file,1
+2222,Glittering Spires,3120,mountain:3120,166.6,145.8,20.8,0,no history file,1
+2223,Curna Mountains,493,mountain:491;hills:2,153.8,139.9,14.0,0,no history file,1
+2224,The North Wall,7572,mountain:6570;hills:1002,151.9,133.8,18.1,0,no history file,1
+2225,The West Wall,9445,mountain:7012;hills:2319,146.0,133.2,12.8,0,no history file,1
+2226,The East Wall,10893,mountain:8138;hills:2743,151.4,137.5,13.9,0,no history file,1
+2227,Gnollwatch Mountains,1264,mountain:1190;hills:70,154.3,144.2,10.1,0,no history file,1
+2228,Rathgaunt Hills,667,mountain:589;hills:78,157.3,146.9,10.4,0,no history file,1
+2229,Tannath,589,hills:353;mountain:220,121.6,117.4,4.2,0,no history file,1
+2230,Alamir Mountains,403,mountain:244;hills:109,137.7,123.3,14.4,0,no history file,1
+2231,Firesteap Mountains,1637,mountain:1108;hills:528,143.9,131.1,12.7,0,no history file,1
+2232,Uthangol Mountains,1166,hills:631;mountain:531,150.1,132.8,17.3,0,no history file,1
+2233,Adder Peaks,621,mountain:579;hills:42,148.8,133.2,15.5,0,no history file,1
+2234,The Maerthwatch,545,mountain:535;hills:10,159.7,141.2,18.5,0,no history file,1
+2235,Smoking Mountains,622,mountain:523;hills:95,150.2,130.0,20.2,0,no history file,1
+2236,Cloven Mountains,1677,mountain:935;hills:664,134.3,128.1,6.3,1,no history file,1
+2237,Thunder Peaks,903,mountain:903,145.7,135.0,10.7,0,no history file,1
+2238,Eastern Stormhorns,784,mountain:640;hills:139,152.5,132.4,20.0,0,no history file,1
+2239,Sunset Mountains,1738,mountain:1505;hills:233,159.4,142.8,16.6,0,no history file,1
+2240,The Stormhorns,970,mountain:781;hills:189,152.1,137.5,14.5,0,no history file,1
+2242,Galena Mountains,3736,mountain:3588;hills:121,154.7,138.2,16.5,2,no history file,1
+2243,Sunrise Mountains,6507,mountain:6105;hills:398,168.8,152.0,16.8,1,no history file,1
+2244,The Thaymount,1059,mountain:831;hills:209,173.5,158.1,15.4,0,no history file,1
+2245,Earthfast Mountains,1846,mountain:1349;hills:485,143.7,134.1,9.6,0,no history file,1
+2246,Earthspur Mountains,2426,mountain:2245;hills:151,150.1,145.2,4.9,1,no history file,1
+2247,Sword Mountains,609,mountain:444;hills:111,139.9,127.5,12.5,0,no history file,1
+2248,Nether Mountains,1328,mountain:1255;hills:73,149.3,130.6,18.7,0,no history file,1
+2249,Rauvin Mountains,381,mountain:350;hills:31,154.9,130.7,24.1,0,no history file,1
+2250,Ice Mountains,1760,mountain:1593;hills:159,129.6,129.7,-0.0,0,no history file,1
+2251,The Ice Spires,1623,mountain:1520;hills:103,147.1,129.8,17.3,0,no history file,1
+2252,Greypeak Mountains,1101,mountain:1054;hills:47,151.8,138.0,13.8,0,no history file,1
+2253,The High Country,2514,mountain:2258;hills:256,171.3,152.3,19.0,2,no history file,1
+2254,A-Ling Shan,30502,mountain:24359;glacier:3330,174.8,145.8,29.0,2,no history file,1
+2255,Kun-Yen Shan,65332,mountain:55913;hills:4914,170.1,137.7,32.4,4,no history file,1
+2256,Toadsquat Mountains,3845,mountain:3568;hills:277,153.7,139.9,13.8,0,no history file,1
+2257,Dragonspine Mountains,960,mountain:820;hills:140,141.5,129.5,12.0,0,no history file,1
+2258,Qimam al-Kadan,14643,hills:8671;mountain:4695,140.9,117.4,23.5,1,no history file,1
+2259,World Pillar Mountains,1807,mountain:1570;hills:234,163.1,154.1,9.0,0,no history file,1
+2260,Wu Pi Te Shao,65009,mountain:48206;glacier:9207,174.2,148.2,26.0,2,no history file,1
+2261,Konig Peaks,688,mountain:677;hills:11,167.9,155.6,12.4,0,no history file,1
+2262,Mistcliff Mountains,3050,hills:1637;mountain:1403,127.2,129.6,-2.5,0,no history file,1
+2263,Sanrach Mountains,1843,mountain:1531;hills:260,155.1,136.7,18.4,0,no history file,1
+2264,Hazur Mountains,1006,mountain:585;hills:405,145.1,128.5,16.6,0,no history file,1
+2265,Guth Mountains,492,mountain:354;hills:138,134.3,126.1,8.2,0,no history file,1
+2266,Delphin Mountains,499,hills:499,144.5,135.5,9.0,0,no history file,1
+2267,Sky Lizard Mountains,1646,mountain:1216;hills:425,145.9,132.2,13.6,0,no history file,1
+2268,Marching Mountains,398,mountain:336;hills:49,151.1,134.4,16.8,1,no history file,1
+2269,Starspire Mountains,442,mountain:253;hills:180,137.8,125.6,12.2,0,no history file,1
+2270,Omlarandin,823,mountain:785;hills:38,155.1,141.6,13.5,0,no history file,1
+2271,Kobold Mountains,1804,mountain:1024;hills:502,135.8,117.9,17.9,0,no history file,1
+2272,Wild Coast,1980,mountain:1121;hills:567,125.2,126.0,-0.8,0,no history file,1
+2273,Snowflake Mountains,1142,mountain:1142,158.5,142.5,15.9,1,no history file,1
+2274,Kuldin Peaks,572,mountain:358;hills:214,143.1,132.6,10.5,1,no history file,1
+2275,High Peaks,624,mountain:428;hills:196,148.5,134.2,14.3,2,no history file,1
+2276,Deepwing Mountains,1581,mountain:1372;hills:209,141.9,133.7,8.1,0,no history file,1
+2277,Orsraun Mountains,4992,mountain:4644;hills:348,154.5,139.9,14.5,0,no history file,1
+2278,Giants Run Mountains,1558,mountain:1338;hills:196,151.0,136.9,14.1,0,no history file,1
+2279,Troll Mountains,172,mountain:154;hills:18,143.1,144.9,-1.8,1,no history file,1
+2280,Orbrekh Mountains,474,mountain:391;hills:80,139.9,127.1,12.9,0,no history file,1
+2281,Cloud Peaks,1576,mountain:1355;hills:221,143.1,129.5,13.6,0,no history file,1
+2282,Small Teeth,902,mountain:791;hills:111,138.8,121.9,17.0,1,no history file,1
+2283,Akanapeaks,614,mountain:612;hills:2,162.5,149.6,12.9,0,no history file,1
+2284,Aphrunn Mountains,1336,mountain:1109;hills:219,138.5,127.7,10.8,0,no history file,1
+2285,Dragonjaw Mountains,1317,hills:714;mountain:599,135.8,129.3,6.4,0,no history file,1
+2286,Thesk Mountains,395,mountain:346;hills:49,157.4,147.3,10.1,0,no history file,1
+2287,The Riders to the Sky,1820,mountain:1561;hills:257,153.2,132.8,20.4,0,no history file,1
+2288,Mount Thulbane,866,hills:615;mountain:251,116.3,134.6,-18.3,0,no history file,1
+2289,White Peaks,654,mountain:497;hills:157,145.7,134.5,11.2,0,no history file,1
+2290,Desertsmouth Mountains,476,mountain:424;hills:52,141.2,137.7,3.6,0,no history file,1
+2291,Troll Hills,707,mountain:377;hills:307,129.3,122.2,7.1,0,no history file,1
+2292,Giantspire Mountains,965,hills:918;arctic:34,142.7,130.1,12.6,0,no history file,1
+2293,Firward Mountains,234,hills:217;plains:13,134.3,124.2,10.1,0,no history file,1
+2294,Icerim Mountains,9459,mountain:7554;hills:1890,150.9,143.8,7.1,0,no history file,1
+2295,Godswatch Mountains,3622,mountain:3619;hills:3,173.0,153.3,19.7,0,no history file,1
+2296,Raurin Alta Mountains,3717,mountain:3698;hills:19,168.3,150.5,17.8,0,no history file,1
+2297,Abbey Mountains,757,mountain:755;hills:2,146.6,137.3,9.3,0,no history file,1
+2298,Mountains of Gold,455,mountain:341;hills:114,150.4,139.5,10.8,0,no history file,1
+2299,Firepeaks,831,mountain:700;hills:127,157.2,141.2,16.0,0,no history file,1
+2300,Scimitar Spires,549,hills:291;mountain:247,131.1,119.5,11.6,0,no history file,1
+2301,Dragons Back Peaks,353,mountain:353,135.0,122.0,12.9,0,no history file,1
+2302,Teeth of Taglo,1143,mountain:1143,156.2,137.6,18.5,1,no history file,1
+2303,Ushar Mountains,6334,mountain:5331;hills:534,133.8,122.7,11.1,1,no history file,1
+2304,Ulhai Shan,23960,hills:10318;mountain:9133,132.8,129.3,3.5,2,no history file,1
+2305,Koryaz Shan,19539,mountain:19077;hills:462,166.5,139.4,27.1,0,no history file,1
+2306,Hagga Shan,3372,mountain:2028;hills:1278,122.8,133.8,-11.0,0,no history file,1
+2309,Jotunhammer Mountains,433,mountain:172;hills:147,113.6,112.5,1.2,3,no history file,1
+2310,Black Mountains,127,mountain:102;hills:25,125.5,113.7,11.8,2,no history file,1
+2312,Hollow Crown Mountains,1774,mountain:1192;glacier:403,156.1,133.4,22.8,1,no history file,1
+2313,Ardulith Mountains,242,hills:149;mountain:84,131.8,117.1,14.7,0,no history file,1
+2314,Spice Road,1,steppe:1,100.0,102.4,-2.4,0,no history file,1
+2315,Skelkor Mountains,5041,mountain:3831;hills:1061,134.4,126.6,7.7,0,no history file,1
+2316,Silk Road,1,plains:1,114.0,117.0,-3.0,0,no history file,1
+2317,Lugsaas Chain,9941,mountain:5511;glacier:4425,127.4,119.2,8.3,1,no history file,1
+2318,Tutsaas Chain,5542,mountain:4826;glacier:716,130.7,118.7,12.0,2,no history file,1
+2319,Angsaas Chain,21936,mountain:13666;glacier:8096,125.5,116.6,9.0,1,no history file,1
+2320,Keryjek Range,4304,mountain:4089;glacier:215,136.3,121.4,14.9,2,no history file,1
+2321,Novularond,824,mountain:824,154.0,131.8,22.2,0,no history file,1
+2322,Surykyk Range,901,mountain:901,134.8,117.5,17.3,0,no history file,1
+2324,Nakalpgotak Range,3982,mountain:3034;glacier:805,126.7,120.8,6.0,1,no history file,1
+2325,Glacier of Ulutiu,404,glacier:353;mountain:51,110.6,106.9,3.7,1,no history file,1
+2326,Shan Trango,1932,mountain:1250;glacier:645,169.0,146.4,22.6,1,no history file,1
+2327,Chu Yuan,4089,marsh:2967;farmlands:562,102.1,102.7,-0.6,0,no history file,1
+2328,Deang Mountains,5795,mountain:5142;hills:631,144.2,114.6,29.6,3,no history file,1
+2329,Jumpa River Gorge,5049,mountain:4230;hills:818,125.5,135.6,-10.1,3,no history file,1
+2330,Hakari Ridge,1865,mountain:1496;hills:369,146.1,126.2,19.9,0,no history file,1
+2333,Mahasarpa,7667,jungle:6543;plains:716,111.2,113.7,-2.5,1,no history file,1
+2334,Southern Wu Pi Te Shao,6812,mountain:4994;hills:1816,152.4,125.2,27.2,0,no history file,1
+2335,Northern Wu Pi Te Shao,7504,mountain:7163;hills:341,162.0,145.2,16.8,0,no history file,1
+2336,Po Yul Dzayul Range,24181,mountain:22319;hills:1315,168.1,142.5,25.5,4,no history file,1
+2337,Growing Mountains,1210,mountain:1046;hills:164,145.1,128.5,16.6,0,no history file,1
+2338,Salju Shan,9692,mountain:8750;hills:930,143.3,125.9,17.4,3,no history file,1
+2339,The Burning Lands,6659,desert:6497;mountain:83,104.0,106.1,-2.2,0,no history file,1
+2340,Haunted Lands,20121,desert:11746;mountain:4121,122.0,116.6,5.4,2,no history file,1
+2341,Sacred Mountain of Kushk,282,mountain:140;hills:114,148.0,139.3,8.7,1,no history file,1
+2342,Intan Shan,6287,mountain:5613;hills:673,151.2,119.3,31.9,3,no history file,1
+2343,Fengnao,2065,hills:920;marsh:657,111.1,116.4,-5.3,2,no history file,1
+2344,Petan,3446,hills:1801;plains:1275,120.4,nan,nan,3,no history file,1
+2345,Krashatai Shan,4019,hills:2814;mountain:1205,141.4,118.0,23.4,0,no history file,1
+2347,The Dock,6617,glacier:6617,168.3,nan,nan,3,no history file,1
+2348,Salju Shan,17039,mountain:16195;hills:829,161.5,138.6,22.9,1,no history file,1
+2349,Peaks of Flame,591,mountain:571;desert:12,156.4,130.8,25.6,0,no history file,1
+2351,Gorge of Gauros,1080,mountain:801;hills:279,117.3,130.4,-13.1,1,no history file,1
+2352,Po Yul Dzayul,9218,mountain:9128;hills:90,152.5,125.0,27.5,0,no history file,1
+2353,Greypeak Mountains,166,mountain:165;hills:1,148.1,130.3,17.8,0,no history file,1
+2354,Greypeak Mountains,586,mountain:497;hills:89,144.5,137.6,6.9,0,no history file,1
+2355,Greypeak Mountains,320,mountain:319;hills:1,138.7,124.5,14.2,0,no history file,1
+2356,Star Mounts,457,mountain:379;hills:71,168.2,138.9,29.3,0,no history file,1
+2357,Shining Plateau,943,desert:648;hills:295,111.6,100.3,11.3,0,no history file,1
+2365,The Great Anvil,26976,desert:21240;mountain:4334,119.1,113.4,5.7,2,no history file,1
+2376,Eskornar Peaks,806,mountain:705;hills:101,136.3,121.3,15.0,0,no history file,1
+2377,Dusk Mountains,2950,mountain:2244;hills:686,131.1,120.8,10.2,0,no history file,1
+2378,Glaur Mountains,1737,mountain:869;hills:565,113.6,117.3,-3.6,0,no history file,1
+2379,Elkannath Mountains,3855,mountain:3377;hills:474,145.1,125.5,19.6,0,no history file,1
+2381,Arandron,133746,plains:36441;hills:35528,123.0,nan,nan,0,no history file,1
+2382,Katashaka,240989,jungle:101022;plains:41516,119.0,nan,nan,0,no history file,1
+2410,Dawning Mountains,777,mountain:622;hills:143,128.7,121.3,7.4,0,no history file,1
+2464,The Highlands,143,mountain:111;hills:31,118.9,108.6,10.4,0,no history file,1
+2492,Hissing Isles,6337,desert:3009;hills:1756,102.2,nan,nan,0,no history file,1
+2512,Frost Hills,273,mountain:251;hills:22,134.5,130.3,4.3,0,no history file,1
+2633,The Western Frost,3638,glacier:3638,97.9,99.7,-1.8,0,no history file,1
+2643,The High Ice,11073,glacier:9491;mountain:1304,125.9,119.7,6.3,1,no history file,1
+2644,Xothaerin,257,mountain:255;hills:2,146.0,122.3,23.8,0,no history file,1
+2645,Kossuth's Eye,135,mountain:132;hills:3,132.1,129.3,2.8,1,no history file,1
+2646,Korolnor,242,mountain:208;hills:34,144.8,137.5,7.3,1,no history file,1
+2647,Torglor,292,mountain:247;hills:45,153.1,139.2,13.9,1,no history file,1
+2648,Drakkalor,396,mountain:328;hills:68,154.9,160.9,-5.9,1,no history file,1
+2649,Barakuir,342,mountain:335;hills:7,170.9,147.5,23.4,1,no history file,1
+2650,Holorar,417,hills:200;plains:161,129.2,124.8,4.4,1,no history file,1
+2653,Zolkir,387,mountain:363;hills:24,142.4,129.3,13.1,0,no history file,1
+2654,Rogarsheim,492,plains:395;hills:81,104.8,103.7,1.1,2,no history file,1
+2655,Tvarstoldt,278,plains:203;hills:42,103.9,109.7,-5.8,2,no history file,1
+2656,Jotunhammer,438,plains:202;mountain:134,108.9,116.3,-7.4,3,no history file,1
+2657,Stone Wood,248,plains:248,97.9,101.4,-3.5,2,no history file,1
+2658,Lillemaren,206,plains:102;marsh:85,98.9,99.7,-0.8,2,no history file,1
+2660,Trondhelm,185,plains:152;hills:29,100.8,108.7,-7.9,3,no history file,1
+2672,Cambro Mountains,140,mountain:90;hills:44,119.2,107.7,11.5,0,no history file,1
+2673,Lisloch,301,plains:139;hills:114,102.7,103.6,-0.9,3,no history file,1
+2674,Lisbunt,88,mountain:45;hills:43,120.6,123.9,-3.4,3,no history file,1
+2675,Farfair,205,plains:103;hills:91,108.9,106.1,2.8,3,no history file,1
+2676,Fairheight Range,128,mountain:104;hills:24,124.2,110.9,13.4,3,no history file,1
+2677,Aspenheight,68,mountain:42;hills:26,124.6,116.1,8.5,2,no history file,1
+2687,Brannoch,306,plains:168;marsh:77,100.4,100.6,-0.2,0,no history file,1
+2689,Storaad,369,plains:180;hills:101,106.7,110.4,-3.7,2,no history file,1
+2690,Orcskulls,242,plains:190;hills:50,99.1,97.8,1.2,1,no history file,1
+2691,Breasal,124,plains:71;marsh:53,99.3,99.9,-0.7,1,no history file,1
+2692,Dennin's Delve,151,plains:97;mountain:33,103.5,106.9,-3.4,0,no history file,1
+2693,Llyrath,608,plains:320;hills:288,109.8,104.2,5.7,0,no history file,1

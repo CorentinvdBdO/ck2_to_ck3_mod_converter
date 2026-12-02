@@ -1,0 +1,4 @@
+impassable provinces 215, of which present on canvas 215
+wasteland      px   6223887  mean    16030  median    14215  <=water+300  0.64 %  p5     6544
+other land     px  20316689  mean     9545  median     8443  <=water+300  1.36 %  p5     5733
+wasteland province px: median 5635 p95 102814 max 921999
