@@ -361,14 +361,23 @@ def spread(items: list, n: int) -> list:
     return [items[int(i * step)] for i in range(n)]
 
 
-#: The aggregate invariant. Non-playable characters and sub-county rulers are
-#: exempt because CK3 itself allows them not to hold their capital barony.
+#: The aggregate invariant. Exempt, because they cannot hold a capital barony by design:
+#: non-playable characters, sub-county rulers, landless rulers (`is_landless_ruler`: 1.21
+#: merchant families and adventurer camps; vanilla's `c_merchant_*` counties own no barony and
+#: name another county as `capital`, `landed_titles/01_patrician_and_merchant_families.txt:14`),
+#: and a ruler whose primary title is titular or who holds no county at all (a CK2 duke of a
+#: duchy whose counties belong to others). Build 28 in game: 116 failures = 113 landless +
+#: 2 county-less dukes + 1 titular county (`docs/evidence/HANDOFF_ruler_capital_121.md`).
+#: `scripts/ruler_capital_audit.py` lists them statically.
 RULER_CAPITAL_INVARIANT = [
     "any_ruler = {",
     "\tcount = all",
     "\tOR = {",
     "\t\tis_playable_character = no",
     "\t\thighest_held_title_tier < tier_county",
+    "\t\tis_landless_ruler = yes",
+    "\t\tprimary_title = { is_titular = yes }",
+    "\t\tNOT = { any_held_title = { tier = tier_county } }",
     "\t\tAND = {",
     "\t\t\tcapital_barony.holder = this",
     "\t\t\tcapital_barony = capital_county.capital_vassal",
