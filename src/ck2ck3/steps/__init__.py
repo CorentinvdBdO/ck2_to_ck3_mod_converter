@@ -59,6 +59,9 @@ DEFAULT_ORDER: tuple[str, ...] = (
     # After `history_titles`/`characters` (reads the title model, names `fae_<id>`
     # characters); own files only, so independent of `events`/`on_actions`.
     "holy_orders",
+    # After `map` (reads its province_terrain output) and `history_titles`
+    # (state/barony_set.csv): the county trade goods that gate resource districts.
+    "economy",
     # Last on purpose: `tests` asserts what the earlier steps wrote, by
     # reading the generated mod back.
     "tests",

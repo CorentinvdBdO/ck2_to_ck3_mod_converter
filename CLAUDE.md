@@ -19,6 +19,7 @@ Read `STATUS.md` first (state). This file: invariants, commands, pointers. Chart
 - `uv run scripts/build_loc_key_renames_titles.py` — regenerate `mappings/loc_key_renames_titles.csv` (the hand-off to lane `loc`).
 - `uv run scripts/events_vocab_survey.py` — what Faerûn's 1762 `new` events actually use (top-level keys, trigger/effect vocabulary, pictures, namespaces) into four `docs/evidence/events_*.csv`. `uv run scripts/build_event_themes_csv.py [--check]` — regenerate `mappings/event_themes.csv` and verify every theme id against the 1.19 install (must print `MISSES: 0`).
 - `uv run scripts/build_loc_key_map.py [--check]` — merge every `mappings/loc_key_renames_*.csv` into `overrides/loc_keys.csv`, which the `loc` step reads as `[loc] key_map` (both live in `addons/faerun/`; `--root` picks another add-on). `--check` is in `ci/checks.sh`.
+- `uv run scripts/survey_vanilla_economy_121.py` → `mappings/trade_good_by_terrain.csv` + `province_size_distribution.csv`; `uv run scripts/check_economy_121.py [mod dir]` — every emitted district/holding/trade good resolves in the 1.21 install (must report `MISSES: 0`); `scripts/regen_economy_121.sh` — regen + check + game test under the CK3 lock.
 - Regenerate + validate the whole mod in five commands: `docs/integration_run.md`.
 - `uv run scripts/collect_ck2_modifier_keys.py` → `uv run scripts/build_modifiers_csv.py` → `uv run scripts/classify_faerun_traits.py` → `uv run scripts/verify_ck3_keys.py` — regenerate the mapping tables in `mappings/` and verify every CK3 key against the 1.19 install (must report `MISSES: 0`).
 - **Step-to-step state** (`barony_set.csv`, `province_id_map.csv`, written by `map`) lives in `build/<prefix>/state/` (gitignored; `[paths] state` moves it), not in `docs/evidence/`. Tests/scripts that read it need one `map` run first (`build/fae/state/` for Faerûn).
@@ -142,6 +143,7 @@ Read `STATUS.md` first (state). This file: invariants, commands, pointers. Chart
 - **A faith's ecclesiastical government is the `theocracy_government_type` field of `faith_details`, not `special_doctrine_is_christian_faith`** (`verified` 2026-12-02, `faith_types/_faith_types.info:11`); the doctrine only carries clerical regions/syncretism. An ecclesiastical faith must never carry `doctrine_theocracy_lay_clergy` (`theocratic_lay_clergy_trigger`, `faith_conversion.0004` resets its holders to feudal). Both come from `overrides/ecclesiastical_religions.csv`.
 
 ## Docs
+- `docs/step_economy.md` — 1.21 economy: holding districts, `province_size` from CK2 economy tech, county trade goods; what CK2 does not supply.
 - `docs/playtest.md` — deploy and play the generated mod (launcher or direct launch) · `docs/integration_run.md` — regenerate, validate, test
 - `docs/PROJECT.md` charter · `docs/DECISIONS.md` · `docs/design_map.md` · `docs/design_races.md` · `docs/mechanics_inventory.md`
 - `docs/faerun_ck2_survey.md` · `docs/converter_code_assessment.md` · `docs/races_research.md`

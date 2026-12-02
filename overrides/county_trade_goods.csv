@@ -1,0 +1,4 @@
+# Human input for step `economy` (docs/step_economy.md): pin a county's potential trade goods.
+# A county with any row here gets exactly these goods and none of the measured draw.
+# trade_good is a key of common/trade/trade_good_types (verified by scripts/check_economy_121.py).
+county,trade_good,note
