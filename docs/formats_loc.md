@@ -123,3 +123,7 @@ over through `ctx.data["cultures"]["name_loc"]` because CK2 keeps person names i
 step's barony names). Faerûn produces **484 files** (120 CSVs × 4 languages plus
 the name file per language) and **155,554 keys per language** — 44,231 of them
 name-list tokens — in about 2 s.
+
+## Character `name =` is a loc key too (lane `character-name-loc`)
+- `history/characters` `name = X` needs a loc key `X` exactly like a name-list entry: 7,830 `characterhistory.cpp` `Missing loc for name 'X' for character` in build 26 (`verified`). The port tokenises with `ck2ck3.nametokens` and the `loc` step writes the literals into `<prefix>_names_l_<lang>.yml`; a blank CK2 name becomes `<prefix>_blank_name` (text one space).
+- A stale generated `.yml` left in the output by a non-`clean` regen is defined twice by the engine: `fae_titles_l_english.yml` caused 11,473 `Duplicate localization key` lines until deleted.
