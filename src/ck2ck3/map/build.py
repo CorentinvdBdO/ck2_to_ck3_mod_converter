@@ -1997,14 +1997,28 @@ def _write_packed(sink: Sink, heights: np.ndarray, cfg: MapConfig) -> dict:
     from . import packed_heightmap
 
     meta: dict = {}
-    heights = pack_resample(heights, cfg.heightmap.pack_scale, cfg.heightmap.tile_size)
+    full = heights
 
     def save(path: Path) -> None:
-        meta.update(
-            packed_heightmap.write_packed(
-                heights, path.parent, tile_size=cfg.heightmap.tile_size
-            )
-        )
+        # the engine renders nothing past 2**15 distinct tiles (packed_heightmap.MAX_DISTINCT_TILES):
+        # shrink the packed copy in 2.5 % steps until it fits (content-dependent, so it is tried, not
+        # computed); `pack_scale` is the starting point, never a promise
+        scale = cfg.heightmap.pack_scale
+        while True:
+            packed = pack_resample(full, scale, cfg.heightmap.tile_size)
+            try:
+                meta.update(
+                    packed_heightmap.write_packed(
+                        packed, path.parent, tile_size=cfg.heightmap.tile_size
+                    )
+                )
+                break
+            except packed_heightmap.TooManyTilesError as exc:
+                if scale <= 0.3:
+                    raise
+                sink.warn(f"packed heightmap at scale {scale:.4f}: {exc}")
+                scale = round(scale - 0.025, 4)
+        meta["pack_scale_used"] = scale
 
     sink.binary("map_data/heightmap.heightmap", save)
     if sink.dry_run:

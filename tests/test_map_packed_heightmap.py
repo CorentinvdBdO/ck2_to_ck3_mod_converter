@@ -202,3 +202,15 @@ def test_decode_rejects_mismatched_indirection():
         decode_arrays(
             np.zeros((10, 10), np.uint16), np.zeros((2, 2, 4), np.uint8), desc
         )
+
+
+def test_too_many_distinct_tiles_is_refused_not_written(tmp_path, monkeypatch):
+    """CK3 draws no terrain past 2**15 distinct tiles (lane terrain-fidelity-2): refuse, write nothing."""
+    from ck2ck3.map import packed_heightmap as ph
+
+    rng = np.random.default_rng(1)
+    hm = rng.integers(0, 65535, (64, 64), dtype=np.uint16)
+    monkeypatch.setattr(ph, "MAX_DISTINCT_TILES", 3)
+    with pytest.raises(ph.TooManyTilesError):
+        ph.write_packed(hm, tmp_path, tile_size=17, verify=False)
+    assert not (tmp_path / "packed_heightmap.png").exists()

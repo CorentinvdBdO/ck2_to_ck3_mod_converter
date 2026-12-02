@@ -449,6 +449,25 @@ def _pack_atlas(
     return atlas, indirection, level_offsets, empty
 
 
+#: The engine draws NO terrain from a packed heightmap with more than 2**15 distinct tiles (`verified`
+#: 2026-12-02, lane `terrain-fidelity-2`, docs/step_map_heightmap.md 2l): five in-game probes with
+#: 26,979 / 31,420 / 32,058 distinct tiles render, two with 33,468 / 35,490 flood or go black.
+#: The count is content-dependent (vanilla heights 16640x12288 = 32,058, 16640x12864 = 33,468), so the
+#: pixel count is only a proxy. A tile index is 16-bit signed somewhere in the loader (`assumed`).
+MAX_DISTINCT_TILES = 32767
+
+
+class TooManyTilesError(ValueError):
+    """The packed heightmap would have more distinct tiles than the engine renders."""
+
+    def __init__(self, distinct: int):
+        super().__init__(
+            f"{distinct} distinct tiles > {MAX_DISTINCT_TILES}: CK3 renders no terrain from such a "
+            "heightmap; lower [map.heightmap] pack_scale"
+        )
+        self.distinct = distinct
+
+
 def write_packed(
     heightmap: np.ndarray,
     out_dir: Path,
@@ -504,6 +523,9 @@ def write_packed(
         max_compress_level=max_compress_level,
         empty_tile_offset=empty,
     )
+    distinct = int(len(np.unique(indirection[:, :, (0, 1, 3)].reshape(-1, 3), axis=0)))
+    if distinct > MAX_DISTINCT_TILES:
+        raise TooManyTilesError(distinct)
     out_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas[::-1]).save(out_dir / "packed_heightmap.png", optimize=True)
     Image.fromarray(indirection[::-1], mode="RGBA").save(
@@ -524,9 +546,7 @@ def write_packed(
         "grid_size": (nx, ny),
         "atlas_size": (atlas.shape[1], atlas.shape[0]),
         "level_histogram": np.bincount(levels.ravel(), minlength=max_compress_level + 1).tolist(),
-        "distinct_tiles": int(
-            len(np.unique(indirection[:, :, (0, 1, 3)].reshape(-1, 3), axis=0))
-        ),
+        "distinct_tiles": distinct,
         "packed_bytes": (out_dir / "packed_heightmap.png").stat().st_size,
         "indirection_bytes": (out_dir / "indirection_heightmap.png").stat().st_size,
     }

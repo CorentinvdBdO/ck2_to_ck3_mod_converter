@@ -586,7 +586,9 @@ tile_size = 65
 # by normalised UV, so the packed copy is area-resampled to 0.75x (12480x10176,
 # 173 Mpx, vanilla is 170) after the passes; the full-resolution array stays in
 # the sidecar. 1.0 = pack as built.
-pack_scale = 0.75
+# Start of the pack: the packer shrinks it 2.5 % at a time until the pair has at most 32767 distinct tiles
+# (the engine renders no terrain past that, docs/step_map_heightmap.md 2l).
+pack_scale = 0.95
 # The engine never reads map_data/heightmap.png (only heightmap.heightmap's
 # packed_heightmap.png/indirection_heightmap.png pair -- CLAUDE.md invariant,
 # verified: heightmap.heightmap and every text file under game_files name
