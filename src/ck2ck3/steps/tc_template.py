@@ -29,6 +29,14 @@ only some files in it are content. ``mode`` is:
     keep the file's top-level keys, drop their bodies. For a content file that
     sits *inside* a mechanic database, where a file the mod keeps still calls
     one of the keys — see :func:`ck2ck3.tcshadow.neutralise_text`.
+``prune``
+    keep every file of the folder but cut the ``special_selection`` blocks that
+    test vanilla faiths, cultures, rites or heraldry regions
+    (:func:`ck2ck3.tcshadow.prune_text`). For the coat-of-arms template lists,
+    which hold the palettes dynamic heraldry needs *and* the regional content.
+``rewrite``
+    a registered block rewrite of one named file
+    (:data:`ck2ck3.tcshadow.REWRITES`); the row's ``path`` is that file.
 ``replace_path``
     the folder is deleted through ``[mod] replace_paths`` in the config
     instead. The step writes nothing and warns if the config does not list it,
@@ -54,7 +62,9 @@ from ..tcshadow import (
     SCRIPT_SUFFIXES,
     folder_files,
     neutralise_text,
+    prune_text,
     references_map_objects,
+    rewrite_text,
     shadow_text,
     vanilla_ids,
 )
@@ -66,7 +76,7 @@ TABLE = REPO_ROOT / "mappings" / "tc_template.csv"
 _DEFAULT_TABLE = TABLE
 
 #: Modes that make the step write files.
-WRITING_MODES = frozenset({"shadow", "shadow_dirty", "neutralise"})
+WRITING_MODES = frozenset({"shadow", "shadow_dirty", "neutralise", "prune", "rewrite"})
 VALID_MODES = WRITING_MODES | {"replace_path", "keep"}
 
 
@@ -173,6 +183,8 @@ def run(ctx: Context) -> StepResult:
         "folders": 0,
         "shadows": 0,
         "neutralised": 0,
+        "pruned": 0,
+        "rewritten": 0,
         "kept": 0,
         "replace_paths": 0,
     }
@@ -205,6 +217,12 @@ def run(ctx: Context) -> StepResult:
             if mode == "neutralise":
                 text = neutralise_text(source, folder, ids)
                 counts["neutralised"] += 1
+            elif mode == "prune":
+                text = prune_text(source)
+                counts["pruned"] += 1
+            elif mode == "rewrite":
+                text = rewrite_text(source, rel)
+                counts["rewritten"] += 1
             else:
                 text = shadow_text(source)
                 counts["shadows"] += 1
@@ -214,7 +232,8 @@ def run(ctx: Context) -> StepResult:
     return StepResult(
         summary=(
             f"tc_template: {counts['shadows']} empty shadows and "
-            f"{counts['neutralised']} key-only stubs over "
+            f"{counts['neutralised']} key-only stubs, "
+            f"{counts['pruned']} pruned and {counts['rewritten']} rewritten files over "
             f"{counts['folders']} vanilla folders, "
             f"{counts['kept']} folders deliberately kept"
         ),
