@@ -28,6 +28,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .. import nametokens
 from ..pdx import Block, Document, Item, Node
 from ..pdx.tokens import Date
 from ..traits import TraitConflicts
@@ -95,6 +96,13 @@ class CharacterPort:
     #: ending up with a conflicting pair after a vanilla-table dedupe
     #: (docs/step_traits.md rule 3). ``None`` disables the check.
     conflicts: TraitConflicts | None = None
+    #: ``{token: literal}`` for every name already a loc key (the `cultures`
+    #: step's name-list tokens), extended in place with each character name this
+    #: port tokenises. Shared so one literal keeps one token everywhere
+    #: (:mod:`ck2ck3.nametokens`).
+    name_tokens: dict[str, str] = field(default_factory=dict)
+    #: ``{token: literal}`` of the names this port added (the loc to write).
+    name_loc: dict[str, str] = field(default_factory=dict)
     _current_date: tuple[int, int, int] | None = None
     _current_ck2_id: str | None = None
 
@@ -349,14 +357,27 @@ class CharacterPort:
             if key == "name" and isinstance(value, str) and not value.strip():
                 # 54 Faerûn characters have a blank name: 52 write `name = " "`
                 # (the Yikarians) and 2 write `name = ""`. CK3 *requires*
-                # `name`, so dropping it turns a tiger warning into a load
-                # error; the blank value is kept verbatim and flagged instead.
+                # `name` and a name is a loc key, so the blank gets one key
+                # whose text is a single space: it displays exactly as CK2 did,
+                # and `Missing loc for name ' '` goes away.
+                token = f"{self.prefix}_blank_name"
+                self.name_loc[token] = " "
                 self.report.warn(
-                    "CK2 character has a blank name; kept verbatim "
-                    "because CK3 requires the field (needs a human or an "
-                    "overrides row)"
+                    "CK2 character has a blank name; mapped to a blank-text "
+                    "loc key (needs a human or an overrides row)"
                 )
                 self.report.counts["empty_names"] += 1
+                return Node(key=key, value=token)
+            if key == "name" and isinstance(value, str) and value.strip():
+                # A CK3 `name` is a localisation key, not a display string
+                # (`Missing loc for name 'X' for character` x 7,830 in build 26).
+                literal = value.strip().strip('"').strip()
+                (token,) = nametokens.tokenise([value], self.name_tokens) or (None,)
+                if token is not None:
+                    if token not in self.name_loc and self.name_tokens[token] == literal:
+                        self.name_loc[token] = literal
+                    self.report.counts["names_tokenised"] += 1
+                    return Node(key=key, value=token)
             return Node(key=key, value=value, quoted_value=node.quoted_value)
         if form == "char_ref":
             return Node(key=key, value=self._ref(value))
