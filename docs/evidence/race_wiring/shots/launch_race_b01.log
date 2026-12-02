@@ -1,0 +1,13 @@
+started weston (--renderer=gl, pid 2210632) on :2, 1920x1080
+headless display :2 (ours, will be torn down)
+launched (wrapper pid 2210698); waiting for: Setting idler 'In Game'
+settling: waiting 112s of quiet on /ZZZ_NEVER_MATCHES/
+settled after 114s (0 matching lines)
+=== summary ===
+marker    REACHED after ~39s
+display   :2 (headless weston)
+process   started=yes alive_now=yes
+errors    0 lines matching 'faerun_ck2_to_ck3_converted' / 317924 total in error.log
+warnings  0 lines in gui_warnings.log
+evidence  /home/cvdbdo/git/paradox/ck3/claudespace/docs/evidence/launch_faerun_ck2_to_ck3_converted_2026-12-02_174425.log
+stopped weston (pid 2210632, display :2)

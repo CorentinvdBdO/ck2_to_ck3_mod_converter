@@ -1,0 +1,27 @@
+# CK2 culture group -> race-library id (`ck3_fantasy_assets/races/*.toml`), per `docs/races_mapping.md` there.
+# Culture ethnicity = `fae_<library_race>` (emitted by step `races`); a character with no race trait takes it too.
+# Groups with no row keep their vanilla/placeholder ethnicity (overrides/ethnicity_of_culture_group.csv).
+# review = yes: the group -> subrace pick is an assumption (D&D lore), not read from a file. `docs/step_races.md`.
+ck2_culture_group,library_race,review,note
+dwarf_group,dwarf,no,dwarf
+dark_elf_group,elf_drow,no,drow
+high_elf_group,elf_sun,yes,sun/high elves
+sylvan_elf_group,elf_wood,yes,wood/sylvan elves
+eladrin_group,elf_moon,yes,eladrin; moon elf is the closest library elf
+gnome_group,gnome,no,gnome
+halfling_group,halfling,no,halfling
+orc_group,orc,no,orc
+goblinoid_group,orc,yes,goblinoids reuse the orc look (races_mapping.md lists goblinoid under orc)
+planetouched_group,tiefling,yes,tiefling-lite placeholder (no horns or tail)
+illuskan_group,human_illuskan,no,Illuskan/Ruathym
+damaran_group,human_illuskan,no,Illuskan/Damaran
+chondathan_group,human_chondathan,no,Chondathan
+tethyrian_group,human_chondathan,no,Chondathan/Tethyrian
+calishite_group,human_calishite,no,Calishite
+mulan_group,human_calishite,yes,Mulan: nearest library human is southern
+zakharan_group,human_calishite,yes,Zakharan: nearest library human is southern
+netherese_group,human_calishite,yes,Netherese: nearest library human is southern
+shou_group,human_shou,no,Shou
+celestial_sea_group,human_shou,no,Shou
+taan_group,human_tuigan,yes,Tuigan steppe
+katashakan_group,human_chultan,yes,Chultan-region africans

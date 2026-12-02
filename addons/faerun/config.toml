@@ -60,6 +60,12 @@ replace_paths = [
     "tests",
 ]
 
+# Race library (`ck3_fantasy_assets`): ethnicities, hook portrait modifiers, per-character DNA. docs/step_races.md
+[races]
+library = "/home/cvdbdo/git/paradox/ck3/ck3_fantasy_assets"
+dna_for_humans = false
+default_human_race = "human_chondathan"
+
 [paths]
 # CK2 IS installed here (`verified` 2026-09-08: game/ and common/ present); a
 # step that needs a vanilla CK2 file reads it from this path.

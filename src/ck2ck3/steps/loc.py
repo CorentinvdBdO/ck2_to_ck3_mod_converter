@@ -342,6 +342,8 @@ def run(ctx: Context) -> StepResult:
     )
     # Character `name =` values are loc keys too (step `characters`).
     name_loc.update(ctx.data.get("characters", {}).get("name_loc", {}))
+    # step `races`: a display name per emitted library ethnicity (ck3-tiger `missing-localization`)
+    name_loc.update(ctx.data.get("races", {}).get("name_loc", {}))
     # A token vanilla already localises (`Aki`, `Bjorn`: 4,251 of ours,
     # `Duplicate localization key` x 4,247 in build 26) is defined once, by
     # vanilla; our own spelling of the 26 that differ (`Bjorn` -> "Bjoern")

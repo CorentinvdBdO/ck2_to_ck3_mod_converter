@@ -41,6 +41,9 @@ DEFAULT_ORDER: tuple[str, ...] = (
     "history_titles",
     "bookmarks",
     "traits",
+    # After `traits` (hook traits resolve to live ids) and before `characters`
+    # (which writes `dna = <key>` for every character this step gives DNA).
+    "races",
     "characters",
     "loc",
     # After `loc` (decision text is already ported verbatim by that step)
