@@ -10,6 +10,7 @@ Labels: `verified` = run or seen in the game; `assumed` = reasoned, not tested.
   - `gfx/portraits/portrait_modifiers/<prefix>_race_accessories.txt` — pins each DNA character's hair and beard
     (`type = female` on women, the library's female-hair fix).
   - `gfx/portraits/trait_portrait_modifiers/<prefix>_races.txt` — lich/vampire hooks (`races emit-trait-modifiers`), re-bound to the ported CK2 traits.
+  - `gfx/portraits/portrait_modifiers/<prefix>_race_ageing.txt` — age scaling for long-lived races (`races emit-age-modifiers`, library `docs/race_ageing.md`): `gene_age = no_aging` while real age x `age_scale` < 60, selected by the race's DNA characters and its culture groups' cultures.
 - Step `characters` then writes `dna = <character id>` on every character that got DNA. `dna_data` keys are the CK3 character ids (`fae_<ck2 id>`).
 - Step `cultures` points each culture group that has a library race at `<prefix>_<race>`; other groups keep their vanilla ethnicity
   and the `fae_placeholder_<race>` placeholders (now emitted only for races with no library row).
@@ -25,7 +26,8 @@ Labels: `verified` = run or seen in the game; `assumed` = reasoned, not tested.
 - Seed = CK2 character id (deterministic); sex = CK2 `female`; apparent age = real age at the bookmark.
 - Hooks are **not** baked into the DNA. They are trait-gated modifiers over the race DNA (user decision 2026-12-01: lich/vampire/old/dead are modifiers; a race change is a different DNA).
   The library names the hook trait `<prefix>_hook_<hook>`; the step rewrites it to the ported CK3 trait ids (`lich archlich lich_baelnorn`, `vampire vampire_spawn`).
-  Hooks with no CK2 trait (`old`, `dead`) are not emitted.
+  Hooks with no CK2 trait (`old`, `dead`) are not emitted: `old` is age-driven (the age modifiers), `dead` is a library trigger hook (`is_alive = no`, `emit-age-modifiers --dead`, not enabled here).
+- The converter renders **no** accessory or modifier text itself any more: hair/beard pins come from the library (`pin` in the bridge reply, `portmods.pin_lines`), hook and age modifiers from its emitters (lane `race-wiring-2`).
 
 ## Race status (flagged, still emitted)
 `docs/evidence/race_wiring/race_status.csv` (library status, culture groups, characters, DNA count per race), regenerated each run.
@@ -39,7 +41,7 @@ Labels: `verified` = run or seen in the game; `assumed` = reasoned, not tested.
 2. DNA only for non-human races (and humans in non-human cultures).
 3. goblin/hobgoblin/bugbear -> `orc`; aasimar/genasi/dragonborn/tiefling -> `tiefling` (races_mapping.md rows).
 4. Sun/high elves, wood/sylvan, eladrin -> moon, goblinoid group -> orc, Mulan/Zakharan/Netherese -> calishite: lore guesses, `review = yes`.
-5. Long lifespans are not applied here: CK3 ages the face by real years, so a 300-year-old elf still looks old (`age_scale` is data only). Open: needs a lifespan/`gene_age` decision.
+5. Long lifespans (lane `race-wiring-2`, `assumed` where not stated): CK3 ages the face by real years. The library's age modifiers swap `gene_age` for `no_aging` while apparent age (real x `age_scale`) is below 60. `verified` in game with probe mods (a dwarf of 100: white hair and deep wrinkles natural, red hair adult emitted; library `docs/race_ageing.md`). Selectors: every character that got DNA of that race, plus the cultures of its culture groups (so a character born in game ages the same way; a human pinned into an elf culture would too, accepted).
 
 ## Verified in the real game (2026-12-02, `verified`)
 - Full non-map regen + `scripts/regen_nonmap_and_test.sh`: In Game in 36 s, **canary `fae_canary_must_fail` fired, 0 other failures**, 0 `error.log` lines naming `faerun_ck2_to_ck3_converted` (log: `docs/evidence/race_wiring/regen_test.log`). 3,515 DNA entries (27 MB over 3 `common/dna_data` files), 17 ethnicities and the hook file loaded.
@@ -51,8 +53,8 @@ Labels: `verified` = run or seen in the game; `assumed` = reasoned, not tested.
 - The culture path (`ethnicities = { 10 = fae_human_illuskan }`, template replacement) loads and draws faces: `assumed` in the library, now `verified` by b03's three DNA-less characters. Elves have large swept ears, not pointed ones (library limit, unchanged).
 
 ## Findings the library owner must hear (library repo untouched here)
-1. **`races emit-trait-modifiers` output is rejected by CK3 1.21** (`error.log`, `dnamodifier.cpp`): `color dna_modifiers do not support [mode = add]` (:74) and `gene [eye_accessory] is of wrong type! expected [morph] but got [accessory]` (:33, then `could not find template [blind_eyes]`). The hook entries had **no effect in game** (`shots/before_hook_fix/race_b03_hooks_rejected_by_game.png`, same characters, normal faces). The converter patches the text (`ck2ck3.races.fix_hook_modes`: every `mode = add` becomes `replace`, `eye_accessory` becomes an `accessory` block); after it, the lich is pale with white hair and the vampire pale with red eyes (`race_b03.png`, `race_b04.png`), 0 errors. **The untested `mode = add` is therefore wrong for hooks; `replace` is verified.** Fix belongs in `racecli.emit_trait_modifiers`.
-2. **The accessory name `empty` does not exist** in `all_beards` or `no_beard` (`dnamodifier.cpp:482`, 909 errors). A "no beard" pin is `template = no_beard value = 0.5` (vanilla `02_all_developer_characters.txt:238` shape). The library's probe emits `accessory = empty` too.
+1. **FIXED upstream (lane `race-library-2`, `ck3_fantasy_assets` `portmods.py`):** `races emit-trait-modifiers` used `mode = add` and wrote `eye_accessory` as a morph; CK3 1.21 rejected both (`error.log`, `dnamodifier.cpp:74`, `:33`) and the hook entries had no effect in game. The library now emits `mode = replace`, reads gene kinds from the install and writes `eye_accessory` as `accessory = {}`; the converter's `fix_hook_modes` patch is removed. `verified` by the library's own probe mods and by the full regen below.
+2. **FIXED upstream:** the accessory name `empty` does not exist (`dnamodifier.cpp:482`, 909 errors): it is a weight row of `all_beards`, not an accessory. The library pins "no beard" as `template = no_beard value = 0.5` and `races validate` fails on any accessory without a definition or outside its template (also the text it emits).
 3. ck3-tiger (1.19 on a 1.21 mod) reports `brace-placement` on every library `dna_data` entry (3,515): the library writes `genes={ ... }` without spaces; the game loads them.
 
 ## Open

@@ -17,7 +17,7 @@ from ..port.common import fae_id
 from ..port.evidence import write_csv
 from ..port.tables import load_tables
 from .characters import _adopt_trait_set
-from .cultures import read_ck2_cultures
+from .cultures import culture_id, read_ck2_cultures
 
 DESCRIPTION = "race library: ethnicities, hook portrait modifiers, per-character DNA"
 OUTPUTS: tuple[str, ...] = (
@@ -25,6 +25,7 @@ OUTPUTS: tuple[str, ...] = (
     "common/ethnicities/{prefix}_races.txt",
     "gfx/portraits/trait_portrait_modifiers/{prefix}_races.txt",
     "gfx/portraits/portrait_modifiers/{prefix}_race_accessories.txt",
+    "gfx/portraits/portrait_modifiers/{prefix}_race_ageing.txt",
 )
 
 CHUNK = 1500  # DNA entries per `common/dna_data` file
@@ -76,8 +77,18 @@ def run(ctx: Context) -> StepResult:
     if acc:
         ctx.write_text(f"gfx/portraits/portrait_modifiers/{prefix}_race_accessories.txt", acc)
 
+    dna_by_race_keys: dict[str, list[str]] = collections.defaultdict(list)
+    for cid, d in decisions.items():
+        key = fae_id(cid, prefix)
+        if d.dna and d.race and key in reply:
+            dna_by_race_keys[d.race].append(key)
+    cultures_of_group: dict[str, list[str]] = {g.id: [culture_id(c) for c in g.cultures] for g in groups}
+    selectors = lib.age_selectors(dna_by_race_keys, tables, library, cultures_of_group)
     with tempfile.TemporaryDirectory() as tmp:
-        emitted = lib.emit_library(rc, Path(tmp), prefix)
+        emitted = lib.emit_library(rc, Path(tmp), prefix, selectors)
+    if emitted["ageing"]:
+        ctx.write_text(f"gfx/portraits/portrait_modifiers/{prefix}_race_ageing.txt", emitted["ageing"])
+        ctx.info(f"age scaling for {sorted(selectors)}")
     ctx.write_text(f"common/ethnicities/{prefix}_races.txt", emitted["ethnicities"])
 
     port_tables = load_tables()
@@ -87,7 +98,7 @@ def run(ctx: Context) -> StepResult:
         ck3 = port_tables.trait(ck2_trait)
         if ck3 and ck3 not in live[hook]:
             live[hook].append(ck3)
-    mods, dropped = lib.retarget_hook_traits(lib.fix_hook_modes(emitted["trait_modifiers"]), prefix, live)
+    mods, dropped = lib.retarget_hook_traits(emitted["trait_modifiers"], prefix, live)
     # the library emits an empty race-trait block when no race names a trait: not a valid shape to ship
     mods = mods.replace(f"{prefix}_race_portraits = {{\n}}\n\n", "")
     for hook in dropped:

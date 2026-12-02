@@ -1,0 +1,8 @@
+# error.log of the lane race-wiring-2 regen game test (2026-12-02, mod faerun_rw2 = build 31 + this lane's non-map regen)
+total error lines: 37696
+lines naming dnamodifier / dna_data / ethnicities / race_ageing / race_accessories / fae_races / fae_hook: 0
+canary: canary    fired (fae_canary_must_fail); 0 failure(s) besides it
+
+lines naming the generated mod's culture/ethnicity files (pre-existing, unrelated to this lane):
+[19:49:18][E][culture_trait.cpp:413]: Pillar 'heritage_fae_dwarf' is a heritage so it should have a audio parameter
+[19:49:28][E][culture_name_lists.cpp:169]: Name list name_list_fae_dwarfvampire has only 0 dynasty names defined, which is less than MINIMUM_DYNASTY_NAMES

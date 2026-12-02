@@ -73,16 +73,27 @@ def test_hooks_and_no_signal():
     assert decide("1 = { culture = nowhere }").race is None
 
 
-def test_accessories_female_type_and_beard():
+def test_accessories_come_from_the_library_pins():
     text = races.accessory_modifiers(
         "fae",
-        [("fae_1", {"sex": "female", "acc": {"hair": "h_f"}}),
-         ("fae_2", {"sex": "male", "acc": {"hair": "h_m", "beard": "empty"}})],
+        [("fae_1", {"pin": ["accessory = { mode = add gene = hairstyles template = all_hairstyles accessory = h_f type = female }"]}),
+         ("fae_2", {"pin": ["accessory = { mode = add gene = beards template = no_beard value = 0.5 }"]}),
+         ("fae_3", {"pin": []})],
     )
-    assert "accessory = h_f type = female" in text
-    assert "accessory = h_m }" in text
-    assert "template = no_beard value = 0.5 }" in text and "accessory = empty" not in text
-    assert "this = character:fae_2" in text
+    assert "accessory = h_f type = female }" in text and "template = no_beard value = 0.5 }" in text
+    assert "this = character:fae_2" in text and "fae_3" not in text
+    assert text.count("{") == text.count("}")
+    assert races.accessory_modifiers("fae", [("fae_3", {"pin": []})]) == ""
+
+
+def test_age_selectors_only_for_slow_ageing_races():
+    tables = races.RaceTables(group_race={"elf_group": "elf_moon", "human_group": "human_x", "dwarf_group": "dwarf"})
+    lib = {"elf_moon": {"age_scale": 0.2}, "human_x": {"age_scale": 1.0}, "dwarf": {"age_scale": 0.5}}
+    sel = races.age_selectors({"elf_moon": ["fae_2", "fae_1"], "human_x": ["fae_9"]}, tables, lib,
+                              {"elf_group": ["moon_a", "moon_b"], "dwarf_group": ["dw"]})
+    assert sel == {"elf_moon": {"characters": ["fae_1", "fae_2"], "cultures": ["moon_a", "moon_b"]},
+                   "dwarf": {"characters": [], "cultures": ["dw"]}}
+    assert races.age_selectors({}, tables, {"human_x": {"age_scale": 1.0}}, {}) == {}
 
 
 def test_retarget_hook_traits():
@@ -97,15 +108,3 @@ def test_retarget_hook_traits():
 def test_seed_is_stable_for_numeric_and_text_ids():
     assert races.dna_seed("1001") == 1001
     assert races.dna_seed("abc") == races.dna_seed("abc")
-
-
-def test_fix_hook_modes_replaces_add_and_retypes_eye_accessory():
-    src = (
-        "\t\tmorph = {\n\t\t\tmode = add\n\t\t\tgene = eye_accessory\n\t\t\ttemplate = blind_eyes\n\t\t\tvalue = 0.502\n\t\t}\n"
-        "\t\tmorph = {\n\t\t\tmode = add\n\t\t\tgene = complexion\n\t\t\ttemplate = c\n\t\t\tvalue = 0.5\n\t\t}\n"
-        "\t\tcolor = {\n\t\t\tgene = skin_color\n\t\t\tmode = add\n\t\t\tx = 0.1\n\t\t}\n"
-    )
-    out = races.fix_hook_modes(src)
-    assert "mode = add" not in out
-    assert "accessory = {\n\t\t\tmode = replace\n\t\t\tgene = eye_accessory" in out
-    assert "morph = {\n\t\t\tmode = replace\n\t\t\tgene = complexion" in out

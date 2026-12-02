@@ -9,7 +9,9 @@ catalog load) so the library stays a path in the config, not a dependency.
 request: {"game": "<CK3 game dir or null>", "races_dir": "<dir or null>",
           "items": [{"key": "fae_1001", "race": "elf_drow", "sex": "female", "age": 0.3, "seed": 1001}, ...]}
 reply:   {"items": {"fae_1001": {"dna_data": "<one common/dna_data entry>", "acc": {"hair": "...", "beard": "..."},
-                                  "sex": "female"}}, "races": {"elf_drow": {"group": ..., "status": ..., "name": ...}}}
+                                  "pin": ["accessory = { ... }", ...], "sex": "female"}},
+          "races": {"elf_drow": {"group": ..., "status": ..., "name": ..., "age_scale": 0.2}}}
+`pin` is the library's own hair/beard modifier lines (`portmods.pin_lines`): the converter does not render accessories.
 No hook is applied here: lich/vampire are portrait modifiers on the trait, layered in game on top of the race DNA
 (user decision 2026-12-01, `docs/DECISIONS.md`).
 """
@@ -20,7 +22,7 @@ import sys
 from pathlib import Path
 
 from ck3portrait import dna as dnamod
-from ck3portrait import dnagen, races
+from ck3portrait import dnagen, portmods, races
 
 
 def main() -> int:
@@ -35,9 +37,10 @@ def main() -> int:
         out[it["key"]] = {
             "dna_data": f"{it['key']} = {{\n\tportrait_info = {{\n\t\t{block}\n\t}}\n}}\n",
             "acc": item["acc"],
+            "pin": portmods.pin_lines(item["acc"], it["sex"]),
             "sex": it["sex"],
         }
-    meta = {r.id: {"group": r.group, "status": r.status, "name": r.name} for r in rs.values()}
+    meta = {r.id: {"group": r.group, "status": r.status, "name": r.name, "age_scale": r.age_scale} for r in rs.values()}
     json.dump({"items": out, "races": meta}, sys.stdout)
     return 0
 
