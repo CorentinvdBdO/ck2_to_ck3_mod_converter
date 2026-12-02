@@ -1,0 +1,168 @@
+[
+ {
+  "label": "elf (sun)",
+  "id": "fae_20",
+  "race": "elf_sun",
+  "source": "culture:high_elf_group",
+  "hooks": [],
+  "dna": true,
+  "culture": "feyri",
+  "sex": "female"
+ },
+ {
+  "label": "elf (moon)",
+  "id": "fae_204",
+  "race": "elf_moon",
+  "source": "trait+culture",
+  "hooks": [],
+  "dna": true,
+  "culture": "eladrin",
+  "sex": "female"
+ },
+ {
+  "label": "drow",
+  "id": "fae_104",
+  "race": "elf_drow",
+  "source": "trait:creature_drow",
+  "hooks": [],
+  "dna": true,
+  "culture": "drow",
+  "sex": "female"
+ },
+ {
+  "label": "dwarf",
+  "id": "fae_84",
+  "race": "dwarf",
+  "source": "trait:creature_dwarf",
+  "hooks": [],
+  "dna": true,
+  "culture": "shield_dwarf",
+  "sex": "male"
+ },
+ {
+  "label": "halfling",
+  "id": "fae_86",
+  "race": "halfling",
+  "source": "trait:creature_halfling",
+  "hooks": [],
+  "dna": true,
+  "culture": "lightfoot",
+  "sex": "male"
+ },
+ {
+  "label": "gnome",
+  "id": "fae_91",
+  "race": "gnome",
+  "source": "trait:creature_gnome",
+  "hooks": [],
+  "dna": true,
+  "culture": "gnome",
+  "sex": "female"
+ },
+ {
+  "label": "orc",
+  "id": "fae_107",
+  "race": "orc",
+  "source": "trait:creature_hobgoblin",
+  "hooks": [],
+  "dna": true,
+  "culture": "hobgoblin",
+  "sex": "male"
+ },
+ {
+  "label": "half-orc",
+  "id": "fae_321",
+  "race": "half_orc",
+  "source": "trait:creature_half_orc",
+  "hooks": [],
+  "dna": true,
+  "culture": "reacher",
+  "sex": "female"
+ },
+ {
+  "label": "half-elf",
+  "id": "fae_215",
+  "race": "half_elf",
+  "source": "trait:creature_half_elf",
+  "hooks": [],
+  "dna": true,
+  "culture": "moon_elf",
+  "sex": "male"
+ },
+ {
+  "label": "tiefling",
+  "id": "fae_367",
+  "race": "tiefling",
+  "source": "trait:creature_tiefling",
+  "hooks": [],
+  "dna": true,
+  "culture": "vaasan",
+  "sex": "female"
+ },
+ {
+  "label": "human (chondathan, culture ethnicity)",
+  "id": "fae_2",
+  "race": "human_chondathan",
+  "source": "trait:creature_human",
+  "hooks": [],
+  "dna": false,
+  "culture": "planar",
+  "sex": "male"
+ },
+ {
+  "label": "human (illuskan, culture ethnicity)",
+  "id": "fae_23014",
+  "race": "human_illuskan",
+  "source": "culture:illuskan_group",
+  "hooks": [],
+  "dna": false,
+  "culture": "uthgardt",
+  "sex": "female"
+ },
+ {
+  "label": "human (calishite, culture ethnicity)",
+  "id": "fae_316",
+  "race": "human_calishite",
+  "source": "culture:netherese_group",
+  "hooks": [],
+  "dna": false,
+  "culture": "halruaan",
+  "sex": "male"
+ },
+ {
+  "label": "lich",
+  "id": "fae_112",
+  "race": null,
+  "source": "none",
+  "hooks": [
+   "lich"
+  ],
+  "dna": false,
+  "culture": "blue_dragon",
+  "sex": "male"
+ },
+ {
+  "label": "lich on race DNA",
+  "id": "fae_120",
+  "race": "tiefling",
+  "source": "trait:creature_tiefling",
+  "hooks": [
+   "lich"
+  ],
+  "dna": true,
+  "culture": "oeridian",
+  "sex": "male"
+ },
+ {
+  "label": "vampire",
+  "id": "fae_2068",
+  "race": "human_chondathan",
+  "source": "trait:creature_human",
+  "hooks": [
+   "vampire"
+  ],
+  "dna": false,
+  "culture": "chultan",
+  "sex": "female"
+ }
+]

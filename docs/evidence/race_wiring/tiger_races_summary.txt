@@ -1,0 +1,6 @@
+   3515 warning(brace-placement): possible brace error
+      1 warning(missing-localization): missing english, spanish, french and german localization key fae_tiefling
+      1 warning(missing-localization): missing english, spanish, french and german localization key fae_orc
+      1 warning(missing-localization): missing english, spanish, french and german localization key fae_human_tuigan
+      1 warning(missing-localization): missing english, spanish, french and german localization key fae_human_shou
+all tiger lines: 433838
